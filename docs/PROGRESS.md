@@ -26,3 +26,41 @@ One entry per phase (spec rule 8): what was built, what was tested, known issues
 **Known issues**
 
 - None yet.
+
+## P1 — Database (2026-11-24 to 2026-11-29)
+
+**Built**
+
+- Migration runner `db/scripts/migrate.js` (applies new files in order, SHA-256 checksum guard),
+  `reset.js` (drop, create, migrate, seed; refuses in production; `--no-seed`), `seed.js`.
+- `V010`–`V070`: the 17 tables exactly as spec 7.2 (19 CHECK constraints, 25 foreign keys, only
+  `cart_items → carts` and `order_items → orders` cascade).
+- `V080`: the 10 triggers (status history with `@app_user_id`, low stock, category cycles, rider
+  role, quantity steps, review rules).
+- `V085`: the 10 stored procedures (spec 8.3), with locking reads where concurrent changes matter
+  (D18).
+- `V090`: the 8 views (checkout slots, ratings, popularity, low stock, order summary, delivered
+  orders, failed deliveries, rider deliveries).
+- Demo data (spec 9): settings, first admin, the 9 real NUST hostels, 8 categories, 25 products,
+  5 riders, 6 customers with addresses, 25 slots, 30 orders created through the procedures,
+  8 reviews.
+- `docs/ERD.md`: Mermaid ERD (17 entities, 25 relationships), checked column by column against
+  the live schema.
+
+**Tested**
+
+- 37 database tests in `server/test/db/` covering spec T07–T09, T11–T31 and T33–T38 (database
+  parts), plus slot overbooking. Total suite: 39 tests, passing 3 runs in a row.
+- Concurrency tests force a real overlap (a third session holds a lock until both callers wait).
+  They fail on the spec's original `place_order` (2 orders accepted into a 1-order slot; raw
+  CHECK error instead of `ERR_STOCK`) and pass with the fix.
+- `npm run db:reset` works repeatedly; `db:seed` refuses to load twice.
+- Phase 1 checklist (spec 15): migrations V010–V090 ✓, reset twice ✓, seed through procedures ✓,
+  DB tests ✓, schema matches section 7 ✓, ERD regenerated ✓.
+
+**Known issues / later**
+
+- T10 (cart stock limit) and T32 (block a rider with open deliveries) are API rules; tested in
+  P4 and P6. The API part of T26 (code hidden from riders) is tested in P5.
+- Product image files are added in P3 (D16).
+- Statistics queries for `docs/queries.sql` are written in P6.

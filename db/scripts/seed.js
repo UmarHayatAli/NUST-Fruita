@@ -61,9 +61,7 @@ const CUSTOMERS = [
     phone: '03131234567',
     type: 'STUDENT',
     regNo: '2023-NUST-SMME-0202',
-    addresses: [
-      { type: 'HOSTEL', hostel: 'Amna', block: 'C', room: '7', isDefault: true },
-    ],
+    addresses: [{ type: 'HOSTEL', hostel: 'Amna', block: 'C', room: '7', isDefault: true }],
   },
   {
     name: 'Hamza Ahmed',

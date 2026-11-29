@@ -23,12 +23,14 @@ has Phase 0.
 | 2            | The 10 triggers (V080)                                                                    | ✅ Done |
 | 3            | The 10 stored procedures (V085): place order, cancel, claim, pickup, code, fail, …        | ✅ Done |
 | 4            | The 8 views (V090) for checkout slots, alerts and statistics                              | ✅ Done |
-| 5            | Demo data: 25 fruits, 12 hostels, test accounts, 30 orders                                | ✅ Done |
+| 5            | Demo data: 25 fruits, 9 NUST hostels, test accounts, 30 orders                            | ✅ Done |
 | 6            | Database tests (spec T07–T38)                                                             | ⏳ Next |
 | 7            | ERD picture, docs, merge into `main`                                                      |         |
 
 **Recent changes that affect your laptop**
 
+- 2026-11-29: the demo data now uses the real NUST hostel names. Run `npm run db:reset` again
+  (step C4) to get them.
 - 2026-11-29: a new package (`bcryptjs`, for password hashing) was added. Run `npm install` (step C2)
   before `npm run db:reset`.
 - 2026-11-28: `npm run db:create-users` now also turns on a MySQL setting needed to create
@@ -81,7 +83,7 @@ fruita: 10 migration(s) applied
 fruita: demo data loaded. Orders: PLACED 5, CONFIRMED 4, PACKED 4, OUT_FOR_DELIVERY 3, DELIVERED 12, CANCELLED 2
 ```
 
-You now have the same demo shop as everyone else: 25 fruits, 12 hostels, 8 categories, 14
+You now have the same demo shop as everyone else: 25 fruits, the 9 NUST hostels, 8 categories, 14
 upcoming delivery slots and 30 orders in every status. The demo accounts are listed in
 [Demo accounts](#demo-accounts).
 
@@ -131,8 +133,8 @@ page exists (Phase 2).
 | Customer | `ali@student.nust.edu.pk`, `sara@student.nust.edu.pk`, `hamza@gmail.com`, `ayesha@student.nust.edu.pk`, `usman@seecs.edu.pk` (staff) | `Customer@123` | Students have hostel addresses; hamza has a G-11 address |
 | Customer | `blocked@example.com`                                                                                                                | `Customer@123` | Blocked ("Repeated fake orders"), cannot log in          |
 
-**Before the demo:** the hostel names are placeholders (`Boys Hostel 1` … `Girls Hostel 4`) in
-`db/seed/S020__hostels.sql`. Replace them with the real NUST hostel list.
+**Hostels in the demo data:** boys: Ghazali, Beruni, Rehmat, Razi, Zakriya, Hajveri, Liaquat;
+girls: Amna, Fatima. Liaquat is switched off in the demo, to show the "deliveries paused" state.
 
 **Important:** `feat/p1-database` is Umar's work-in-progress branch. Look and run, but don't
 commit to it. To go back to `main`: `git checkout main`.

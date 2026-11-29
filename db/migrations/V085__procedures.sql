@@ -7,6 +7,11 @@
 --   2. START TRANSACTION.
 --   3. Lock the rows it will change with SELECT ... FOR UPDATE, then check the rules.
 --      (The lock makes a second, simultaneous caller wait until this one has finished.)
+--      Checks that depend on rows another user may have just changed use a locking read
+--      (FOR UPDATE or FOR SHARE). Why: under InnoDB's default REPEATABLE READ, a plain SELECT
+--      reads a snapshot taken at the first plain SELECT of the transaction, possibly BEFORE
+--      the wait for the lock. A locking read always sees the latest committed rows.
+--      (Found by test T16; DECISIONS D18.)
 --   4. Set @app_user_id to the acting user, so trigger trg_orders_au records who did it.
 --   5. Clear @app_user_id and COMMIT.
 -- Errors use SIGNAL SQLSTATE '45000' with 'ERR_CODE|Human message' (spec 8.1).
@@ -34,7 +39,7 @@ BEGIN
   END IF;
 
   SELECT cart_id INTO v_cart FROM carts WHERE user_id = p_user_id FOR UPDATE;
-  SELECT COUNT(*) INTO v_items FROM cart_items WHERE cart_id = v_cart;
+  SELECT COUNT(*) INTO v_items FROM cart_items WHERE cart_id = v_cart FOR SHARE;
   IF v_cart IS NULL OR v_items = 0 THEN
     SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'ERR_CART_EMPTY|Your cart is empty';
   END IF;
@@ -47,13 +52,14 @@ BEGIN
   -- Every message starts with its error code, e.g. 'ERR_INACTIVE|...'.
   SELECT CONCAT('ERR_INACTIVE|', p.product_name, ' is no longer available') INTO v_msg
   FROM products p JOIN cart_items ci ON ci.product_id = p.product_id
-  WHERE ci.cart_id = v_cart AND p.is_active = FALSE LIMIT 1;
+  WHERE ci.cart_id = v_cart AND p.is_active = FALSE LIMIT 1 FOR SHARE;
   IF v_msg IS NOT NULL THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = v_msg; END IF;
 
   -- Stock is re-checked here because it may have changed since the item was added (BR22).
+  -- FOR SHARE: read the stock as it is NOW, after any checkout we waited for (test T16).
   SELECT CONCAT('ERR_STOCK|Only ', p.stock_qty, ' ', LOWER(p.unit), ' of ', p.product_name, ' left') INTO v_msg
   FROM products p JOIN cart_items ci ON ci.product_id = p.product_id
-  WHERE ci.cart_id = v_cart AND ci.quantity > p.stock_qty LIMIT 1;
+  WHERE ci.cart_id = v_cart AND ci.quantity > p.stock_qty LIMIT 1 FOR SHARE;
   IF v_msg IS NOT NULL THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = v_msg; END IF;
 
   -- Locking the slot row makes simultaneous checkouts for the same slot count one at a time (BR6).
@@ -62,7 +68,7 @@ BEGIN
   IF v_cap IS NULL THEN
     SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'ERR_SLOT_UNAVAILABLE|This delivery slot is no longer available';
   END IF;
-  SELECT COUNT(*) INTO v_used FROM orders WHERE slot_id = p_slot_id AND order_status <> 'CANCELLED';
+  SELECT COUNT(*) INTO v_used FROM orders WHERE slot_id = p_slot_id AND order_status <> 'CANCELLED' FOR SHARE;
   IF v_used >= v_cap THEN
     SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'ERR_SLOT_FULL|This delivery slot is full, please choose another';
   END IF;
@@ -73,7 +79,7 @@ BEGIN
 
   -- BR5: the total is the sum of the line totals; no fee, no discount.
   SELECT SUM(ROUND(ci.quantity * p.price, 2)) INTO v_total
-  FROM cart_items ci JOIN products p ON p.product_id = ci.product_id WHERE ci.cart_id = v_cart;
+  FROM cart_items ci JOIN products p ON p.product_id = ci.product_id WHERE ci.cart_id = v_cart FOR SHARE;
 
   -- The CHECK constraints on orders validate the address (BR1) and the WhatsApp number (BR7).
   INSERT INTO orders (user_id, slot_id, whatsapp_number, delivery_type, hostel_id, block_or_wing, room_no,
@@ -121,7 +127,7 @@ BEGIN
     IF v_status NOT IN ('PLACED','CONFIRMED','PACKED') THEN
       SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'ERR_BAD_TRANSITION|This order can no longer be cancelled';
     END IF;
-    IF EXISTS (SELECT 1 FROM deliveries WHERE order_id = p_order_id AND delivery_status IN ('ASSIGNED','PICKED_UP')) THEN
+    IF EXISTS (SELECT 1 FROM deliveries WHERE order_id = p_order_id AND delivery_status IN ('ASSIGNED','PICKED_UP') FOR SHARE) THEN
       SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'ERR_BAD_TRANSITION|A rider holds this order; reassign or fail the delivery first';
     END IF;
   ELSE
@@ -441,7 +447,7 @@ BEGIN
   IF v_status NOT IN ('PLACED','CONFIRMED','PACKED') THEN
     SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'ERR_BAD_TRANSITION|This order can no longer be rescheduled';
   END IF;
-  IF EXISTS (SELECT 1 FROM deliveries WHERE order_id = p_order_id AND delivery_status IN ('ASSIGNED','PICKED_UP')) THEN
+  IF EXISTS (SELECT 1 FROM deliveries WHERE order_id = p_order_id AND delivery_status IN ('ASSIGNED','PICKED_UP') FOR SHARE) THEN
     SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'ERR_BAD_TRANSITION|A rider holds this order; reassign or fail the delivery first';
   END IF;
 
@@ -453,7 +459,7 @@ BEGIN
     IF v_cap IS NULL THEN
       SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'ERR_SLOT_UNAVAILABLE|This delivery slot is not available';
     END IF;
-    SELECT COUNT(*) INTO v_used FROM orders WHERE slot_id = p_slot_id AND order_status <> 'CANCELLED';
+    SELECT COUNT(*) INTO v_used FROM orders WHERE slot_id = p_slot_id AND order_status <> 'CANCELLED' FOR SHARE;
     IF v_used >= v_cap THEN
       SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'ERR_SLOT_FULL|This delivery slot is full, please choose another';
     END IF;

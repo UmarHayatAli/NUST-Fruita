@@ -24,11 +24,14 @@ has Phase 0.
 | 3            | The 10 stored procedures (V085): place order, cancel, claim, pickup, code, fail, …        | ✅ Done |
 | 4            | The 8 views (V090) for checkout slots, alerts and statistics                              | ✅ Done |
 | 5            | Demo data: 25 fruits, 9 NUST hostels, test accounts, 30 orders                            | ✅ Done |
-| 6            | Database tests (spec T07–T38)                                                             | ⏳ Next |
-| 7            | ERD picture, docs, merge into `main`                                                      |         |
+| 6            | Database tests (spec T07–T38)                                                             | ✅ Done |
+| 7            | ERD picture, docs, merge into `main`                                                      | ⏳ Next |
 
 **Recent changes that affect your laptop**
 
+- 2026-11-29: the database tests found two real bugs in the spec's `place_order` (two
+  customers at the same moment could overbook a slot, or get a confusing error for the last
+  stock). `V085__procedures.sql` was corrected. Run `npm run db:reset` again (step C4).
 - 2026-11-29: the demo data now uses the real NUST hostel names. Run `npm run db:reset` again
   (step C4) to get them.
 - 2026-11-29: a new package (`bcryptjs`, for password hashing) was added. Run `npm install` (step C2)
@@ -135,6 +138,29 @@ page exists (Phase 2).
 
 **Hostels in the demo data:** boys: Ghazali, Beruni, Rehmat, Razi, Zakriya, Hajveri, Liaquat;
 girls: Amna, Fatima. Liaquat is switched off in the demo, to show the "deliveries paused" state.
+
+**C7. Run the automated tests**
+
+```powershell
+npm test
+```
+
+This rebuilds the separate test database `fruita_test` (your demo data in `fruita` is not
+touched) and runs 39 tests, including two customers or two riders acting at the same moment.
+Good result:
+
+```
+ ✓ test/db/deliveries.test.js (13 tests)
+ ✓ test/db/orders.test.js (11 tests)
+ ✓ test/db/constraints.test.js (8 tests)
+ ✓ test/db/concurrency.test.js (3 tests)
+ ✓ test/db/reviews.test.js (2 tests)
+ ✓ test/health.test.js (2 tests)
+      Tests  39 passed (39)
+```
+
+The tests are in `server/test/db/`, one file per topic. Each test name starts with its number
+from spec section 14.2 (for example `T16`), so you can find the test for any business rule.
 
 **Important:** `feat/p1-database` is Umar's work-in-progress branch. Look and run, but don't
 commit to it. To go back to `main`: `git checkout main`.
@@ -418,7 +444,7 @@ Then on GitHub:
 | Phase | Goal                                                                                       | Owner                                                              | Status                                                       |
 | ----- | ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------ | ------------------------------------------------------------ |
 | P0    | Repository, tooling, MySQL, CI                                                             | Umar                                                               | Done (merged, PR #1)                                         |
-| P1    | Full database: 17 tables, triggers, procedures, views, seed data, DB tests                 | All three (Umar builds; Tehreem and Aimen review their own tables) | In progress (branch `feat/p1-database`): steps 1–5 of 7 done |
+| P1    | Full database: 17 tables, triggers, procedures, views, seed data, DB tests                 | All three (Umar builds; Tehreem and Aimen review their own tables) | In progress (branch `feat/p1-database`): steps 1–6 of 7 done |
 | P2    | Login, register, roles, layouts, forced password change; shared UI components              | Aimen                                                              |                                                              |
 | P3    | Shop, product page, admin products and categories, image upload                            | Tehreem                                                            |                                                              |
 | P4    | Addresses and cart (Aimen); checkout, place and cancel order, my orders (Umar)             | Aimen + Umar                                                       |                                                              |

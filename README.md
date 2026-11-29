@@ -23,12 +23,14 @@ has Phase 0.
 | 2            | The 10 triggers (V080)                                                                    | ✅ Done |
 | 3            | The 10 stored procedures (V085): place order, cancel, claim, pickup, code, fail, …        | ✅ Done |
 | 4            | The 8 views (V090) for checkout slots, alerts and statistics                              | ✅ Done |
-| 5            | Demo data: 25 fruits, 12 hostels, test accounts, 30 orders                                | ⏳ Next |
-| 6            | Database tests (spec T07–T38)                                                             |         |
+| 5            | Demo data: 25 fruits, 12 hostels, test accounts, 30 orders                                | ✅ Done |
+| 6            | Database tests (spec T07–T38)                                                             | ⏳ Next |
 | 7            | ERD picture, docs, merge into `main`                                                      |         |
 
 **Recent changes that affect your laptop**
 
+- 2026-11-29: a new package (`bcryptjs`, for password hashing) was added. Run `npm install` (step C2)
+  before `npm run db:reset`.
 - 2026-11-28: `npm run db:create-users` now also turns on a MySQL setting needed to create
   triggers. Run it once more (step C3 below), otherwise `db:reset` fails with a "SUPER privilege"
   error.
@@ -68,7 +70,20 @@ $env:MYSQL_ROOT_PASSWORD='your-root-password'; npm run db:create-users
 npm run db:reset
 ```
 
-Good result: a list of `applied V0xx__...sql` lines ending with `fruita: 10 migration(s) applied`.
+This takes about 10 seconds. Good result, ending with:
+
+```
+fruita: 10 migration(s) applied
+  loaded S010__settings.sql
+  S015 created admin admin@fruita.local
+  ...
+  created 30 orders through the stored procedures, and 8 reviews
+fruita: demo data loaded. Orders: PLACED 5, CONFIRMED 4, PACKED 4, OUT_FOR_DELIVERY 3, DELIVERED 12, CANCELLED 2
+```
+
+You now have the same demo shop as everyone else: 25 fruits, 12 hostels, 8 categories, 14
+upcoming delivery slots and 30 orders in every status. The demo accounts are listed in
+[Demo accounts](#demo-accounts).
 
 **C5. Look at it in MySQL Workbench** (optional)
 
@@ -84,15 +99,40 @@ SELECT COUNT(*) FROM information_schema.views WHERE table_schema = 'fruita';
 
 In Workbench they also appear under **`fruita` → Stored Procedures** and **Views**.
 
+To see the demo data, run for example:
+
+```sql
+SELECT order_status, COUNT(*) FROM orders GROUP BY order_status;
+SELECT * FROM v_order_summary;
+SELECT * FROM v_low_stock;
+```
+
 **C6. Read your own area's database code** (for the viva)
 
-| Member  | Files to read in `db/migrations/`                                                                                                                                                                                                                                                                                                    |
-| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Umar    | `V050__slots_orders.sql`, `V060__payments_deliveries.sql`, `order_status_history` in `V070`; triggers `trg_orders_ai/au`, `trg_order_items_bi` in `V080`; all 10 procedures in `V085__procedures.sql`; views `v_available_slots`, `v_order_summary`, `v_delivered_orders`, `v_failed_needing_action`, `v_rider_deliveries` in `V090` |
-| Tehreem | `V030__catalog.sql`, `site_settings` in `V040`, `reviews` in `V070`; triggers `trg_products_bi/bu`, `trg_categories_bu`, `trg_reviews_bi` in `V080`; views `v_product_ratings`, `v_low_stock`, `v_product_sales_30d` in `V090__views.sql`                                                                                            |
-| Aimen   | `V010__users_riders_hostels.sql`, `V020__addresses.sql`, `carts`, `cart_items`, `wishlist_items` in `V040`; triggers `trg_riders_bi`, `trg_cart_items_bi/bu` in `V080`                                                                                                                                                               |
+All files are in `db/`: the `V0xx` files in `db/migrations/`, the `S0xx` files in `db/seed/`, the scripts in `db/scripts/`.
 
-Every table, trigger, procedure and view has comments explaining why it exists. Ask Umar about anything unclear.
+| Member  | Files to read                                                                                                                                                                                                                                                                                                                                                                     |
+| ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Umar    | `V050__slots_orders.sql`, `V060__payments_deliveries.sql`, `order_status_history` in `V070`; triggers `trg_orders_ai/au`, `trg_order_items_bi` in `V080`; all 10 procedures in `V085__procedures.sql`; views `v_available_slots`, `v_order_summary`, `v_delivered_orders`, `v_failed_needing_action`, `v_rider_deliveries` in `V090`; the demo orders in `scripts/seed-orders.js` |
+| Tehreem | `V030__catalog.sql`, `site_settings` in `V040`, `reviews` in `V070`; triggers `trg_products_bi/bu`, `trg_categories_bu`, `trg_reviews_bi` in `V080`; views `v_product_ratings`, `v_low_stock`, `v_product_sales_30d` in `V090__views.sql`; demo settings, categories and products in `seed/S010`, `S030`, `S040`                                                                  |
+| Aimen   | `V010__users_riders_hostels.sql`, `V020__addresses.sql`, `carts`, `cart_items`, `wishlist_items` in `V040`; triggers `trg_riders_bi`, `trg_cart_items_bi/bu` in `V080`; demo hostels in `seed/S020__hostels.sql`, demo accounts and addresses in `scripts/seed.js`                                                                                                                |
+
+Every table, trigger, procedure, view and seed file has comments explaining why it exists. Ask Umar about anything unclear.
+
+### Demo accounts
+
+Created by `npm run db:reset` (development only, spec 9.1). Log in with these once the login
+page exists (Phase 2).
+
+| Role     | Email                                                                                                                                | Password       | Notes                                                    |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------ | -------------- | -------------------------------------------------------- |
+| Admin    | `admin@fruita.local`                                                                                                                 | `Admin@12345`  |                                                          |
+| Rider    | `rider1@fruita.local` … `rider5@fruita.local`                                                                                        | `Rider@12345`  | rider5 is set to unavailable                             |
+| Customer | `ali@student.nust.edu.pk`, `sara@student.nust.edu.pk`, `hamza@gmail.com`, `ayesha@student.nust.edu.pk`, `usman@seecs.edu.pk` (staff) | `Customer@123` | Students have hostel addresses; hamza has a G-11 address |
+| Customer | `blocked@example.com`                                                                                                                | `Customer@123` | Blocked ("Repeated fake orders"), cannot log in          |
+
+**Before the demo:** the hostel names are placeholders (`Boys Hostel 1` … `Girls Hostel 4`) in
+`db/seed/S020__hostels.sql`. Replace them with the real NUST hostel list.
 
 **Important:** `feat/p1-database` is Umar's work-in-progress branch. Look and run, but don't
 commit to it. To go back to `main`: `git checkout main`.
@@ -101,6 +141,7 @@ commit to it. To go back to `main`: `git checkout main`.
 
 - [Current status](#current-status)
 - [Catch up to where Umar is](#catch-up-to-where-umar-is)
+- [Demo accounts](#demo-accounts)
 
 1. [Team and division of work](#1-team-and-division-of-work)
 2. [How the three of us share work](#2-how-the-three-of-us-share-work)
@@ -375,7 +416,7 @@ Then on GitHub:
 | Phase | Goal                                                                                       | Owner                                                              | Status                                                       |
 | ----- | ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------ | ------------------------------------------------------------ |
 | P0    | Repository, tooling, MySQL, CI                                                             | Umar                                                               | Done (merged, PR #1)                                         |
-| P1    | Full database: 17 tables, triggers, procedures, views, seed data, DB tests                 | All three (Umar builds; Tehreem and Aimen review their own tables) | In progress (branch `feat/p1-database`): steps 1–4 of 7 done |
+| P1    | Full database: 17 tables, triggers, procedures, views, seed data, DB tests                 | All three (Umar builds; Tehreem and Aimen review their own tables) | In progress (branch `feat/p1-database`): steps 1–5 of 7 done |
 | P2    | Login, register, roles, layouts, forced password change; shared UI components              | Aimen                                                              |                                                              |
 | P3    | Shop, product page, admin products and categories, image upload                            | Tehreem                                                            |                                                              |
 | P4    | Addresses and cart (Aimen); checkout, place and cancel order, my orders (Umar)             | Aimen + Umar                                                       |                                                              |
@@ -393,17 +434,18 @@ checklist passes, CI is green, and `docs/PROGRESS.md` is updated.
 
 Run these from the project folder.
 
-| Script                    | Does                                                              |
-| ------------------------- | ----------------------------------------------------------------- |
-| `npm install`             | Installs all packages                                             |
-| `npm run dev`             | Starts the API (port 4000) and the web app (port 5173)            |
-| `npm test`                | Runs all automated tests                                          |
-| `npm run lint`            | Checks code style problems                                        |
-| `npm run format`          | Auto-formats all files                                            |
-| `npm run build`           | Builds the web app into `web/dist`                                |
-| `npm run db:create-users` | Creates the `fruita_app` and `fruita_migrator` MySQL accounts     |
-| `npm run db:migrate`      | Runs only the new database migration files                        |
-| `npm run db:reset`        | Deletes and rebuilds the database (demo data from Phase 1 step 5) |
+| Script                    | Does                                                                                   |
+| ------------------------- | -------------------------------------------------------------------------------------- |
+| `npm install`             | Installs all packages                                                                  |
+| `npm run dev`             | Starts the API (port 4000) and the web app (port 5173)                                 |
+| `npm test`                | Runs all automated tests                                                               |
+| `npm run lint`            | Checks code style problems                                                             |
+| `npm run format`          | Auto-formats all files                                                                 |
+| `npm run build`           | Builds the web app into `web/dist`                                                     |
+| `npm run db:create-users` | Creates the `fruita_app` and `fruita_migrator` MySQL accounts                          |
+| `npm run db:migrate`      | Runs only the new database migration files                                             |
+| `npm run db:reset`        | Deletes and rebuilds the database with the demo data (`-- --no-seed` for an empty one) |
+| `npm run db:seed`         | Loads the demo data into an empty database                                             |
 
 ## 9. Folder structure
 

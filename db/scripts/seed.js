@@ -46,13 +46,13 @@ const CUSTOMERS = [
     addresses: [
       {
         type: 'HOSTEL',
-        hostel: 'Boys Hostel 1',
+        hostel: 'Ghazali',
         block: 'A',
         room: '12',
         landmark: 'Near the mess',
         isDefault: true,
       },
-      { type: 'HOSTEL', hostel: 'Boys Hostel 3', block: 'B', room: '204' },
+      { type: 'HOSTEL', hostel: 'Razi', block: 'B', room: '204' },
     ],
   },
   {
@@ -62,7 +62,7 @@ const CUSTOMERS = [
     type: 'STUDENT',
     regNo: '2023-NUST-SMME-0202',
     addresses: [
-      { type: 'HOSTEL', hostel: 'Girls Hostel 1', block: 'C', room: '7', isDefault: true },
+      { type: 'HOSTEL', hostel: 'Amna', block: 'C', room: '7', isDefault: true },
     ],
   },
   {
@@ -86,7 +86,7 @@ const CUSTOMERS = [
     phone: '03151234567',
     type: 'STUDENT',
     regNo: '2024-NUST-NBS-0303',
-    addresses: [{ type: 'HOSTEL', hostel: 'Girls Hostel 2', room: '21', isDefault: true }],
+    addresses: [{ type: 'HOSTEL', hostel: 'Fatima', room: '21', isDefault: true }],
   },
   {
     name: 'Usman Tariq',

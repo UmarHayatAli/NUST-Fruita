@@ -1,11 +1,16 @@
 // Deletes the database and builds it again from scratch: create, migrate, seed.
 //   npm run db:reset            -> database fruita
 //   npm run db:reset -- --test  -> database fruita_test
+//   add --no-seed to build the empty schema without demo data (used by the tests)
 // Refuses to run in production, because it deletes all data (spec 7.1).
 import { connectAsMigrator, isMainModule, targetDatabase } from './lib.js';
 import { migrate } from './migrate.js';
+import { seed } from './seed.js';
 
-export async function reset(database = targetDatabase()) {
+export async function reset(
+  database = targetDatabase(),
+  { withSeed = !process.argv.includes('--no-seed') } = {}
+) {
   if (process.env.NODE_ENV === 'production') {
     throw new Error('db:reset deletes all data and never runs when NODE_ENV=production');
   }
@@ -21,7 +26,7 @@ export async function reset(database = targetDatabase()) {
   }
 
   await migrate(database);
-  // Seed data is added in a later step of Phase 1.
+  if (withSeed) await seed(database);
 }
 
 if (isMainModule(import.meta.url)) {

@@ -73,11 +73,11 @@ Good result: a list of `applied V0xx__...sql` lines ending with `fruita: 10 migr
 **C5. Look at it in MySQL Workbench** (optional)
 
 Open your connection, expand the **`fruita`** database, then **Tables**: you should see the 17
-tables plus `schema_migrations`. To count the triggers, stored procedures and views, run these in a query tab (they should
-print `10`, `10` and `8`):
+tables plus `schema_migrations`. To count the triggers, stored procedures and views, run these
+in a query tab (they should print `10`, `10` and `8`):
 
 ```sql
-
+SELECT COUNT(*) FROM information_schema.triggers WHERE trigger_schema = 'fruita';
 SELECT COUNT(*) FROM information_schema.routines WHERE routine_schema = 'fruita' AND routine_type = 'PROCEDURE';
 SELECT COUNT(*) FROM information_schema.views WHERE table_schema = 'fruita';
 ```
@@ -92,7 +92,7 @@ In Workbench they also appear under **`fruita` → Stored Procedures** and **Vie
 | Tehreem | `V030__catalog.sql`, `site_settings` in `V040`, `reviews` in `V070`; triggers `trg_products_bi/bu`, `trg_categories_bu`, `trg_reviews_bi` in `V080`; views `v_product_ratings`, `v_low_stock`, `v_product_sales_30d` in `V090__views.sql`                                                                                            |
 | Aimen   | `V010__users_riders_hostels.sql`, `V020__addresses.sql`, `carts`, `cart_items`, `wishlist_items` in `V040`; triggers `trg_riders_bi`, `trg_cart_items_bi/bu` in `V080`                                                                                                                                                               |
 
-Every table and trigger has comments explaining why it exists. Ask Umar about anything unclear.
+Every table, trigger, procedure and view has comments explaining why it exists. Ask Umar about anything unclear.
 
 **Important:** `feat/p1-database` is Umar's work-in-progress branch. Look and run, but don't
 commit to it. To go back to `main`: `git checkout main`.

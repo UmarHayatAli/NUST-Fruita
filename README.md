@@ -10,7 +10,7 @@ Database Systems semester project.
 
 ## Current status
 
-_Last updated: 2026-11-28. This section is updated after every step, so it always shows where
+_Last updated: 2026-11-29. This section is updated after every step, so it always shows where
 the project is._
 
 **Now:** Phase 1 (the database) is in progress on the branch **`feat/p1-database`**. Umar is
@@ -21,8 +21,8 @@ has Phase 0.
 | ------------ | ----------------------------------------------------------------------------------------- | ------- |
 | 1            | Database builder (`npm run db:migrate`, `npm run db:reset`) and the 17 tables (V010–V070) | ✅ Done |
 | 2            | The 10 triggers (V080)                                                                    | ✅ Done |
-| 3            | The 10 stored procedures (V085): place order, cancel, claim, pickup, code, fail, …        | ⏳ Next |
-| 4            | The 8 views (V090) for checkout slots, alerts and statistics                              |         |
+| 3            | The 10 stored procedures (V085): place order, cancel, claim, pickup, code, fail, …        | ✅ Done |
+| 4            | The 8 views (V090) for checkout slots, alerts and statistics                              | ⏳ Next |
 | 5            | Demo data: 25 fruits, 12 hostels, test accounts, 30 orders                                |         |
 | 6            | Database tests (spec T07–T38)                                                             |         |
 | 7            | ERD picture, docs, merge into `main`                                                      |         |
@@ -68,25 +68,28 @@ $env:MYSQL_ROOT_PASSWORD='your-root-password'; npm run db:create-users
 npm run db:reset
 ```
 
-Good result: a list of `applied V0xx__...sql` lines ending with `fruita: 8 migration(s) applied`.
+Good result: a list of `applied V0xx__...sql` lines ending with `fruita: 9 migration(s) applied`.
 
 **C5. Look at it in MySQL Workbench** (optional)
 
 Open your connection, expand the **`fruita`** database, then **Tables**: you should see the 17
-tables plus `schema_migrations`. To count the triggers, run this in a query tab (should print
+tables plus `schema_migrations`. To count the triggers and stored procedures, run these in a query tab (each should print
 `10`):
 
 ```sql
-SELECT COUNT(*) FROM information_schema.triggers WHERE trigger_schema = 'fruita';
+
+SELECT COUNT(*) FROM information_schema.routines WHERE routine_schema = 'fruita' AND routine_type = 'PROCEDURE';
 ```
+
+In Workbench the procedures also appear under **`fruita` → Stored Procedures**.
 
 **C6. Read your own area's database code** (for the viva)
 
-| Member  | Files to read in `db/migrations/`                                                                                                                                      |
-| ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Umar    | `V050__slots_orders.sql`, `V060__payments_deliveries.sql`, `order_status_history` in `V070`; triggers `trg_orders_ai/au`, `trg_order_items_bi` in `V080`               |
-| Tehreem | `V030__catalog.sql`, `site_settings` in `V040`, `reviews` in `V070`; triggers `trg_products_bi/bu`, `trg_categories_bu`, `trg_reviews_bi` in `V080`                    |
-| Aimen   | `V010__users_riders_hostels.sql`, `V020__addresses.sql`, `carts`, `cart_items`, `wishlist_items` in `V040`; triggers `trg_riders_bi`, `trg_cart_items_bi/bu` in `V080` |
+| Member  | Files to read in `db/migrations/`                                                                                                                                                                     |
+| ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Umar    | `V050__slots_orders.sql`, `V060__payments_deliveries.sql`, `order_status_history` in `V070`; triggers `trg_orders_ai/au`, `trg_order_items_bi` in `V080`; all 10 procedures in `V085__procedures.sql` |
+| Tehreem | `V030__catalog.sql`, `site_settings` in `V040`, `reviews` in `V070`; triggers `trg_products_bi/bu`, `trg_categories_bu`, `trg_reviews_bi` in `V080`                                                   |
+| Aimen   | `V010__users_riders_hostels.sql`, `V020__addresses.sql`, `carts`, `cart_items`, `wishlist_items` in `V040`; triggers `trg_riders_bi`, `trg_cart_items_bi/bu` in `V080`                                |
 
 Every table and trigger has comments explaining why it exists. Ask Umar about anything unclear.
 
@@ -371,7 +374,7 @@ Then on GitHub:
 | Phase | Goal                                                                                       | Owner                                                              | Status                                                       |
 | ----- | ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------ | ------------------------------------------------------------ |
 | P0    | Repository, tooling, MySQL, CI                                                             | Umar                                                               | Done (merged, PR #1)                                         |
-| P1    | Full database: 17 tables, triggers, procedures, views, seed data, DB tests                 | All three (Umar builds; Tehreem and Aimen review their own tables) | In progress (branch `feat/p1-database`): steps 1–2 of 7 done |
+| P1    | Full database: 17 tables, triggers, procedures, views, seed data, DB tests                 | All three (Umar builds; Tehreem and Aimen review their own tables) | In progress (branch `feat/p1-database`): steps 1–3 of 7 done |
 | P2    | Login, register, roles, layouts, forced password change; shared UI components              | Aimen                                                              |                                                              |
 | P3    | Shop, product page, admin products and categories, image upload                            | Tehreem                                                            |                                                              |
 | P4    | Addresses and cart (Aimen); checkout, place and cancel order, my orders (Umar)             | Aimen + Umar                                                       |                                                              |

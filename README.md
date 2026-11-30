@@ -11,7 +11,7 @@ Database Systems semester project.
 
 ## Current status
 
-_Last updated: 2026-11-30 (Phase 3 step 1). This section is updated after every step, so it always shows where
+_Last updated: 2026-11-30 (Phase 3 step 2). This section is updated after every step, so it always shows where
 the project is._
 
 **Now:** Phase 1 (the database) is merged into `main` (pull request #2, 30 Nov; all 39 tests
@@ -19,11 +19,11 @@ also passed on GitHub). **Phase 2 (login, register, roles) is built and tested**
 `UmarHayatAli` and reaches `main` with its pull request. **Phase 3 (shop and products) is in
 progress** on the same branch.
 
-| Phase 3 step | What it adds                                                                                                                        | Status  |
-| ------------ | ----------------------------------------------------------------------------------------------------------------------------------- | ------- |
-| 1            | Catalog API: category tree, product list with search, filters, sorting and paging, product page, reviews, featured fruits; test T39 | ✅ Done |
-| 2            | Shop pages `/shop` and `/product/:id`, with fruit images                                                                            | ⏳ Next |
-| 3            | Admin: products, categories and image upload                                                                                        |         |
+| Phase 3 step | What it adds                                                                                                                                        | Status  |
+| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| 1            | Catalog API: category tree, product list with search, filters, sorting and paging, product page, reviews, featured fruits; test T39                 | ✅ Done |
+| 2            | Shop pages `/shop` and `/product/:id`: search, category chips, filter drawer, sort, pages, quantity stepper, reviews; 25 placeholder fruit pictures | ✅ Done |
+| 3            | Admin: products, categories and image upload                                                                                                        | ⏳ Next |
 
 | Phase 2 step | What it adds                                                                                                                                    | Status  |
 | ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
@@ -41,7 +41,8 @@ npm test
 npm run dev
 ```
 
-`npm test` should end with `Tests 72 passed (72)`. Then open http://localhost:5173 and log in
+`npm test` should end with `Tests 72 passed (72)`. Then open http://localhost:5173/shop to browse
+the fruit (search, categories, filters, sorting, product pages), and log in
 with the [demo accounts](#demo-accounts): the admin lands on the admin dashboard, riders on
 the rider page, customers on the shop. Pages built in later phases show "This page is built in
 Phase N". Press **Ctrl+C** in the terminal to stop.
@@ -64,6 +65,10 @@ Phase 1 below is complete.
 
 **Recent changes that affect your laptop**
 
+- 2026-11-30 (Phase 3, on `UmarHayatAli`): a new package (`sharp`, for images) and 25 fruit
+  pictures in `db/seed/images/`. Run `npm install`, then `npm run db:reset`: the reset copies the
+  pictures into `server/uploads/products/` (that folder is not in git). Without it the shop shows
+  a plain fruit icon instead of each picture.
 - 2026-11-30 (Phase 2, on `UmarHayatAli`): new packages for login and for the website pages
   (`jsonwebtoken`, `express-rate-limit`, `react-router-dom`, `@tanstack/react-query`,
   `react-hook-form`, `lucide-react`). Run `npm install` after switching to that branch.
@@ -121,6 +126,8 @@ fruita: 10 migration(s) applied
   created 30 orders through the stored procedures, and 8 reviews
 fruita: demo data loaded. Orders: PLACED 5, CONFIRMED 4, PACKED 4, OUT_FOR_DELIVERY 3, DELIVERED 12, CANCELLED 2
 ```
+
+(On the `UmarHayatAli` branch the last line also ends with `. Product images: 25`.)
 
 You now have the same demo shop as everyone else: 25 fruits, the 9 NUST hostels, 8 categories, 14
 upcoming delivery slots and 30 orders in every status. The demo accounts are listed in
@@ -502,7 +509,7 @@ the others' work, so merges stay small and easy.
 | P0    | Repository, tooling, MySQL, CI                                                             | Umar                                                               | Done (merged, PR #1)                                           |
 | P1    | Full database: 17 tables, triggers, procedures, views, seed data, DB tests                 | All three (Umar builds; Tehreem and Aimen review their own tables) | Done (merged, PR #2); ERD and notes in a follow-up PR          |
 | P2    | Login, register, roles, layouts, forced password change; shared UI components              | Aimen                                                              | Built and tested (branch `UmarHayatAli`), pull request pending |
-| P3    | Shop, product page, admin products and categories, image upload                            | Tehreem                                                            | In progress (branch `UmarHayatAli`): step 1 of 3 done          |
+| P3    | Shop, product page, admin products and categories, image upload                            | Tehreem                                                            | In progress (branch `UmarHayatAli`): step 2 of 3 done          |
 | P4    | Addresses and cart (Aimen); checkout, place and cancel order, my orders (Umar)             | Aimen + Umar                                                       |                                                                |
 | P5    | Admin order handling, rider portal, delivery code, failed delivery                         | Umar                                                               |                                                                |
 | P6    | Admin users, riders, hostels (Aimen); slots, alerts, statistics (Umar); settings (Tehreem) | All three                                                          |                                                                |

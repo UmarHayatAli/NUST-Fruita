@@ -1,15 +1,17 @@
 // Layout for guests and customers (spec 12): header with the shop links, then the page.
 import { Outlet } from 'react-router-dom';
+import { useCart } from '../api/cart.js';
 import { useAuth } from '../auth/AuthProvider.jsx';
 import { Logo, NavItems } from '../components/NavItems.jsx';
 import { UserMenu } from '../components/UserMenu.jsx';
 
 export default function ShopLayout() {
   const { user } = useAuth();
+  const cart = useCart(); // F13: the header shows the item count
   const items = [{ to: '/shop', label: 'Shop', also: ['/product/'] }];
   if (user?.role === 'CUSTOMER') {
     items.push(
-      { to: '/cart', label: 'Cart' },
+      { to: '/cart', label: 'Cart', badge: cart.data?.item_count },
       { to: '/orders', label: 'My orders' },
       { to: '/wishlist', label: 'Wishlist' },
       { to: '/profile', label: 'Profile' }

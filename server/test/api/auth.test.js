@@ -153,8 +153,8 @@ describe('role guards (spec 2.3, BR10)', () => {
     expect((await rider.get('/api/cart')).status).toBe(403);
     expect((await customer.get('/api/rider/available')).status).toBe(403);
     expect((await client().get('/api/cart')).status).toBe(401);
-    // The right role passes the guard (that route itself is built in a later phase, so 404).
-    expect((await customer.get('/api/cart')).status).toBe(404);
+    // The right role passes the guard.
+    expect((await customer.get('/api/cart')).status).toBe(200);
   });
 
   it('T05 blocking a logged-in user ends the session at once: 401 and the cookie is cleared', async () => {
@@ -190,7 +190,7 @@ describe('password change (F03, F04)', () => {
       .send({ current_password: 'TempPass123', new_password: 'MyNewPass1' });
     expect(change.status).toBe(204);
     expect((await c.get('/api/auth/me')).body.must_change_password).toBe(false);
-    expect((await c.get('/api/cart')).status).toBe(404); // past the guard; route comes in Phase 4
+    expect((await c.get('/api/cart')).status).toBe(200); // past the guard
 
     // The new password works, the old one does not.
     expect(

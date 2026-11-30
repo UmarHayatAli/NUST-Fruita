@@ -299,3 +299,21 @@ export const addressUpdateSchema = z
     is_default: z.boolean().optional(),
   })
   .refine(atLeastOneField, 'Change at least one field');
+
+// ---------------------------------------------------------------------------------------
+// Cart (F13, F14, spec 10.6). The quantity step (0.25 kg, whole dozens and pieces) depends
+// on the product's unit, so MySQL checks it (triggers trg_cart_items_bi/bu, BR21).
+// ---------------------------------------------------------------------------------------
+
+const cartQuantity = numberField()
+  .pipe(z.number().positive('Must be more than 0').max(10_000, 'At most 10,000'))
+  .refine(twoDecimals, 'At most 2 decimal places');
+
+// POST /api/cart/items
+export const cartAddSchema = z.object({
+  product_id: z.coerce.number().int().positive(),
+  quantity: cartQuantity,
+});
+
+// PATCH /api/cart/items/:id
+export const cartUpdateSchema = z.object({ quantity: cartQuantity });

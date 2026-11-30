@@ -5,6 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Heart, Leaf, MapPin, PackageX, ShoppingBasket } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { addToCart, useCart, useCartMutation } from '../../api/cart.js';
 import { getProduct, getReviews } from '../../api/catalog.js';
 import { useAuth } from '../../auth/AuthProvider.jsx';
 import { formatQty, stepFor } from '../../components/catalog/format.js';
@@ -137,27 +138,37 @@ export default function ProductDetail() {
   );
 }
 
-// Quantity, Add to cart and the wishlist heart.
-// The cart is built in Phase 4 and the wishlist in Phase 7; until then a logged-in customer
-// sees a short note. Guests are sent to log in first and come back here afterwards.
+// Quantity, Add to cart and the wishlist heart. Guests are sent to log in first and come back
+// here afterwards. The stepper cannot go above what is left after the customer's own cart
+// (F14); the server checks the same. The wishlist is built in Phase 7.
 function BuyBox({ product }) {
   const { user } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
+  const cart = useCart();
   const [qty, setQty] = useState(stepFor(product.unit));
   const [note, setNote] = useState('');
+  const add = useCartMutation((amount) => addToCart(product.product_id, amount), {
+    onSuccess: () => setQty(stepFor(product.unit)),
+  });
 
   const out = product.stock_status === 'OUT';
   const isStaff = user && user.role !== 'CUSTOMER';
+  const inCart = Number(
+    cart.data?.items.find((i) => i.product_id === product.product_id)?.quantity ?? 0
+  );
+  const left = Math.max(0, Number(product.stock_qty) - inCart);
   const goLogin = () =>
     navigate(`/login?next=${encodeURIComponent(location.pathname + location.search)}`);
 
-  function addToCart() {
+  function addClicked() {
     if (!user) return goLogin();
-    setNote(`Adding ${formatQty(qty, product.unit)} to the cart comes with the cart in Phase 4.`);
+    setNote('');
+    add.mutate(qty);
   }
   function toggleWishlist() {
     if (!user) return goLogin();
+    add.reset();
     setNote('Saving fruit to your wishlist comes in Phase 7.');
   }
 
@@ -169,20 +180,36 @@ function BuyBox({ product }) {
     <div className="space-y-3 border-t border-line pt-4">
       {out ? (
         <p className="font-medium text-muted">Out of stock for now. Please check back soon.</p>
+      ) : user && left < stepFor(product.unit) ? (
+        <p className="font-medium text-muted">
+          You already have all that is left ({formatQty(inCart, product.unit)}) in your cart.
+        </p>
       ) : (
         <div className="flex flex-wrap items-center gap-3">
           <QuantityStepper
             value={qty}
             onChange={setQty}
             unit={product.unit}
-            max={product.stock_qty}
+            max={user ? left : product.stock_qty}
           />
-          <Button onClick={addToCart} className="flex-1 sm:flex-none">
+          <Button onClick={addClicked} loading={add.isPending} className="flex-1 sm:flex-none">
             <ShoppingBasket className="h-5 w-5" aria-hidden="true" />
             Add to cart
           </Button>
         </div>
       )}
+      {inCart > 0 && (
+        <p className="text-sm text-muted">
+          In your cart: {formatQty(inCart, product.unit)}.{' '}
+          <Link to="/cart" className="font-medium text-brand hover:underline">
+            View cart
+          </Link>
+        </p>
+      )}
+      {add.isSuccess && (
+        <Alert type="success">Added {formatQty(add.variables, product.unit)} to your cart.</Alert>
+      )}
+      <Alert>{add.error?.message}</Alert>
       <Button variant="secondary" onClick={toggleWishlist}>
         <Heart className="h-5 w-5 text-berry" aria-hidden="true" />
         Save to wishlist

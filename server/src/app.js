@@ -13,6 +13,7 @@ import { errorHandler, notFound } from './middleware/errors.js';
 import { requireRole } from './middleware/requireRole.js';
 import { adminRoutes } from './modules/admin/routes.js';
 import { authRoutes } from './modules/auth/routes.js';
+import { cartRoutes } from './modules/cart/routes.js';
 import { catalogRoutes } from './modules/catalog/routes.js';
 import { meRoutes } from './modules/me/routes.js';
 
@@ -56,7 +57,8 @@ app.use('/api/catalog', catalogRoutes);
 app.use('/api/admin', requireRole('ADMIN'), adminRoutes);
 app.use('/api/rider', requireRole('RIDER'), Router());
 app.use('/api/me', requireRole('CUSTOMER'), meRoutes);
-app.use(['/api/cart', '/api/orders'], requireRole('CUSTOMER'), Router());
+app.use('/api/cart', requireRole('CUSTOMER'), cartRoutes);
+app.use('/api/orders', requireRole('CUSTOMER'), Router());
 
 // 4. Unknown routes and errors.
 app.use('/api', notFound);

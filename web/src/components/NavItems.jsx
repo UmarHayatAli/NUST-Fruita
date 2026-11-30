@@ -7,7 +7,7 @@ export function NavItems({ items, vertical = false }) {
   return (
     <nav aria-label="Main">
       <ul className={vertical ? 'flex flex-col gap-1' : 'flex flex-wrap items-center gap-1'}>
-        {items.map(({ to, label, end, also = [] }) => (
+        {items.map(({ to, label, end, also = [], badge }) => (
           <li key={to}>
             <NavLink
               to={to}
@@ -23,6 +23,12 @@ export function NavItems({ items, vertical = false }) {
               }}
             >
               {label}
+              {badge > 0 && (
+                <span className="ml-1.5 inline-flex min-w-5 justify-center rounded-full bg-accent px-1.5 text-xs font-semibold text-ink">
+                  {badge}
+                  <span className="sr-only"> items</span>
+                </span>
+              )}
             </NavLink>
           </li>
         ))}

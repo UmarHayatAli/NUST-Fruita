@@ -6,11 +6,19 @@ import { formatQty, stepFor } from './format.js';
 // Rounds to the step, so 0.1 + 0.2 style float errors never show up.
 const snap = (value, step) => Math.round(value / step) * step;
 
-export function QuantityStepper({ value, onChange, unit, max, disabled = false }) {
+// moreDisabled: also turn off + (e.g. a cart line already at the stock limit).
+export function QuantityStepper({
+  value,
+  onChange,
+  unit,
+  max,
+  disabled = false,
+  moreDisabled = false,
+}) {
   const step = stepFor(unit);
   const top = snap(Math.floor(Number(max) / step) * step, step);
   const canLess = !disabled && value - step >= step - 1e-9;
-  const canMore = !disabled && value + step <= top + 1e-9;
+  const canMore = !disabled && !moreDisabled && value + step <= top + 1e-9;
 
   const button = `flex h-11 w-11 items-center justify-center text-ink hover:bg-brand-soft
     focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand

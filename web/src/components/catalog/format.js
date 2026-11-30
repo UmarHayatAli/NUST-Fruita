@@ -3,8 +3,16 @@
 
 const number = new Intl.NumberFormat('en-PK', { maximumFractionDigits: 2 });
 
-// "1200.00" -> "Rs 1,200"
-export const formatRs = (value) => `Rs ${number.format(Number(value))}`;
+const money = new Intl.NumberFormat('en-PK', {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
+
+// "1200.00" -> "Rs 1,200", "87.50" -> "Rs 87.50" (paisa shown only when there are some).
+export function formatRs(value) {
+  const n = Number(value);
+  return `Rs ${Number.isInteger(n) ? number.format(n) : money.format(n)}`;
+}
 
 const UNIT_LABEL = { KG: 'kg', DOZEN: 'dozen', PIECE: 'piece' };
 

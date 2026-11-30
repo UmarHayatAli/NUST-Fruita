@@ -24,6 +24,11 @@ if (missing.length > 0) {
 
 const env = process.env.NODE_ENV;
 
+// Spec 11: the session signing key must be at least 32 random bytes (64 hex characters).
+if (env === 'production' && process.env.JWT_SECRET.length < 64) {
+  throw new Error('JWT_SECRET must be at least 64 hex characters in production');
+}
+
 export const config = {
   env,
   isProduction: env === 'production',
@@ -39,6 +44,13 @@ export const config = {
   },
   jwtSecret: process.env.JWT_SECRET,
   cookieSecure: process.env.COOKIE_SECURE === 'true',
+  // Spec 11 rate limits. Tests raise them (vitest.config.js) so that ordinary tests are
+  // not blocked; a dedicated test checks the real limits.
+  rateLimit: {
+    loginPer15Min: Number(process.env.RATE_LIMIT_LOGIN || 10),
+    registerPerHour: Number(process.env.RATE_LIMIT_REGISTER || 5),
+    actionsPerHour: Number(process.env.RATE_LIMIT_ACTIONS || 30),
+  },
   uploadDir: process.env.UPLOAD_DIR || 'server/uploads',
   corsOrigin: process.env.CORS_ORIGIN,
 };

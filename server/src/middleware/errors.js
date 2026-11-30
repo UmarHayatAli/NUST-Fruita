@@ -1,6 +1,8 @@
-// Central error handling. Phase 2 adds the mapping of database errors
-// (ERR_ codes, CHECK and duplicate-key violations) to HTTP statuses.
+// Central error handling (spec 10.1 step 6, 10.2). Every error leaves the API in the same shape:
+//   { "error": { "code": "ERR_STOCK", "message": "Only 2 kg of Mango left", "details": {...} } }
 import { config } from '../config.js';
+import { AppError } from '../utils/appError.js';
+import { fromDbError } from '../utils/dbErrors.js';
 
 // Unknown /api routes return the standard error shape instead of HTML.
 export function notFound(req, res) {
@@ -9,12 +11,29 @@ export function notFound(req, res) {
 
 // Express treats a middleware as an error handler only when it takes 4 arguments.
 export function errorHandler(err, req, res, _next) {
-  console.error(err);
-  res.status(err.status || 500).json({
+  // Malformed JSON in the request body.
+  if (err.type === 'entity.parse.failed') {
+    err = new AppError(400, 'ERR_BAD_JSON', 'The request body is not valid JSON');
+  }
+  const known = err instanceof AppError ? err : fromDbError(err);
+  if (known) {
+    return res.status(known.status).json({
+      error: {
+        code: known.code,
+        message: known.message,
+        ...(known.details && { details: known.details }),
+      },
+    });
+  }
+
+  // Anything else is a bug: log it with the request id, and never send stack traces or SQL
+  // text to the browser in production (spec 11).
+  console.error(`[${req.id}]`, err);
+  return res.status(500).json({
     error: {
-      code: err.code && String(err.code).startsWith('ERR_') ? err.code : 'ERR_INTERNAL',
-      // Never leak stack traces or SQL text in production (spec 11).
+      code: 'ERR_INTERNAL',
       message: config.isProduction ? 'Something went wrong' : err.message,
+      details: { request_id: req.id },
     },
   });
 }

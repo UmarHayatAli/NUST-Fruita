@@ -1,15 +1,59 @@
-// zod schemas shared by the server (request validation) and the web app (forms).
-// Phase 0 only defines the building blocks; feature schemas are added per phase.
+// zod schemas shared by the server (request validation) and the web app (forms), so both
+// apply exactly the same rules. Max lengths equal the column sizes (spec 11).
 import { z } from 'zod';
-import { PHONE_REGEX } from './constants.js';
+import { PHONE_REGEX, USER_TYPES } from './constants.js';
 
 export const phoneSchema = z.string().trim().regex(PHONE_REGEX, 'Use 03XXXXXXXXX or +923XXXXXXXXX');
 
-export const emailSchema = z.string().trim().toLowerCase().email().max(120);
+// Emails are stored lower-case (users.email), so "Ali@x.com" and "ali@x.com" are the same account.
+export const emailSchema = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .email('Enter a valid email address')
+  .max(120);
 
 // F01: at least 8 characters with at least one letter and one digit.
 export const passwordSchema = z
   .string()
   .min(8, 'At least 8 characters')
+  .max(72, 'At most 72 characters') // bcrypt only uses the first 72 bytes
   .regex(/[A-Za-z]/, 'Must contain a letter')
   .regex(/[0-9]/, 'Must contain a digit');
+
+// An empty optional text field counts as "not given".
+const optionalText = (max) =>
+  z
+    .string()
+    .trim()
+    .max(max)
+    .optional()
+    .transform((value) => (value ? value : undefined));
+
+// F01. There is deliberately no "role" field: unknown fields are dropped by zod, so public
+// signup can never create an admin or a rider (BR18, test T02).
+export const registerSchema = z.object({
+  full_name: z.string().trim().min(2, 'At least 2 characters').max(100),
+  email: emailSchema,
+  phone: phoneSchema,
+  password: passwordSchema,
+  user_type: z.enum(USER_TYPES, { message: 'Choose student, staff or external' }),
+  nust_reg_no: optionalText(30),
+});
+
+// Login only checks that something was typed; the password rules apply when it is set.
+export const loginSchema = z.object({
+  email: emailSchema,
+  password: z.string().min(1, 'Enter your password').max(200),
+});
+
+// F03: the new password must differ from the current one.
+export const changePasswordSchema = z
+  .object({
+    current_password: z.string().min(1, 'Enter your current password').max(200),
+    new_password: passwordSchema,
+  })
+  .refine((data) => data.new_password !== data.current_password, {
+    path: ['new_password'],
+    message: 'The new password must be different from the current one',
+  });

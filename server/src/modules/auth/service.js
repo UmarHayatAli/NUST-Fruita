@@ -64,3 +64,13 @@ export async function changePassword(userId, { current_password, new_password })
     [newHash, userId]
   );
 }
+
+// F03: a user edits their own name and phone. The email cannot change (it is the login).
+export async function updateProfile(userId, { full_name, phone }) {
+  const fields = Object.entries({ full_name, phone }).filter(([, value]) => value !== undefined);
+  await pool.query(
+    `UPDATE users SET ${fields.map(([name]) => `${name} = ?`).join(', ')} WHERE user_id = ?`,
+    [...fields.map(([, value]) => value), userId]
+  );
+  return findPublicUser(userId);
+}

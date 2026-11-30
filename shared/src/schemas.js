@@ -1,7 +1,7 @@
 // zod schemas shared by the server (request validation) and the web app (forms), so both
 // apply exactly the same rules. Max lengths equal the column sizes (spec 11).
 import { z } from 'zod';
-import { PHONE_REGEX, PRODUCT_SORTS, UNITS, USER_TYPES } from './constants.js';
+import { ADDRESS_TYPES, PHONE_REGEX, PRODUCT_SORTS, UNITS, USER_TYPES } from './constants.js';
 
 export const phoneSchema = z.string().trim().regex(PHONE_REGEX, 'Use 03XXXXXXXXX or +923XXXXXXXXX');
 
@@ -198,5 +198,104 @@ export const categoryUpdateSchema = z
   .object({
     category_name: categoryCreateSchema.shape.category_name.optional(),
     parent_category_id: parentId,
+  })
+  .refine(atLeastOneField, 'Change at least one field');
+
+// ---------------------------------------------------------------------------------------
+// Customer: profile and addresses (F03, F05, spec 10.5). The same address rules are used by
+// the checkout form (F15), so a saved address and an order address are checked alike.
+// ---------------------------------------------------------------------------------------
+
+// PATCH /api/me/profile. The email is read-only (F03).
+export const profileSchema = z
+  .object({
+    full_name: registerSchema.shape.full_name.optional(),
+    phone: phoneSchema.optional(),
+  })
+  .refine(atLeastOneField, 'Change at least one field');
+
+// Empty text means "not given" and is stored as NULL.
+const addressText = (max) =>
+  z
+    .string()
+    .trim()
+    .max(max, `At most ${max} characters`)
+    .nullable()
+    .optional()
+    .transform((value) => value || null);
+
+// The address fields with no cross-field rules yet (columns of addresses / orders).
+export const addressFields = {
+  address_type: z.enum(ADDRESS_TYPES, { message: 'Choose hostel or home' }),
+  hostel_id: z
+    .preprocess(
+      (value) => (value === '' ? null : value),
+      z.coerce.number().int().positive().nullable()
+    )
+    .optional()
+    .transform((value) => value ?? null),
+  block_or_wing: addressText(30),
+  room_no: addressText(20),
+  house_no: addressText(30),
+  street_area: addressText(150),
+  city: z
+    .string()
+    .trim()
+    .max(60, 'At most 60 characters')
+    .optional()
+    .transform((value) => value || 'Islamabad'),
+  landmark: addressText(150),
+};
+
+// BR1 (same rule as CHECK ck_addresses_type): a HOSTEL address needs the hostel and room; a
+// HOME address needs house no and street/area. The fields of the other type are cleared,
+// so a hostel address never carries a stale house number.
+export function addressRules(data, ctx) {
+  const need = (field, message) => {
+    if (!data[field]) ctx.addIssue({ code: z.ZodIssueCode.custom, path: [field], message });
+  };
+  if (data.address_type === 'HOSTEL') {
+    need('hostel_id', 'Choose your hostel');
+    need('room_no', 'Enter your room number');
+  } else if (data.address_type === 'HOME') {
+    need('house_no', 'Enter your house number');
+    need('street_area', 'Enter your street or area');
+  }
+}
+
+export function cleanAddress(data) {
+  if (data.address_type === 'HOSTEL') return { ...data, house_no: null, street_area: null };
+  return { ...data, hostel_id: null, block_or_wing: null, room_no: null };
+}
+
+export const addressSchema = z
+  .object(addressFields)
+  .superRefine(addressRules)
+  .transform(cleanAddress);
+
+// POST /api/me/addresses
+export const addressCreateSchema = z
+  .object({ ...addressFields, is_default: z.boolean().default(false) })
+  .superRefine(addressRules)
+  .transform(cleanAddress);
+
+// PATCH /api/me/addresses/:id: any fields. The server merges them with the saved address and
+// checks the result with addressSchema, because the rules depend on fields not sent.
+export const addressUpdateSchema = z
+  .object({
+    address_type: addressFields.address_type.optional(),
+    hostel_id: z
+      .preprocess(
+        (value) => (value === '' ? null : value),
+        z.coerce.number().int().positive().nullable()
+      )
+      .optional(),
+    block_or_wing: z.string().trim().max(30).nullable().optional(),
+    room_no: z.string().trim().max(20).nullable().optional(),
+    house_no: z.string().trim().max(30).nullable().optional(),
+    street_area: z.string().trim().max(150).nullable().optional(),
+    city: z.string().trim().max(60).optional(),
+    landmark: z.string().trim().max(150).nullable().optional(),
+    is_default: z.boolean().optional(),
   })
   .refine(atLeastOneField, 'Change at least one field');

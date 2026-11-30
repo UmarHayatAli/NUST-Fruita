@@ -62,6 +62,9 @@ const MISSING_BY_FK = {
     field: 'parent_category_id',
     message: 'The parent category does not exist',
   },
+  fk_addresses_hostel: { field: 'hostel_id', message: 'This hostel does not exist' },
+  fk_orders_hostel: { field: 'hostel_id', message: 'This hostel does not exist' },
+  fk_orders_slot: { field: 'slot_id', message: 'This delivery slot does not exist' },
 };
 
 // Returns an AppError for a known MySQL error, or null for anything else.

@@ -219,7 +219,6 @@ is fully set up (Phase 0 verified). Tehreem and Aimen set up their laptops by fo
 - **The database is never copied between laptops.** Each person installs MySQL on their own
   laptop. The whole database (tables, triggers, procedures, views and demo data) is written as
   SQL files in `db/`. Running `npm run db:reset` builds exactly the same database on any laptop.
-
 - **`.env` is private.** It holds your own passwords and is never uploaded. Each person creates
   their own.
 - **Test orders you create while clicking around stay on your laptop.** Everyone gets the same

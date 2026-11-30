@@ -11,15 +11,24 @@ Database Systems semester project.
 
 ## Current status
 
-_Last updated: 2026-11-30. This section is updated after every step, so it always shows where
+_Last updated: 2026-11-30 (Phase 2 step 1). This section is updated after every step, so it always shows where
 the project is._
 
-**Now:** **Phase 1 (the database) is merged into `main`** (pull request #2, 30 Nov). GitHub's
-automatic checks passed: all 39 tests also pass on GitHub's own MySQL server. A small follow-up
-pull request from Umar's branch `UmarHayatAli` adds the ERD diagram, the Phase 1 notes and the
-new branch rules. **Next: Phase 2 (login, register, roles).**
+**Now:** Phase 1 (the database) is merged into `main` (pull request #2, 30 Nov; all 39 tests
+also passed on GitHub). **Phase 2 (login, register, roles) is in progress** on Umar's branch
+`UmarHayatAli`; it reaches `main` through a pull request when both steps are done.
+
+| Phase 2 step | What it adds                                                                                                                                    | Status  |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| 1            | Backend: register, login, logout, me, change password; session cookie, role guards, forced password change, CSRF and rate limits; tests T01–T06 | ✅ Done |
+| 2            | Frontend: login, register and change-password pages; Shop, Rider and Admin layouts with role redirects; 403 and 404 pages                       | ⏳ Next |
+
+To try Phase 2 before it is merged: `git checkout UmarHayatAli`, `git pull`, `npm install`, then
+`npm test` (55 tests pass). Phase 1 below is complete.
 
 **Tehreem and Aimen:** please read your own area's files (C6) and ask about anything unclear.
+
+**Phase 1 (complete)**
 
 | Phase 1 step | What it adds                                                                              | Status                          |
 | ------------ | ----------------------------------------------------------------------------------------- | ------------------------------- |
@@ -33,6 +42,8 @@ new branch rules. **Next: Phase 2 (login, register, roles).**
 
 **Recent changes that affect your laptop**
 
+- 2026-11-30 (Phase 2, on `UmarHayatAli`): new packages for login (`jsonwebtoken`,
+  `express-rate-limit`). Run `npm install` after switching to that branch.
 - 2026-11-29: the database tests found two real bugs in the spec's `place_order` (two
   customers at the same moment could overbook a slot, or get a confusing error for the last
   stock). `V085__procedures.sql` was corrected. Run `npm run db:reset` again (step C4).
@@ -467,7 +478,7 @@ the others' work, so merges stay small and easy.
 | ----- | ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------ | ----------------------------------------------------- |
 | P0    | Repository, tooling, MySQL, CI                                                             | Umar                                                               | Done (merged, PR #1)                                  |
 | P1    | Full database: 17 tables, triggers, procedures, views, seed data, DB tests                 | All three (Umar builds; Tehreem and Aimen review their own tables) | Done (merged, PR #2); ERD and notes in a follow-up PR |
-| P2    | Login, register, roles, layouts, forced password change; shared UI components              | Aimen                                                              |                                                       |
+| P2    | Login, register, roles, layouts, forced password change; shared UI components              | Aimen                                                              | In progress (branch `UmarHayatAli`): step 1 of 2 done |
 | P3    | Shop, product page, admin products and categories, image upload                            | Tehreem                                                            |                                                       |
 | P4    | Addresses and cart (Aimen); checkout, place and cancel order, my orders (Umar)             | Aimen + Umar                                                       |                                                       |
 | P5    | Admin order handling, rider portal, delivery code, failed delivery                         | Umar                                                               |                                                       |

@@ -7,5 +7,8 @@ export default defineConfig({
     include: ['test/**/*.test.js'],
     // Test files share one MySQL database, so run them one at a time.
     fileParallelism: false,
+    // Each database test file rebuilds fruita_test first, which takes a few seconds.
+    hookTimeout: 60000,
+    testTimeout: 20000,
   },
 });

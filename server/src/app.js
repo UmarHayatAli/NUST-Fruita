@@ -12,6 +12,7 @@ import { requireCsrfHeader } from './middleware/csrf.js';
 import { errorHandler, notFound } from './middleware/errors.js';
 import { requireRole } from './middleware/requireRole.js';
 import { authRoutes } from './modules/auth/routes.js';
+import { catalogRoutes } from './modules/catalog/routes.js';
 
 export const app = express();
 
@@ -37,6 +38,10 @@ app.get('/api/health', async (req, res) => {
   }
 });
 
+// Product images (spec 11): plain files, never run as code. helmet already sends
+// X-Content-Type-Options: nosniff, so a browser will not guess a different file type.
+app.use('/uploads', express.static(config.uploadDir, { index: false, maxAge: '7d' }));
+
 // 2. CSRF header on changes, the logged-in user from the session cookie, and the forced
 //    password change after an admin reset.
 app.use('/api', requireCsrfHeader, loadUser, mustChangePasswordGuard);
@@ -45,6 +50,7 @@ app.use('/api', requireCsrfHeader, loadUser, mustChangePasswordGuard);
 //    have their guard, so a wrong role gets 403 there today (test T04); their routes are added
 //    in later phases.
 app.use('/api/auth', authRoutes);
+app.use('/api/catalog', catalogRoutes);
 app.use('/api/admin', requireRole('ADMIN'), Router());
 app.use('/api/rider', requireRole('RIDER'), Router());
 app.use(['/api/me', '/api/cart', '/api/orders'], requireRole('CUSTOMER'), Router());

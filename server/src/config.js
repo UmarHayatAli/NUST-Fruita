@@ -1,9 +1,12 @@
 // Loads settings from the root .env file and fails fast if anything is missing,
 // so a misconfigured server never starts half-working.
+import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import dotenv from 'dotenv';
 
-dotenv.config({ path: fileURLToPath(new URL('../../.env', import.meta.url)) });
+// The repository root, two folders above this file (server/src/config.js).
+const ROOT = fileURLToPath(new URL('../../', import.meta.url));
+dotenv.config({ path: path.join(ROOT, '.env') });
 
 const REQUIRED = [
   'NODE_ENV',
@@ -51,6 +54,7 @@ export const config = {
     registerPerHour: Number(process.env.RATE_LIMIT_REGISTER || 5),
     actionsPerHour: Number(process.env.RATE_LIMIT_ACTIONS || 30),
   },
-  uploadDir: process.env.UPLOAD_DIR || 'server/uploads',
+  // Product images live here and are served at /uploads (relative paths start at the repo root).
+  uploadDir: path.resolve(ROOT, process.env.UPLOAD_DIR || 'server/uploads'),
   corsOrigin: process.env.CORS_ORIGIN,
 };

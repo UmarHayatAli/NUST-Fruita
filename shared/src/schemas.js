@@ -1,7 +1,7 @@
 // zod schemas shared by the server (request validation) and the web app (forms), so both
 // apply exactly the same rules. Max lengths equal the column sizes (spec 11).
 import { z } from 'zod';
-import { PHONE_REGEX, USER_TYPES } from './constants.js';
+import { PHONE_REGEX, PRODUCT_SORTS, USER_TYPES } from './constants.js';
 
 export const phoneSchema = z.string().trim().regex(PHONE_REGEX, 'Use 03XXXXXXXXX or +923XXXXXXXXX');
 
@@ -57,3 +57,39 @@ export const changePasswordSchema = z
     path: ['new_password'],
     message: 'The new password must be different from the current one',
   });
+
+// ---------------------------------------------------------------------------------------
+// Query strings and URL parameters arrive as text, so numbers are converted ("coerced").
+// ---------------------------------------------------------------------------------------
+
+// ":id" in a URL: a positive whole number.
+export const idParamSchema = z.object({ id: z.coerce.number().int().positive() });
+
+// ?page=1&page_size=20 (max 100), spec 6.3.
+export const pageQuerySchema = z.object({
+  page: z.coerce.number().int().min(1).default(1),
+  page_size: z.coerce.number().int().min(1).max(100).default(20),
+});
+
+// A query-string flag: "true" or "1" means yes.
+const flag = z
+  .enum(['true', 'false', '1', '0'])
+  .optional()
+  .transform((value) => value === 'true' || value === '1');
+
+const price = z.coerce.number().min(0).max(1_000_000).optional();
+
+// GET /api/catalog/products (F07, F09, F10).
+export const catalogQuerySchema = pageQuerySchema.extend({
+  q: z
+    .string()
+    .trim()
+    .max(100)
+    .optional()
+    .transform((value) => (value ? value : undefined)),
+  category_id: z.coerce.number().int().positive().optional(),
+  min_price: price,
+  max_price: price,
+  in_stock: flag,
+  sort: z.enum(PRODUCT_SORTS).default('name'),
+});

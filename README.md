@@ -5,29 +5,31 @@ admin-defined delivery slots and a rider portal that confirms delivery with a 4-
 Database Systems semester project.
 
 - Full specification: [docs/SPEC.pdf](docs/SPEC.pdf)
-- Database diagram (ERD): [docs/ERD.md](docs/ERD.md) (on the `UmarHayatAli` branch until Phase 1 is merged)
+- Database diagram (ERD): [docs/ERD.md](docs/ERD.md) (reaches `main` with the next small pull request)
 - Decisions where the spec was unclear: [docs/DECISIONS.md](docs/DECISIONS.md)
 - What has been built so far: [docs/PROGRESS.md](docs/PROGRESS.md)
 
 ## Current status
 
-_Last updated: 2026-11-29. This section is updated after every step, so it always shows where
+_Last updated: 2026-11-30. This section is updated after every step, so it always shows where
 the project is._
 
-**Now:** Phase 1 (the database) is **built and tested** on Umar's branch **`UmarHayatAli`**
-and is waiting for its pull request to be reviewed and merged into `main`. Until then, `main`
-only has Phase 0, so use the catch-up steps below. **Tehreem and Aimen:** please review your own
-area's files in the pull request (see C6).
+**Now:** **Phase 1 (the database) is merged into `main`** (pull request #2, 30 Nov). GitHub's
+automatic checks passed: all 39 tests also pass on GitHub's own MySQL server. A small follow-up
+pull request from Umar's branch `UmarHayatAli` adds the ERD diagram, the Phase 1 notes and the
+new branch rules. **Next: Phase 2 (login, register, roles).**
 
-| Phase 1 step | What it adds                                                                              | Status       |
-| ------------ | ----------------------------------------------------------------------------------------- | ------------ |
-| 1            | Database builder (`npm run db:migrate`, `npm run db:reset`) and the 17 tables (V010–V070) | ✅ Done      |
-| 2            | The 10 triggers (V080)                                                                    | ✅ Done      |
-| 3            | The 10 stored procedures (V085): place order, cancel, claim, pickup, code, fail, …        | ✅ Done      |
-| 4            | The 8 views (V090) for checkout slots, alerts and statistics                              | ✅ Done      |
-| 5            | Demo data: 25 fruits, 9 NUST hostels, test accounts, 30 orders                            | ✅ Done      |
-| 6            | Database tests (spec T07–T38)                                                             | ✅ Done      |
-| 7            | ERD picture, docs, merge into `main`                                                      | 🔍 In review |
+**Tehreem and Aimen:** please read your own area's files (C6) and ask about anything unclear.
+
+| Phase 1 step | What it adds                                                                              | Status                          |
+| ------------ | ----------------------------------------------------------------------------------------- | ------------------------------- |
+| 1            | Database builder (`npm run db:migrate`, `npm run db:reset`) and the 17 tables (V010–V070) | ✅ Done                         |
+| 2            | The 10 triggers (V080)                                                                    | ✅ Done                         |
+| 3            | The 10 stored procedures (V085): place order, cancel, claim, pickup, code, fail, …        | ✅ Done                         |
+| 4            | The 8 views (V090) for checkout slots, alerts and statistics                              | ✅ Done                         |
+| 5            | Demo data: 25 fruits, 9 NUST hostels, test accounts, 30 orders                            | ✅ Done                         |
+| 6            | Database tests (spec T07–T38)                                                             | ✅ Done                         |
+| 7            | ERD picture, docs, merge into `main`                                                      | ✅ Merged (ERD in follow-up PR) |
 
 **Recent changes that affect your laptop**
 
@@ -52,12 +54,10 @@ these in the VS Code terminal, inside the `NUST-Fruita` folder.
 ```powershell
 git checkout main
 git pull
-git checkout UmarHayatAli
-git pull
 ```
 
-The first `git checkout UmarHayatAli` downloads Umar's branch to your laptop. After Phase 1 is
-merged, C1 is just `git checkout main` and `git pull`.
+Phase 1 is on `main`, so this is all you need. (Once you have your own branch, see
+[Daily workflow](#5-daily-workflow): there you run `git pull origin main` instead.)
 
 **C2. Install any new packages**
 
@@ -164,9 +164,8 @@ Good result:
 The tests are in `server/test/db/`, one file per topic. Each test name starts with its number
 from spec section 14.2 (for example `T16`), so you can find the test for any business rule.
 
-**Important:** `UmarHayatAli` is Umar's own work branch. Look and run, but don't commit to it.
-To go back to `main`: `git checkout main`. Your own work goes on your own branch (see
-[Daily workflow](#5-daily-workflow)).
+**Important:** your own work goes on your own branch (see [Daily workflow](#5-daily-workflow)),
+never on `main` and never on someone else's branch.
 
 ## Contents
 
@@ -220,7 +219,7 @@ is fully set up (Phase 0 verified). Tehreem and Aimen set up their laptops by fo
 - **The database is never copied between laptops.** Each person installs MySQL on their own
   laptop. The whole database (tables, triggers, procedures, views and demo data) is written as
   SQL files in `db/`. Running `npm run db:reset` builds exactly the same database on any laptop.
-  (`db:reset` is on the `UmarHayatAli` branch now and reaches `main` when Phase 1 is merged.)
+
 - **`.env` is private.** It holds your own passwords and is never uploaded. Each person creates
   their own.
 - **Test orders you create while clicking around stay on your laptop.** Everyone gets the same
@@ -384,8 +383,7 @@ Database: ok"**. Press **Ctrl+C** in the terminal to stop.
 
 ### Step 4.7: Build the database (from Phase 1 onward)
 
-While Phase 1 is in progress, follow [Catch up to where Umar is](#catch-up-to-where-umar-is).
-Once Phase 1 is merged, run:
+Run:
 
 ```powershell
 npm run db:reset
@@ -466,19 +464,19 @@ the others' work, so merges stay small and easy.
 
 ## 7. Build phases and owners
 
-| Phase | Goal                                                                                       | Owner                                                              | Status                                                                         |
-| ----- | ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------ | ------------------------------------------------------------------------------ |
-| P0    | Repository, tooling, MySQL, CI                                                             | Umar                                                               | Done (merged, PR #1)                                                           |
-| P1    | Full database: 17 tables, triggers, procedures, views, seed data, DB tests                 | All three (Umar builds; Tehreem and Aimen review their own tables) | In progress (branch `UmarHayatAli`): all 7 steps built, pull request in review |
-| P2    | Login, register, roles, layouts, forced password change; shared UI components              | Aimen                                                              |                                                                                |
-| P3    | Shop, product page, admin products and categories, image upload                            | Tehreem                                                            |                                                                                |
-| P4    | Addresses and cart (Aimen); checkout, place and cancel order, my orders (Umar)             | Aimen + Umar                                                       |                                                                                |
-| P5    | Admin order handling, rider portal, delivery code, failed delivery                         | Umar                                                               |                                                                                |
-| P6    | Admin users, riders, hostels (Aimen); slots, alerts, statistics (Umar); settings (Tehreem) | All three                                                          |                                                                                |
-| P7    | Reviews and ratings (Tehreem); wishlist (Aimen)                                            | Tehreem + Aimen                                                    |                                                                                |
-| P8    | Animated landing page (can start from week 4)                                              | Tehreem                                                            |                                                                                |
-| P9    | Security checks, full tests, accessibility, performance                                    | All three                                                          |                                                                                |
-| P10   | README, report, demo rehearsal                                                             | All three                                                          |                                                                                |
+| Phase | Goal                                                                                       | Owner                                                              | Status                                                |
+| ----- | ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------ | ----------------------------------------------------- |
+| P0    | Repository, tooling, MySQL, CI                                                             | Umar                                                               | Done (merged, PR #1)                                  |
+| P1    | Full database: 17 tables, triggers, procedures, views, seed data, DB tests                 | All three (Umar builds; Tehreem and Aimen review their own tables) | Done (merged, PR #2); ERD and notes in a follow-up PR |
+| P2    | Login, register, roles, layouts, forced password change; shared UI components              | Aimen                                                              |                                                       |
+| P3    | Shop, product page, admin products and categories, image upload                            | Tehreem                                                            |                                                       |
+| P4    | Addresses and cart (Aimen); checkout, place and cancel order, my orders (Umar)             | Aimen + Umar                                                       |                                                       |
+| P5    | Admin order handling, rider portal, delivery code, failed delivery                         | Umar                                                               |                                                       |
+| P6    | Admin users, riders, hostels (Aimen); slots, alerts, statistics (Umar); settings (Tehreem) | All three                                                          |                                                       |
+| P7    | Reviews and ratings (Tehreem); wishlist (Aimen)                                            | Tehreem + Aimen                                                    |                                                       |
+| P8    | Animated landing page (can start from week 4)                                              | Tehreem                                                            |                                                       |
+| P9    | Security checks, full tests, accessibility, performance                                    | All three                                                          |                                                       |
+| P10   | README, report, demo rehearsal                                                             | All three                                                          |                                                       |
 
 Every phase ends with a checklist from spec section 15. A phase is finished only when its
 checklist passes, CI is green, and `docs/PROGRESS.md` is updated.

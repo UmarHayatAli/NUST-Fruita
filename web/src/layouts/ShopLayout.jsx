@@ -6,7 +6,7 @@ import { UserMenu } from '../components/UserMenu.jsx';
 
 export default function ShopLayout() {
   const { user } = useAuth();
-  const items = [{ to: '/shop', label: 'Shop' }];
+  const items = [{ to: '/shop', label: 'Shop', also: ['/product/'] }];
   if (user?.role === 'CUSTOMER') {
     items.push(
       { to: '/cart', label: 'Cart' },

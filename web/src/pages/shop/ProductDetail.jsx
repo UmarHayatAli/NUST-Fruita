@@ -1,0 +1,252 @@
+// /product/:id (F08, F38, spec 12.2): picture, name, price per unit, stock, origin, health tip
+// in a highlighted box, quantity stepper, Add to cart (guests go to login first), wishlist
+// heart, rating summary and the reviews list.
+import { useQuery } from '@tanstack/react-query';
+import { Heart, Leaf, MapPin, PackageX, ShoppingBasket } from 'lucide-react';
+import { useState } from 'react';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { getProduct, getReviews } from '../../api/catalog.js';
+import { useAuth } from '../../auth/AuthProvider.jsx';
+import { formatQty, stepFor } from '../../components/catalog/format.js';
+import { Pagination } from '../../components/catalog/Pagination.jsx';
+import { Price } from '../../components/catalog/Price.jsx';
+import { ProductImage } from '../../components/catalog/ProductImage.jsx';
+import { QuantityStepper } from '../../components/catalog/QuantityStepper.jsx';
+import { Rating, Stars } from '../../components/catalog/Rating.jsx';
+import { StockBadge } from '../../components/catalog/StockBadge.jsx';
+import { Alert } from '../../components/ui/Alert.jsx';
+import { Button } from '../../components/ui/Button.jsx';
+import { EmptyState } from '../../components/ui/EmptyState.jsx';
+import { Skeleton } from '../../components/ui/Skeleton.jsx';
+
+function DetailSkeleton() {
+  return (
+    <div className="grid gap-8 md:grid-cols-2" role="status" aria-label="Loading fruit">
+      <Skeleton className="aspect-square w-full rounded-hero" />
+      <div className="space-y-4">
+        <Skeleton className="h-4 w-1/3" />
+        <Skeleton className="h-10 w-2/3" />
+        <Skeleton className="h-6 w-1/4" />
+        <Skeleton className="h-24 w-full" />
+        <Skeleton className="h-11 w-1/2" />
+      </div>
+    </div>
+  );
+}
+
+function NotFoundFruit() {
+  return (
+    <EmptyState
+      icon={PackageX}
+      title="Fruit not found"
+      action={
+        <Link to="/shop" className="font-medium text-brand underline-offset-2 hover:underline">
+          Back to the shop
+        </Link>
+      }
+    >
+      This fruit is not in the shop any more, or the link is wrong.
+    </EmptyState>
+  );
+}
+
+export default function ProductDetail() {
+  const { id } = useParams();
+  const validId = /^\d+$/.test(id);
+  const product = useQuery({
+    queryKey: ['catalog', 'product', id],
+    queryFn: () => getProduct(id),
+    enabled: validId,
+    retry: (count, err) => err.status !== 404 && count < 2,
+  });
+
+  if (!validId || product.error?.status === 404) return <NotFoundFruit />;
+  if (product.isPending) return <DetailSkeleton />;
+  if (product.isError) {
+    return (
+      <div className="space-y-3">
+        <Alert>{product.error.message}</Alert>
+        <Button variant="secondary" onClick={() => product.refetch()}>
+          Try again
+        </Button>
+      </div>
+    );
+  }
+
+  const p = product.data;
+  return (
+    <div className="space-y-10">
+      <div className="grid gap-8 md:grid-cols-2">
+        <ProductImage
+          src={p.image_url}
+          alt={p.product_name}
+          eager
+          className="aspect-square w-full rounded-hero border border-line"
+        />
+
+        <div className="space-y-4">
+          <nav aria-label="Breadcrumb" className="text-sm text-muted">
+            <Link to="/shop" className="hover:text-brand hover:underline">
+              Shop
+            </Link>
+            {' / '}
+            <Link
+              to={`/shop?category_id=${p.category_id}`}
+              className="hover:text-brand hover:underline"
+            >
+              {p.category_name}
+            </Link>
+          </nav>
+
+          <div>
+            <h1 className="font-heading text-3xl font-bold text-ink md:text-4xl">
+              {p.product_name}
+            </h1>
+            <Rating avg={p.avg_rating} count={p.review_count} className="mt-2" />
+          </div>
+
+          <Price price={p.price} unit={p.unit} className="text-2xl" />
+
+          <div className="flex flex-wrap items-center gap-3">
+            <StockBadge status={p.stock_status} left={p.stock_left} unit={p.unit} />
+            {p.origin && (
+              <span className="flex items-center gap-1 text-sm text-muted">
+                <MapPin className="h-4 w-4" aria-hidden="true" /> From {p.origin}
+              </span>
+            )}
+          </div>
+
+          {p.description && <p className="leading-relaxed text-ink">{p.description}</p>}
+
+          {p.health_tip && (
+            <aside className="flex gap-3 rounded-card border border-accent/40 bg-accent-soft p-4">
+              <Leaf className="mt-0.5 h-5 w-5 shrink-0 text-warning" aria-hidden="true" />
+              <div>
+                <p className="text-sm font-semibold text-ink">Health tip</p>
+                <p className="text-sm text-ink">{p.health_tip}</p>
+              </div>
+            </aside>
+          )}
+
+          <BuyBox product={p} />
+        </div>
+      </div>
+
+      <Reviews productId={p.product_id} count={p.review_count} avg={p.avg_rating} />
+    </div>
+  );
+}
+
+// Quantity, Add to cart and the wishlist heart.
+// The cart is built in Phase 4 and the wishlist in Phase 7; until then a logged-in customer
+// sees a short note. Guests are sent to log in first and come back here afterwards.
+function BuyBox({ product }) {
+  const { user } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const [qty, setQty] = useState(stepFor(product.unit));
+  const [note, setNote] = useState('');
+
+  const out = product.stock_status === 'OUT';
+  const isStaff = user && user.role !== 'CUSTOMER';
+  const goLogin = () =>
+    navigate(`/login?next=${encodeURIComponent(location.pathname + location.search)}`);
+
+  function addToCart() {
+    if (!user) return goLogin();
+    setNote(`Adding ${formatQty(qty, product.unit)} to the cart comes with the cart in Phase 4.`);
+  }
+  function toggleWishlist() {
+    if (!user) return goLogin();
+    setNote('Saving fruit to your wishlist comes in Phase 7.');
+  }
+
+  if (isStaff) {
+    return <Alert type="info">Only customer accounts can buy. You are logged in as staff.</Alert>;
+  }
+
+  return (
+    <div className="space-y-3 border-t border-line pt-4">
+      {out ? (
+        <p className="font-medium text-muted">Out of stock for now. Please check back soon.</p>
+      ) : (
+        <div className="flex flex-wrap items-center gap-3">
+          <QuantityStepper
+            value={qty}
+            onChange={setQty}
+            unit={product.unit}
+            max={product.stock_qty}
+          />
+          <Button onClick={addToCart} className="flex-1 sm:flex-none">
+            <ShoppingBasket className="h-5 w-5" aria-hidden="true" />
+            Add to cart
+          </Button>
+        </div>
+      )}
+      <Button variant="secondary" onClick={toggleWishlist}>
+        <Heart className="h-5 w-5 text-berry" aria-hidden="true" />
+        Save to wishlist
+      </Button>
+      {!user && (
+        <p className="text-sm text-muted">You will be asked to log in or create an account.</p>
+      )}
+      {note && <Alert type="info">{note}</Alert>}
+    </div>
+  );
+}
+
+function Reviews({ productId, count, avg }) {
+  const [page, setPage] = useState(1);
+  const reviews = useQuery({
+    queryKey: ['catalog', 'reviews', productId, page],
+    queryFn: () => getReviews(productId, page),
+    enabled: count > 0,
+  });
+
+  return (
+    <section aria-labelledby="reviews-title" className="space-y-4">
+      <div className="flex flex-wrap items-baseline gap-3">
+        <h2 id="reviews-title" className="font-heading text-2xl font-bold text-ink">
+          Reviews
+        </h2>
+        <Rating avg={avg} count={count} />
+      </div>
+
+      {count === 0 ? (
+        <p className="text-muted">
+          No reviews yet. Customers can review a fruit after it is delivered to them.
+        </p>
+      ) : reviews.isPending ? (
+        <div className="space-y-3" role="status" aria-label="Loading reviews">
+          <Skeleton className="h-20 w-full" />
+          <Skeleton className="h-20 w-full" />
+        </div>
+      ) : reviews.isError ? (
+        <Alert>{reviews.error.message}</Alert>
+      ) : (
+        <>
+          <ul className="space-y-3">
+            {reviews.data.data.map((r) => (
+              <li key={r.review_id} className="rounded-card border border-line bg-surface p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <Stars rating={r.rating} />
+                  <span className="text-sm text-muted">
+                    {r.reviewer_first_name} ·{' '}
+                    {new Date(r.created_at).toLocaleDateString('en-PK', { dateStyle: 'medium' })}
+                  </span>
+                </div>
+                {r.comment && <p className="mt-2 text-ink">{r.comment}</p>}
+              </li>
+            ))}
+          </ul>
+          <Pagination
+            page={reviews.data.page}
+            pageSize={reviews.data.page_size}
+            total={reviews.data.total}
+            onPage={setPage}
+          />
+        </>
+      )}
+    </section>
+  );
+}

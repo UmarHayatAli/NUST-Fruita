@@ -12,6 +12,8 @@ import Landing from './pages/public/Landing.jsx';
 import Login from './pages/public/Login.jsx';
 import NotFound from './pages/public/NotFound.jsx';
 import Register from './pages/public/Register.jsx';
+import ProductDetail from './pages/shop/ProductDetail.jsx';
+import Shop from './pages/shop/Shop.jsx';
 
 const soon = (title, phase) => <ComingSoon title={title} phase={phase} />;
 const customer = (element) => <RequireRole roles={['CUSTOMER']}>{element}</RequireRole>;
@@ -22,8 +24,8 @@ export const router = createBrowserRouter([
     element: <ShopLayout />,
     children: [
       { path: '/', element: <Landing /> },
-      { path: '/shop', element: soon('Shop', 3) },
-      { path: '/product/:id', element: soon('Product details', 3) },
+      { path: '/shop', element: <Shop /> },
+      { path: '/product/:id', element: <ProductDetail /> },
       {
         path: '/login',
         element: (

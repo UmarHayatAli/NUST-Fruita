@@ -8,6 +8,11 @@ import { setSessionEndedHandler } from '../api/client.js';
 const ME = ['auth', 'me'];
 const AuthContext = createContext(null);
 
+// On logout, cached data that belongs to the user is dropped. The public catalog is the same
+// for everyone, so it stays.
+const PUBLIC_KEYS = ['auth', 'catalog'];
+const isPrivate = (query) => !PUBLIC_KEYS.includes(query.queryKey[0]);
+
 // Where each role lands after logging in (spec 2.2 step 4).
 export function homeFor(user) {
   if (user?.role === 'ADMIN') return '/admin';
@@ -25,11 +30,14 @@ export function AuthProvider({ children }) {
   });
 
   // A "session ended" reply from any API call (e.g. the account was blocked) logs out here;
-  // the route guards then send the user to the login page.
+  // the route guards then send the user to the login page. A guest's own "not logged in"
+  // answer from /auth/me is not a session ending, so nothing is cleared then (clearing would
+  // also cancel the shop's queries that are loading at the same moment).
   useEffect(() => {
     setSessionEndedHandler(() => {
+      if (!queryClient.getQueryData(ME)) return;
       queryClient.setQueryData(ME, null);
-      queryClient.removeQueries({ predicate: (q) => q.queryKey[0] !== 'auth' });
+      queryClient.removeQueries({ predicate: isPrivate });
     });
   }, [queryClient]);
 
@@ -51,7 +59,7 @@ export function AuthProvider({ children }) {
       logout: async () => {
         await authApi.logout();
         setUser(null);
-        queryClient.removeQueries({ predicate: (q) => q.queryKey[0] !== 'auth' });
+        queryClient.removeQueries({ predicate: isPrivate });
       },
       changePassword: async (passwords) => {
         await authApi.changePassword(passwords);

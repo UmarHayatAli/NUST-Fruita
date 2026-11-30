@@ -11,13 +11,21 @@ Database Systems semester project.
 
 ## Current status
 
-_Last updated: 2026-11-30 (Phase 3 complete). This section is updated after every step, so it always shows where
+_Last updated: 2026-11-30 (Phase 4 step 1). This section is updated after every step, so it always shows where
 the project is._
 
 **Now:** Phase 1 (the database) is merged into `main` (pull request #2, 30 Nov; all 39 tests
 also passed on GitHub). **Phase 2 (login, register, roles) is built and tested** on Umar's branch
 `UmarHayatAli` and reaches `main` with its pull request. **Phase 3 (shop and products) is also built and
-tested** on the same branch; both reach `main` with pull requests.
+tested** on the same branch; both reach `main` with pull requests. **Phase 4 (cart and checkout)
+is in progress** on the same branch.
+
+| Phase 4 step | What it adds                                                                                                          | Status  |
+| ------------ | --------------------------------------------------------------------------------------------------------------------- | ------- |
+| 1            | Profile: edit name and phone; saved addresses (add, edit, delete, one default) on `/profile`; the shared address form | ✅ Done |
+| 2            | Cart: add from the product page, change amounts, remove; stock limits and problem badges; item count in the header    | ⏳ Next |
+| 3            | Checkout: address form (with "Use my default address"), WhatsApp, delivery slot picker, review and place order        |         |
+| 4            | My orders and order page with timeline, cancel; spec tests T10–T17, T21–T22; end-to-end tests                         |         |
 
 | Phase 3 step | What it adds                                                                                                                                        | Status  |
 | ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
@@ -30,7 +38,7 @@ tested** on the same branch; both reach `main` with pull requests.
 | 1            | Backend: register, login, logout, me, change password; session cookie, role guards, forced password change, CSRF and rate limits; tests T01–T06 | ✅ Done |
 | 2            | Frontend: login, register and change-password pages; Shop, Rider and Admin layouts with role redirects; 403 and 404 pages                       | ✅ Done |
 
-**Try Phases 2 and 3 before they are merged:**
+**Try Phases 2, 3 and 4 before they are merged:**
 
 ```powershell
 git checkout UmarHayatAli
@@ -41,9 +49,10 @@ npm test
 npm run dev
 ```
 
-`npm test` should end with `Tests 90 passed (90)`. Then open http://localhost:5173/shop to browse
+`npm test` should end with `Tests 102 passed (102)`. Then open http://localhost:5173/shop to browse
 the fruit (search, categories, filters, sorting, product pages). Log in as the admin and open
 **Products** and **Categories** to add, edit, hide and restock fruit and upload pictures. Log in
+as a customer and open **Profile** to edit your details and saved addresses. Log in
 with the [demo accounts](#demo-accounts): the admin lands on the admin dashboard, riders on
 the rider page, customers on the shop. Pages built in later phases show "This page is built in
 Phase N". Press **Ctrl+C** in the terminal to stop.
@@ -51,7 +60,7 @@ Phase N". Press **Ctrl+C** in the terminal to stop.
 Phase 1 below is complete.
 
 **Tehreem and Aimen:** please read your own area's files (C6) and ask about anything unclear.
-Phase 3 is Tehreem's area: please review `server/src/modules/catalog/`, `server/src/modules/admin/`
+Phase 3 is Tehreem's area and Phase 4's addresses and cart are Aimen's: please review `server/src/modules/catalog/`, `server/src/modules/admin/`
 and `web/src/pages/shop/` + `web/src/pages/admin/` on the `UmarHayatAli` branch.
 
 **Phase 1 (complete)**
@@ -515,7 +524,7 @@ the others' work, so merges stay small and easy.
 | P1    | Full database: 17 tables, triggers, procedures, views, seed data, DB tests                 | All three (Umar builds; Tehreem and Aimen review their own tables) | Done (merged, PR #2); ERD and notes in a follow-up PR          |
 | P2    | Login, register, roles, layouts, forced password change; shared UI components              | Aimen                                                              | Built and tested (branch `UmarHayatAli`), pull request pending |
 | P3    | Shop, product page, admin products and categories, image upload                            | Tehreem                                                            | Built and tested (branch `UmarHayatAli`), waiting for its PR   |
-| P4    | Addresses and cart (Aimen); checkout, place and cancel order, my orders (Umar)             | Aimen + Umar                                                       |                                                                |
+| P4    | Addresses and cart (Aimen); checkout, place and cancel order, my orders (Umar)             | Aimen + Umar                                                       | In progress (branch `UmarHayatAli`): step 1 of 4 done          |
 | P5    | Admin order handling, rider portal, delivery code, failed delivery                         | Umar                                                               |                                                                |
 | P6    | Admin users, riders, hostels (Aimen); slots, alerts, statistics (Umar); settings (Tehreem) | All three                                                          |                                                                |
 | P7    | Reviews and ratings (Tehreem); wishlist (Aimen)                                            | Tehreem + Aimen                                                    |                                                                |

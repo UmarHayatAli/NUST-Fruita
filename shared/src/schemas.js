@@ -1,7 +1,7 @@
 // zod schemas shared by the server (request validation) and the web app (forms), so both
 // apply exactly the same rules. Max lengths equal the column sizes (spec 11).
 import { z } from 'zod';
-import { PHONE_REGEX, PRODUCT_SORTS, USER_TYPES } from './constants.js';
+import { PHONE_REGEX, PRODUCT_SORTS, UNITS, USER_TYPES } from './constants.js';
 
 export const phoneSchema = z.string().trim().regex(PHONE_REGEX, 'Use 03XXXXXXXXX or +923XXXXXXXXX');
 
@@ -93,3 +93,110 @@ export const catalogQuerySchema = pageQuerySchema.extend({
   in_stock: flag,
   sort: z.enum(PRODUCT_SORTS).default('name'),
 });
+
+// ---------------------------------------------------------------------------------------
+// Admin: products and categories (F41, spec 10.9). Form inputs arrive as text, so numbers
+// are coerced; the API receives the same shapes as JSON.
+// ---------------------------------------------------------------------------------------
+
+const twoDecimals = (value) => Math.abs(value * 100 - Math.round(value * 100)) < 1e-6;
+const numberField = (message = 'Enter a number') =>
+  z.coerce.number({ invalid_type_error: message }).refine(Number.isFinite, message);
+
+// Optional text that can also be cleared: "" or null is stored as NULL.
+const clearableText = (max) =>
+  z
+    .string()
+    .trim()
+    .max(max, `At most ${max} characters`)
+    .nullable()
+    .optional()
+    .transform((value) => (value === undefined ? undefined : value || null));
+
+const stockQty = numberField()
+  .pipe(z.number().min(0, 'Cannot be below 0').max(99_999_999))
+  .refine(twoDecimals, 'At most 2 decimal places');
+
+const productFields = {
+  product_name: z.string().trim().min(2, 'At least 2 characters').max(100),
+  category_id: numberField('Choose a category').pipe(
+    z.number().int().positive('Choose a category')
+  ),
+  unit: z.enum(UNITS, { message: 'Choose a unit' }),
+  price: numberField()
+    .pipe(z.number().positive('Must be more than 0').max(1_000_000, 'At most Rs 1,000,000'))
+    .refine(twoDecimals, 'At most 2 decimal places'),
+  low_stock_threshold: numberField().pipe(
+    z.number().int('Use a whole number').min(0, 'Cannot be below 0').max(100_000)
+  ),
+  description: clearableText(2000),
+  health_tip: clearableText(255),
+  origin: clearableText(60),
+  is_featured: z.boolean(),
+  is_active: z.boolean(),
+};
+
+// POST /api/admin/products, and the "New product" form.
+export const productCreateSchema = z.object({
+  ...productFields,
+  stock_qty: stockQty.default(0),
+  low_stock_threshold: productFields.low_stock_threshold.default(10),
+  is_featured: productFields.is_featured.default(false),
+  is_active: productFields.is_active.default(true),
+});
+
+const atLeastOneField = (data) => Object.values(data).some((value) => value !== undefined);
+
+// PATCH /api/admin/products/:id: any of the fields; stock has its own endpoint.
+export const productUpdateSchema = z
+  .object(productFields)
+  .partial()
+  .refine(atLeastOneField, 'Change at least one field');
+
+// PATCH /api/admin/products/:id/stock: set an exact amount, or add/remove some (adjust_by).
+export const stockUpdateSchema = z
+  .object({
+    stock_qty: stockQty.optional(),
+    adjust_by: numberField()
+      .pipe(z.number().min(-99_999_999).max(99_999_999))
+      .refine((v) => v !== 0, 'Cannot be 0')
+      .refine(twoDecimals, 'At most 2 decimal places')
+      .optional(),
+  })
+  .refine((d) => (d.stock_qty === undefined) !== (d.adjust_by === undefined), {
+    path: ['stock_qty'],
+    message: 'Send either stock_qty or adjust_by',
+  });
+
+// PATCH /api/admin/products/:id/active
+export const activeSchema = z.object({ is_active: z.boolean() });
+
+// GET /api/admin/products: all products, including inactive ones.
+export const adminProductQuerySchema = pageQuerySchema.extend({
+  q: optionalText(100),
+  category_id: z.coerce.number().int().positive().optional(),
+  status: z.enum(['all', 'active', 'inactive']).default('all'),
+  stock: z.enum(['low', 'out']).optional(),
+});
+
+// A parent category: a category id, or "" / null for "top level".
+const parentId = z
+  .preprocess(
+    (value) => (value === '' ? null : value),
+    z.coerce.number().int().positive().nullable()
+  )
+  .optional();
+
+// POST /api/admin/categories
+export const categoryCreateSchema = z.object({
+  category_name: z.string().trim().min(2, 'At least 2 characters').max(80),
+  parent_category_id: parentId.transform((value) => value ?? null),
+});
+
+// PATCH /api/admin/categories/:id: rename and/or move.
+export const categoryUpdateSchema = z
+  .object({
+    category_name: categoryCreateSchema.shape.category_name.optional(),
+    parent_category_id: parentId,
+  })
+  .refine(atLeastOneField, 'Change at least one field');

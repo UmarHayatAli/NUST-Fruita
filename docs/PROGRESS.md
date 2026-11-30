@@ -98,3 +98,37 @@ One entry per phase (spec rule 8): what was built, what was tested, known issues
 
 - Playwright end-to-end tests are added in P4 (spec 14.3, flows 1 and 2).
 - The real landing page is P8; the admin password-reset screen is P6.
+
+## P3 — Catalog and product admin (2026-11-30)
+
+**Built**
+
+- API `/api/catalog` (public): category tree, product list with FULLTEXT search (LIKE for 1–2
+  letters), category filter including sub-categories, price range, in stock only, six sorts
+  (including popular), pages; product page, reviews (first name only), featured fruits,
+  active hostels, public settings. Exact stock is never shown in lists.
+- API `/api/admin/products` and `/api/admin/categories`: list (inactive too, exact stock),
+  create, edit, stock set/adjust, active switch, picture upload; category create, rename,
+  move, delete when empty. Picture upload checks magic bytes and re-encodes with sharp to an
+  800×800 WebP.
+- Web: `/shop` (search, category chips, filter drawer, sort, pages, all in the URL) and
+  `/product/:id` (stock badge, origin, health tip, quantity stepper, reviews; Add to cart and
+  wishlist send guests to login). Admin: products table with inline stock and Featured /
+  Active switches, product form with picture preview, category tree editor.
+- 25 placeholder fruit pictures in `db/seed/images/`, copied into `server/uploads/products/`
+  by the seed (D30).
+- Fixed a Phase 2 bug: a guest's 401 from `/auth/me` cleared the query cache (D32).
+
+**Tested**
+
+- 17 catalog API tests (incl. T39 SQL injection) and 18 admin tests (incl. T40 renamed
+  `.php`, 2 MB limit, damaged picture, cycles, delete rules, "deactivated product leaves the
+  shop but stays in old orders"). Whole suite: 90 tests pass.
+- Browser checks with Chrome: shop and product pages 33/33, admin pages 31/31 (desktop and
+  390 px phone, no console errors).
+
+**Known issues / later**
+
+- Real fruit photos can replace the placeholders (`docs/IMAGE_CREDITS.md`).
+- Cart (P4) and wishlist (P7) buttons only show a note for logged-in customers until then.
+- Featured fruits can be set per product now; the `PUT /featured` settings screen is P6.

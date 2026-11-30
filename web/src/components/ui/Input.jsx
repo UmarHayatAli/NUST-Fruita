@@ -62,3 +62,20 @@ export const Select = forwardRef(function Select({ label, hint, error, children,
     </Field>
   );
 });
+
+export const Textarea = forwardRef(function Textarea({ label, hint, error, ...props }, ref) {
+  const id = useId();
+  return (
+    <Field id={id} label={label} hint={hint} error={error}>
+      <textarea
+        id={id}
+        ref={ref}
+        rows={4}
+        aria-invalid={Boolean(error)}
+        aria-describedby={describedBy(id, hint, error)}
+        className={`${fieldClass(error)} py-2`}
+        {...props}
+      />
+    </Field>
+  );
+});

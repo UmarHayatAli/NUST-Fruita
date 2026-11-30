@@ -1,6 +1,7 @@
 // Button (spec 12.3): primary, secondary, ghost, danger; shows a spinner while loading.
 // At least 44 px tall (tap target, spec 13.2) with a visible focus ring.
 import { Loader2 } from 'lucide-react';
+import { forwardRef } from 'react';
 
 const VARIANTS = {
   primary: 'bg-brand text-white hover:bg-brand-dark',
@@ -9,16 +10,13 @@ const VARIANTS = {
   danger: 'bg-danger text-white hover:opacity-90',
 };
 
-export function Button({
-  variant = 'primary',
-  loading = false,
-  disabled,
-  className = '',
-  children,
-  ...props
-}) {
+export const Button = forwardRef(function Button(
+  { variant = 'primary', loading = false, disabled, className = '', children, ...props },
+  ref
+) {
   return (
     <button
+      ref={ref}
       type="button"
       disabled={disabled || loading}
       className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-card px-4 font-medium
@@ -30,4 +28,4 @@ export function Button({
       {children}
     </button>
   );
-}
+});

@@ -5,6 +5,9 @@ import { GuestOnly, RequireLogin, RequireRole } from './auth/RequireRole.jsx';
 import AdminLayout from './layouts/AdminLayout.jsx';
 import RiderLayout from './layouts/RiderLayout.jsx';
 import ShopLayout from './layouts/ShopLayout.jsx';
+import Categories from './pages/admin/Categories.jsx';
+import ProductForm from './pages/admin/ProductForm.jsx';
+import Products from './pages/admin/Products.jsx';
 import ComingSoon from './pages/ComingSoon.jsx';
 import ChangePassword from './pages/public/ChangePassword.jsx';
 import Forbidden from './pages/public/Forbidden.jsx';
@@ -87,10 +90,10 @@ export const router = createBrowserRouter([
       { index: true, element: soon('Dashboard', 6) },
       { path: 'orders', element: soon('Orders', 5) },
       { path: 'orders/:id', element: soon('Order details', 5) },
-      { path: 'products', element: soon('Products', 3) },
-      { path: 'products/new', element: soon('New product', 3) },
-      { path: 'products/:id', element: soon('Edit product', 3) },
-      { path: 'categories', element: soon('Categories', 3) },
+      { path: 'products', element: <Products /> },
+      { path: 'products/new', element: <ProductForm /> },
+      { path: 'products/:id', element: <ProductForm /> },
+      { path: 'categories', element: <Categories /> },
       { path: 'hostels', element: soon('Hostels', 6) },
       { path: 'slots', element: soon('Delivery slots', 6) },
       { path: 'riders', element: soon('Riders', 6) },

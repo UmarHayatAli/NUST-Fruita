@@ -4,6 +4,7 @@
 import { pool } from '../../db.js';
 import { AppError } from '../../utils/appError.js';
 import { offsetOf, pageOf } from '../../utils/pagination.js';
+import { buildCategoryTree } from '../../utils/tree.js';
 
 // F10: each allowed sort option and its ORDER BY. product_id breaks ties, so paging is stable.
 const ORDER_BY = {
@@ -39,18 +40,7 @@ export async function categoryTree() {
   const [rows] = await pool.query(
     'SELECT category_id, category_name, parent_category_id FROM categories ORDER BY category_name'
   );
-  const byId = new Map(rows.map((c) => [c.category_id, { ...c, children: [] }]));
-  const roots = [];
-  for (const node of byId.values()) {
-    const parent = byId.get(node.parent_category_id);
-    if (parent) parent.children.push(node);
-    else roots.push(node);
-  }
-  const clean = ({ parent_category_id: _parent, children, ...rest }) => ({
-    ...rest,
-    children: children.map(clean),
-  });
-  return roots.map(clean);
+  return buildCategoryTree(rows);
 }
 
 // F09 search: words of 3+ letters use the FULLTEXT index on name and description; shorter

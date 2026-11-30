@@ -55,6 +55,15 @@ const DUPLICATE_BY_KEY = {
   uq_reviews_item: { field: 'order_item_id', message: 'You have already reviewed this item' },
 };
 
+// Friendly messages when a foreign key points at a missing row (error 1452).
+const MISSING_BY_FK = {
+  fk_products_category: { field: 'category_id', message: 'This category does not exist' },
+  fk_categories_parent: {
+    field: 'parent_category_id',
+    message: 'The parent category does not exist',
+  },
+};
+
 // Returns an AppError for a known MySQL error, or null for anything else.
 export function fromDbError(err) {
   // Our own SIGNAL: MESSAGE_TEXT is 'ERR_CODE|Human message' (MySQL error 1644).
@@ -85,6 +94,15 @@ export function fromDbError(err) {
   // A foreign key blocks a delete (1451): e.g. a category that still has products (BR12).
   if (err.errno === 1451) {
     return new AppError(409, 'ERR_IN_USE', 'This record is in use and cannot be deleted');
+  }
+  // A foreign key points at a row that does not exist (1452): e.g. an unknown category id.
+  if (err.errno === 1452) {
+    const constraint = err.sqlMessage.match(/CONSTRAINT `([^`]+)`/)?.[1];
+    const known = MISSING_BY_FK[constraint];
+    return new AppError(422, 'ERR_VALIDATION', known?.message ?? 'A linked record does not exist', {
+      field: known?.field,
+      constraint,
+    });
   }
   // Two transactions waited for each other (1213) or waited too long for a lock (1205).
   // MySQL already rolled back; asking the user to try again is the honest answer.

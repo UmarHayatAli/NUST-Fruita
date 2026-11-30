@@ -19,7 +19,11 @@ export function setSessionEndedHandler(handler) {
   onSessionEnded = handler;
 }
 
+// body: a plain object is sent as JSON; a FormData (file upload) is sent as it is, and the
+// browser sets the multipart Content-Type itself.
 export async function api(path, { method = 'GET', body } = {}) {
+  const isForm = body instanceof FormData;
+  const isJson = body !== undefined && !isForm;
   let response;
   try {
     response = await fetch(`/api${path}`, {
@@ -27,9 +31,9 @@ export async function api(path, { method = 'GET', body } = {}) {
       credentials: 'include',
       headers: {
         'X-Requested-With': 'fruita',
-        ...(body !== undefined && { 'Content-Type': 'application/json' }),
+        ...(isJson && { 'Content-Type': 'application/json' }),
       },
-      body: body !== undefined ? JSON.stringify(body) : undefined,
+      body: isJson ? JSON.stringify(body) : body,
     });
   } catch {
     throw new ApiError({

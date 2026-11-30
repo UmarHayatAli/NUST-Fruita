@@ -64,3 +64,37 @@ One entry per phase (spec rule 8): what was built, what was tested, known issues
   P4 and P6. The API part of T26 (code hidden from riders) is tested in P5.
 - Product image files are added in P3 (D16).
 - Statistics queries for `docs/queries.sql` are written in P6.
+
+## P2 — Auth and roles (2026-11-30)
+
+**Built**
+
+- API `/api/auth`: register (always CUSTOMER), login, logout, me, change password. bcrypt cost
+  12, JWT (`sub` only) in the httpOnly `fruita_session` cookie (7 days, SameSite=Lax).
+- Middleware: `loadUser` (reloads the user on every request; blocked or deleted users get 401
+  and the cookie is cleared), `requireAuth`, `requireRole`, `mustChangePasswordGuard`, CSRF
+  header check, zod `validate`, rate limits (login 10/15 min, register 5/hour), central error
+  handler with `utils/dbErrors.js` mapping MySQL errors to `ERR_` codes.
+- Role-guarded mounts for `/api/admin`, `/api/rider`, `/api/me`, `/api/cart`, `/api/orders`
+  (their routes come in later phases).
+- Web: React Router with all 32 routes of spec 12.2 (later pages show a placeholder naming
+  their phase), `AuthProvider` (React Query), `RequireRole` / `RequireLogin` / `GuestOnly`
+  guards, API client with the CSRF header and global "session ended" handling.
+- Pages: Login, Register, Change password (also the forced change after a reset), 403, 404,
+  a simple landing page. Shop, Rider and Admin layouts.
+- UI components: Button, Input, Select, Card, Alert, Skeleton, EmptyState (Badge, Modal, Table,
+  Toast follow when a page needs them).
+
+**Tested**
+
+- 16 API tests (T01–T06, validation, CSRF, logout, password change, real rate limit). Whole
+  suite: 55 tests pass.
+- Browser check with Chrome against the real API and demo data: 22 checks pass (role
+  redirects, `next` after login, wrong password message, form errors, 403/404, forced password
+  change, 360 px phone layouts). A third back-to-back run hit the login rate limit (11th
+  attempt → 429), which is the intended behaviour.
+
+**Known issues / later**
+
+- Playwright end-to-end tests are added in P4 (spec 14.3, flows 1 and 2).
+- The real landing page is P8; the admin password-reset screen is P6.

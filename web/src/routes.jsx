@@ -1,0 +1,102 @@
+// All 32 routes of spec 12.2, grouped by layout. Each protected group sits behind its guard;
+// pages that later phases build show a placeholder that names the phase.
+import { createBrowserRouter } from 'react-router-dom';
+import { GuestOnly, RequireLogin, RequireRole } from './auth/RequireRole.jsx';
+import AdminLayout from './layouts/AdminLayout.jsx';
+import RiderLayout from './layouts/RiderLayout.jsx';
+import ShopLayout from './layouts/ShopLayout.jsx';
+import ComingSoon from './pages/ComingSoon.jsx';
+import ChangePassword from './pages/public/ChangePassword.jsx';
+import Forbidden from './pages/public/Forbidden.jsx';
+import Landing from './pages/public/Landing.jsx';
+import Login from './pages/public/Login.jsx';
+import NotFound from './pages/public/NotFound.jsx';
+import Register from './pages/public/Register.jsx';
+
+const soon = (title, phase) => <ComingSoon title={title} phase={phase} />;
+const customer = (element) => <RequireRole roles={['CUSTOMER']}>{element}</RequireRole>;
+
+export const router = createBrowserRouter([
+  {
+    // Guests and customers.
+    element: <ShopLayout />,
+    children: [
+      { path: '/', element: <Landing /> },
+      { path: '/shop', element: soon('Shop', 3) },
+      { path: '/product/:id', element: soon('Product details', 3) },
+      {
+        path: '/login',
+        element: (
+          <GuestOnly>
+            <Login />
+          </GuestOnly>
+        ),
+      },
+      {
+        path: '/register',
+        element: (
+          <GuestOnly>
+            <Register />
+          </GuestOnly>
+        ),
+      },
+      {
+        path: '/change-password',
+        element: (
+          <RequireLogin>
+            <ChangePassword />
+          </RequireLogin>
+        ),
+      },
+      { path: '/cart', element: customer(soon('Your cart', 4)) },
+      { path: '/checkout', element: customer(soon('Checkout', 4)) },
+      { path: '/orders', element: customer(soon('My orders', 4)) },
+      { path: '/orders/:id', element: customer(soon('Order details', 4)) },
+      { path: '/profile', element: customer(soon('Profile and addresses', 4)) },
+      { path: '/wishlist', element: customer(soon('Wishlist', 7)) },
+      { path: '/403', element: <Forbidden /> },
+      { path: '*', element: <NotFound /> },
+    ],
+  },
+  {
+    // Riders.
+    path: '/rider',
+    element: (
+      <RequireRole roles={['RIDER']}>
+        <RiderLayout />
+      </RequireRole>
+    ),
+    children: [
+      { index: true, element: soon('Available orders', 5) },
+      { path: 'deliveries', element: soon('My deliveries', 5) },
+      { path: 'deliveries/:id/complete', element: soon('Enter delivery code', 5) },
+      { path: 'stats', element: soon('My stats', 5) },
+    ],
+  },
+  {
+    // The admin.
+    path: '/admin',
+    element: (
+      <RequireRole roles={['ADMIN']}>
+        <AdminLayout />
+      </RequireRole>
+    ),
+    children: [
+      { index: true, element: soon('Dashboard', 6) },
+      { path: 'orders', element: soon('Orders', 5) },
+      { path: 'orders/:id', element: soon('Order details', 5) },
+      { path: 'products', element: soon('Products', 3) },
+      { path: 'products/new', element: soon('New product', 3) },
+      { path: 'products/:id', element: soon('Edit product', 3) },
+      { path: 'categories', element: soon('Categories', 3) },
+      { path: 'hostels', element: soon('Hostels', 6) },
+      { path: 'slots', element: soon('Delivery slots', 6) },
+      { path: 'riders', element: soon('Riders', 6) },
+      { path: 'users', element: soon('Users', 6) },
+      { path: 'users/:id', element: soon('User details', 6) },
+      { path: 'stats', element: soon('Statistics', 6) },
+      { path: 'settings', element: soon('Landing page editor', 6) },
+      { path: '*', element: <NotFound /> },
+    ],
+  },
+]);

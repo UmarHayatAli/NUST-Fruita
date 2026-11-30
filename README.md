@@ -5,7 +5,7 @@ admin-defined delivery slots and a rider portal that confirms delivery with a 4-
 Database Systems semester project.
 
 - Full specification: [docs/SPEC.pdf](docs/SPEC.pdf)
-- Database diagram (ERD): [docs/ERD.md](docs/ERD.md) (on `feat/p1-database` until Phase 1 is merged)
+- Database diagram (ERD): [docs/ERD.md](docs/ERD.md) (on the `UmarHayatAli` branch until Phase 1 is merged)
 - Decisions where the spec was unclear: [docs/DECISIONS.md](docs/DECISIONS.md)
 - What has been built so far: [docs/PROGRESS.md](docs/PROGRESS.md)
 
@@ -14,7 +14,7 @@ Database Systems semester project.
 _Last updated: 2026-11-29. This section is updated after every step, so it always shows where
 the project is._
 
-**Now:** Phase 1 (the database) is **built and tested** on the branch **`feat/p1-database`**
+**Now:** Phase 1 (the database) is **built and tested** on Umar's branch **`UmarHayatAli`**
 and is waiting for its pull request to be reviewed and merged into `main`. Until then, `main`
 only has Phase 0, so use the catch-up steps below. **Tehreem and Aimen:** please review your own
 area's files in the pull request (see C6).
@@ -52,11 +52,11 @@ these in the VS Code terminal, inside the `NUST-Fruita` folder.
 ```powershell
 git checkout main
 git pull
-git checkout feat/p1-database
+git checkout UmarHayatAli
 git pull
 ```
 
-The first `git checkout feat/p1-database` downloads the branch to your laptop. After Phase 1 is
+The first `git checkout UmarHayatAli` downloads Umar's branch to your laptop. After Phase 1 is
 merged, C1 is just `git checkout main` and `git pull`.
 
 **C2. Install any new packages**
@@ -164,8 +164,9 @@ Good result:
 The tests are in `server/test/db/`, one file per topic. Each test name starts with its number
 from spec section 14.2 (for example `T16`), so you can find the test for any business rule.
 
-**Important:** `feat/p1-database` is Umar's work-in-progress branch. Look and run, but don't
-commit to it. To go back to `main`: `git checkout main`.
+**Important:** `UmarHayatAli` is Umar's own work branch. Look and run, but don't commit to it.
+To go back to `main`: `git checkout main`. Your own work goes on your own branch (see
+[Daily workflow](#5-daily-workflow)).
 
 ## Contents
 
@@ -219,7 +220,7 @@ is fully set up (Phase 0 verified). Tehreem and Aimen set up their laptops by fo
 - **The database is never copied between laptops.** Each person installs MySQL on their own
   laptop. The whole database (tables, triggers, procedures, views and demo data) is written as
   SQL files in `db/`. Running `npm run db:reset` builds exactly the same database on any laptop.
-  (`db:reset` is on the branch `feat/p1-database` now and reaches `main` when Phase 1 is merged.)
+  (`db:reset` is on the `UmarHayatAli` branch now and reaches `main` when Phase 1 is merged.)
 - **`.env` is private.** It holds your own passwords and is never uploaded. Each person creates
   their own.
 - **Test orders you create while clicking around stay on your laptop.** Everyone gets the same
@@ -395,67 +396,89 @@ whenever a `git pull` brings changes in `db/`.
 
 ## 5. Daily workflow
 
-Follow these steps for every piece of work.
+Each person has **one personal branch** for all their work, for the whole project:
+
+| Person  | Branch         |
+| ------- | -------------- |
+| Umar    | `UmarHayatAli` |
+| Tehreem | `Tehreem`      |
+| Aimen   | `Aimen`        |
+
+`main` is the shared, finished version. Work reaches `main` only through a pull request at the
+end of a phase (or a finished piece of work). After the merge you **keep working on the same
+branch**; it is never deleted.
+
+**Once: create your branch** (Tehreem and Aimen; use your own name)
 
 ```powershell
-# 1. Get the latest code
 git checkout main
 git pull
-
-# 2. If the pull changed anything in db/, rebuild your database (from Phase 1)
-npm run db:reset
-
-# 3. Make your own branch for the task
-git checkout -b feat/cart-page
-
-# 4. ... do the work, run the app and the tests ...
-npm test
-
-# 5. Save your work and upload the branch
-git add -A
-git commit -m "feat(cart): add cart page with quantity stepper"
-git push -u origin feat/cart-page
+git checkout -b Tehreem
+git push -u origin Tehreem
 ```
 
-Then on GitHub:
+**Every day**
 
-1. Click **"Compare & pull request"** on the yellow banner.
+```powershell
+# 1. Go to your branch and bring in everything the others have merged into main
+git checkout Tehreem
+git pull origin main
+
+# 2. If that changed anything in db/, rebuild your database
+npm run db:reset
+
+# 3. ... do the work, run the app and the tests ...
+npm test
+
+# 4. Save your work and upload it
+git add -A
+git commit -m "feat(catalog): add the shop page"
+git push
+```
+
+**When a phase (or a finished piece) is ready**, on GitHub:
+
+1. Open a pull request from **your branch** into **`main`** (**Pull requests → New pull request**,
+   base: `main`, compare: your branch).
 2. Write what changed and how you tested it (add screenshots for pages).
 3. Ask a teammate to review it.
 4. When CI is green and the teammate approves, click **Merge**.
-5. Tell the group so the others can `git pull`.
+5. Tell the group, so the others run `git pull origin main` on their branches.
+
+**Don't skip step 1 of "Every day".** Pulling `main` into your branch often keeps it close to
+the others' work, so merges stay small and easy.
 
 ## 6. Team rules
 
-1. **Code goes through a branch and a pull request**, never straight to `main`. Small README or
-   docs updates may go straight to `main`.
+1. **Code goes through your own branch and a pull request**, never straight to `main`. Small
+   README or docs updates may go straight to `main`.
 2. **Never commit `.env`.** It is already ignored by Git; don't force-add it.
 3. **Never edit a database migration that is already merged.** Add a new numbered file instead.
    Claim the number in the group chat first (V100, V110, V120, ...) so two people don't use the
    same one.
 4. **Stay in your own area's files** where possible. If you must change someone else's file,
    tell them first.
-5. **Branch names:** `feat/<area>-<name>`, `fix/<name>`, `db/V0xx-<name>`.
+5. **One branch per person** (`UmarHayatAli`, `Tehreem`, `Aimen`); never commit on someone else's branch.
 6. **Commit messages:** `feat(cart): ...`, `fix(db): ...`, `docs: ...` (Conventional Commits).
-7. **Sync points:** at the end of Phases 1, 2, 4, 5 and 6, everyone pulls `main` and runs
-   `npm run db:reset` and `npm test`, and checks that everything works on their laptop.
+7. **Sync points:** at the end of Phases 1, 2, 4, 5 and 6, everyone runs `git pull origin main` on
+   their branch, then `npm run db:reset` and `npm test`, and checks that everything works on their laptop.
 8. **Understand what you merge.** Everyone must be able to explain their area in the viva.
 
 ## 7. Build phases and owners
 
-| Phase | Goal                                                                                       | Owner                                                              | Status                                                                             |
-| ----- | ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------ | ---------------------------------------------------------------------------------- |
-| P0    | Repository, tooling, MySQL, CI                                                             | Umar                                                               | Done (merged, PR #1)                                                               |
-| P1    | Full database: 17 tables, triggers, procedures, views, seed data, DB tests                 | All three (Umar builds; Tehreem and Aimen review their own tables) | In progress (branch `feat/p1-database`): all 7 steps built, pull request in review |
-| P2    | Login, register, roles, layouts, forced password change; shared UI components              | Aimen                                                              |                                                                                    |
-| P3    | Shop, product page, admin products and categories, image upload                            | Tehreem                                                            |                                                                                    |
-| P4    | Addresses and cart (Aimen); checkout, place and cancel order, my orders (Umar)             | Aimen + Umar                                                       |                                                                                    |
-| P5    | Admin order handling, rider portal, delivery code, failed delivery                         | Umar                                                               |                                                                                    |
-| P6    | Admin users, riders, hostels (Aimen); slots, alerts, statistics (Umar); settings (Tehreem) | All three                                                          |                                                                                    |
-| P7    | Reviews and ratings (Tehreem); wishlist (Aimen)                                            | Tehreem + Aimen                                                    |                                                                                    |
-| P8    | Animated landing page (can start from week 4)                                              | Tehreem                                                            |                                                                                    |
-| P9    | Security checks, full tests, accessibility, performance                                    | All three                                                          |                                                                                    |
-| P10   | README, report, demo rehearsal                                                             | All three                                                          |                                                                                    |
+| Phase | Goal                                                                                       | Owner                                                              | Status                                                                         |
+| ----- | ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------ | ------------------------------------------------------------------------------ |
+| P0    | Repository, tooling, MySQL, CI                                                             | Umar                                                               | Done (merged, PR #1)                                                           |
+| P1    | Full database: 17 tables, triggers, procedures, views, seed data, DB tests                 | All three (Umar builds; Tehreem and Aimen review their own tables) | In progress (branch `UmarHayatAli`): all 7 steps built, pull request in review |
+| P2    | Login, register, roles, layouts, forced password change; shared UI components              | Aimen                                                              |                                                                                |
+| P3    | Shop, product page, admin products and categories, image upload                            | Tehreem                                                            |                                                                                |
+| P4    | Addresses and cart (Aimen); checkout, place and cancel order, my orders (Umar)             | Aimen + Umar                                                       |                                                                                |
+| P5    | Admin order handling, rider portal, delivery code, failed delivery                         | Umar                                                               |                                                                                |
+| P6    | Admin users, riders, hostels (Aimen); slots, alerts, statistics (Umar); settings (Tehreem) | All three                                                          |                                                                                |
+| P7    | Reviews and ratings (Tehreem); wishlist (Aimen)                                            | Tehreem + Aimen                                                    |                                                                                |
+| P8    | Animated landing page (can start from week 4)                                              | Tehreem                                                            |                                                                                |
+| P9    | Security checks, full tests, accessibility, performance                                    | All three                                                          |                                                                                |
+| P10   | README, report, demo rehearsal                                                             | All three                                                          |                                                                                |
 
 Every phase ends with a checklist from spec section 15. A phase is finished only when its
 checklist passes, CI is green, and `docs/PROGRESS.md` is updated.

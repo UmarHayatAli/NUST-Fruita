@@ -6,6 +6,8 @@ import AdminLayout from './layouts/AdminLayout.jsx';
 import RiderLayout from './layouts/RiderLayout.jsx';
 import ShopLayout from './layouts/ShopLayout.jsx';
 import Categories from './pages/admin/Categories.jsx';
+import AdminOrderDetail from './pages/admin/OrderDetail.jsx';
+import AdminOrders from './pages/admin/Orders.jsx';
 import ProductForm from './pages/admin/ProductForm.jsx';
 import Products from './pages/admin/Products.jsx';
 import ComingSoon from './pages/ComingSoon.jsx';
@@ -93,8 +95,8 @@ export const router = createBrowserRouter([
     ),
     children: [
       { index: true, element: soon('Dashboard', 6) },
-      { path: 'orders', element: soon('Orders', 5) },
-      { path: 'orders/:id', element: soon('Order details', 5) },
+      { path: 'orders', element: <AdminOrders /> },
+      { path: 'orders/:id', element: <AdminOrderDetail /> },
       { path: 'products', element: <Products /> },
       { path: 'products/new', element: <ProductForm /> },
       { path: 'products/:id', element: <ProductForm /> },

@@ -1,7 +1,15 @@
 // zod schemas shared by the server (request validation) and the web app (forms), so both
 // apply exactly the same rules. Max lengths equal the column sizes (spec 11).
 import { z } from 'zod';
-import { ADDRESS_TYPES, PHONE_REGEX, PRODUCT_SORTS, UNITS, USER_TYPES } from './constants.js';
+import {
+  ADDRESS_TYPES,
+  ORDER_STATUSES,
+  PHONE_REGEX,
+  PRODUCT_SORTS,
+  UNITS,
+  USER_STATUSES,
+  USER_TYPES,
+} from './constants.js';
 
 export const phoneSchema = z.string().trim().regex(PHONE_REGEX, 'Use 03XXXXXXXXX or +923XXXXXXXXX');
 
@@ -349,3 +357,103 @@ export const checkoutSchema = z
     const { address_type: deliveryType, ...rest } = cleanAddress(data);
     return { ...rest, delivery_type: deliveryType };
   });
+
+// ---------------------------------------------------------------------------------------
+// Admin: orders, riders, slots (F47, F46, spec 10.9) and the rider portal (spec 10.8).
+// ---------------------------------------------------------------------------------------
+
+// A calendar date in a query string: YYYY-MM-DD.
+export const dateSchema = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/, 'Use the format YYYY-MM-DD')
+  .refine((s) => !Number.isNaN(Date.parse(`${s}T00:00:00Z`)), 'Not a real date');
+
+const dateRange = {
+  from: dateSchema.optional(),
+  to: dateSchema.optional(),
+};
+const fromBeforeTo = (d) => !d.from || !d.to || d.from <= d.to;
+
+// GET /api/admin/orders: filters from v_order_summary.
+export const adminOrderQuerySchema = pageQuerySchema
+  .extend({
+    status: z.enum(ORDER_STATUSES).optional(),
+    ...dateRange,
+    slot_id: z.coerce.number().int().positive().optional(),
+    hostel_id: z.coerce.number().int().positive().optional(),
+    q: optionalText(100),
+  })
+  .refine(fromBeforeTo, { path: ['to'], message: '"To" must be on or after "From"' });
+
+// POST /api/admin/orders/:id/status: only these two moves are the admin's (spec 5.2).
+export const adminOrderStatusSchema = z.object({
+  status: z.enum(['CONFIRMED', 'PACKED'], { message: 'Status must be CONFIRMED or PACKED' }),
+});
+
+// POST /api/admin/orders/:id/assign
+export const assignRiderSchema = z.object({
+  rider_id: z.coerce
+    .number({ invalid_type_error: 'Choose a rider' })
+    .int()
+    .positive('Choose a rider'),
+});
+
+// POST /api/admin/orders/:id/reschedule
+export const rescheduleSchema = z.object({
+  slot_id: z.coerce.number({ invalid_type_error: 'Choose a slot' }).int().positive('Choose a slot'),
+});
+
+// POST /api/admin/orders/:id/complete: BR16, at least 10 characters (also checked in MySQL).
+export const adminCompleteSchema = z.object({
+  reason: z
+    .string({ required_error: 'Give a reason' })
+    .trim()
+    .min(10, 'Give a reason of at least 10 characters')
+    .max(200, 'At most 200 characters'),
+});
+
+// POST /api/admin/riders/:id/status: blocking needs a reason (CHECK ck_users_block).
+export const riderStatusSchema = z
+  .object({
+    status: z.enum(USER_STATUSES, { message: 'Status must be ACTIVE or BLOCKED' }),
+    reason: z.string().trim().max(200, 'At most 200 characters').optional(),
+  })
+  .superRefine((d, ctx) => {
+    if (d.status === 'BLOCKED' && (!d.reason || d.reason.length < 5)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['reason'],
+        message: 'Give a reason of at least 5 characters',
+      });
+    }
+  });
+
+// GET /api/admin/slots?from&to and GET /api/rider/me/stats?from&to
+export const dateRangeQuerySchema = z
+  .object(dateRange)
+  .refine(fromBeforeTo, { path: ['to'], message: '"To" must be on or after "From"' });
+
+// GET /api/rider/deliveries?status=active|done
+export const riderDeliveriesQuerySchema = z.object({
+  status: z.enum(['active', 'done']).default('active'),
+});
+
+// POST /api/rider/deliveries/:id/complete: the customer's 4-digit code (leading zeros kept).
+export const deliveryCodeSchema = z.object({
+  code: z
+    .string({ required_error: 'Enter the 4-digit code' })
+    .trim()
+    .regex(/^\d{4}$/, 'Enter the 4-digit code'),
+});
+
+// POST /api/rider/deliveries/:id/fail: F36, at least 5 characters (also checked in MySQL).
+export const failDeliverySchema = z.object({
+  reason: z
+    .string({ required_error: 'Give a reason' })
+    .trim()
+    .min(5, 'Give a reason of at least 5 characters')
+    .max(200, 'At most 200 characters'),
+});
+
+// PATCH /api/rider/me
+export const riderAvailabilitySchema = z.object({ is_available: z.boolean() });

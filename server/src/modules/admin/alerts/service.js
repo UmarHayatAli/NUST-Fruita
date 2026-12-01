@@ -1,0 +1,38 @@
+// Admin notification panel data (F43, spec 10.9 GET /alerts): low-stock products
+// (v_low_stock), PLACED orders waiting for confirmation, and PACKED orders whose last
+// delivery FAILED (v_failed_needing_action). Phase 5 shows these on the orders page; the
+// dashboard panel and the bell count come in Phase 6.
+import { pool } from '../../../db.js';
+
+export async function getAlerts() {
+  const [lowStock] = await pool.query(
+    'SELECT product_id, product_name, unit, stock_qty, low_stock_threshold, low_stock_since FROM v_low_stock'
+  );
+  const [[{ count: newOrdersCount }]] = await pool.query(
+    "SELECT COUNT(*) AS count FROM orders WHERE order_status = 'PLACED'"
+  );
+  // The oldest waiting first: they need confirming first.
+  const [newOrders] = await pool.query(
+    `SELECT o.order_id, o.placed_at, u.full_name AS customer_name, o.total_amount
+     FROM orders o JOIN users u ON u.user_id = o.user_id
+     WHERE o.order_status = 'PLACED' ORDER BY o.placed_at, o.order_id LIMIT 10`
+  );
+  const [failed] = await pool.query(
+    `SELECT f.order_id, f.failed_delivery_id, f.rider_name, f.failure_reason, f.picked_up_at,
+            DATE_FORMAT(s.slot_date, '%Y-%m-%d') AS slot_date,
+            TIME_FORMAT(s.start_time, '%H:%i') AS start_time,
+            TIME_FORMAT(s.end_time, '%H:%i') AS end_time
+     FROM v_failed_needing_action f JOIN delivery_slots s ON s.slot_id = f.slot_id
+     ORDER BY f.order_id`
+  );
+  return {
+    low_stock: lowStock,
+    new_orders_count: newOrdersCount,
+    new_orders: newOrders,
+    failed_deliveries: failed.map(({ slot_date: date, start_time, end_time, ...row }) => ({
+      ...row,
+      slot: { date, start_time, end_time },
+    })),
+    count: lowStock.length + newOrdersCount + failed.length,
+  };
+}

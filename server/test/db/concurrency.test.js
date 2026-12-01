@@ -109,4 +109,51 @@ describe('simultaneous actions', () => {
       (await one(conn, 'SELECT COUNT(*) AS n FROM deliveries WHERE order_id = ?', [orderId])).n
     ).toBe(1);
   });
+
+  // The rider check in claim_order is `IF NOT EXISTS (SELECT ...)`. InnoDB runs a SELECT inside
+  // another statement as a locking read (unlike SELECT ... INTO), so the claim waits for the
+  // admin's lock on the rider and then sees BLOCKED. This test keeps that true (T32, BR17).
+  it('blocking a rider while that rider claims: a blocked rider never ends up holding an order', async () => {
+    // A fresh rider, so the other tests' riders stay untouched.
+    const riderId = (
+      await conn.query(
+        `INSERT INTO users (full_name, email, phone, password_hash, role)
+         VALUES ('Rider Race', 'rider.race@test.local', '03001234567', 'x', 'RIDER')`
+      )
+    )[0].insertId;
+    await conn.query('INSERT INTO riders (rider_id) VALUES (?)', [riderId]);
+    const orderId = await orderAt(conn, ids, 'PACKED');
+
+    // The admin's block, as the API does it: lock the rider, check open deliveries, block.
+    const admin = await connectApp();
+    await admin.beginTransaction();
+    await admin.query('SELECT user_id FROM users WHERE user_id = ? FOR UPDATE', [riderId]);
+    const claiming = claim(other, orderId, riderId); // the rider presses Claim now
+    const state = await Promise.race([
+      claiming.then(
+        () => 'finished',
+        () => 'finished'
+      ),
+      new Promise((resolve) => setTimeout(() => resolve('waiting'), 300)),
+    ]);
+    expect(state).toBe('waiting'); // held back by the admin's lock on the rider
+    const [[{ open }]] = await admin.query(
+      `SELECT COUNT(*) AS open FROM deliveries
+       WHERE rider_id = ? AND delivery_status IN ('ASSIGNED','PICKED_UP') FOR SHARE`,
+      [riderId]
+    );
+    expect(open).toBe(0);
+    await admin.query(
+      "UPDATE users SET status = 'BLOCKED', blocked_at = NOW(), blocked_reason = 'Race test' WHERE user_id = ?",
+      [riderId]
+    );
+    await admin.commit();
+    await admin.end();
+
+    const outcome = await Promise.allSettled([claiming]);
+    expect(errorCode(outcome[0].reason)).toBe('ERR_RIDER_UNAVAILABLE');
+    expect(
+      (await one(conn, 'SELECT COUNT(*) AS n FROM deliveries WHERE rider_id = ?', [riderId])).n
+    ).toBe(0);
+  });
 });

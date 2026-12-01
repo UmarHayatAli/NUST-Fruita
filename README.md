@@ -11,7 +11,7 @@ Database Systems semester project.
 
 ## Current status
 
-_Last updated: 2026-11-30 (Phase 4 step 2). This section is updated after every step, so it always shows where
+_Last updated: 2026-12-01 (Phase 4 step 3). This section is updated after every step, so it always shows where
 the project is._
 
 **Now:** Phase 1 (the database) is merged into `main` (pull request #2, 30 Nov; all 39 tests
@@ -24,8 +24,8 @@ is in progress** on the same branch.
 | ------------ | --------------------------------------------------------------------------------------------------------------------- | ------- |
 | 1            | Profile: edit name and phone; saved addresses (add, edit, delete, one default) on `/profile`; the shared address form | ✅ Done |
 | 2            | Cart: add from the product page, change amounts, remove; stock limits and problem badges; item count in the header    | ✅ Done |
-| 3            | Checkout: address form (with "Use my default address"), WhatsApp, delivery slot picker, review and place order        | ⏳ Next |
-| 4            | My orders and order page with timeline, cancel; spec tests T10–T17, T21–T22; end-to-end tests                         |         |
+| 3            | Checkout: address form (with "Use my default address"), WhatsApp, delivery slot picker, review and place order        | ✅ Done |
+| 4            | My orders and order page with timeline, cancel; spec tests T10–T17, T21–T22; end-to-end tests                         | ⏳ Next |
 
 | Phase 3 step | What it adds                                                                                                                                        | Status  |
 | ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
@@ -49,11 +49,12 @@ npm test
 npm run dev
 ```
 
-`npm test` should end with `Tests 114 passed (114)`. Then open http://localhost:5173/shop to browse
+`npm test` should end with `Tests 130 passed (130)`. Then open http://localhost:5173/shop to browse
 the fruit (search, categories, filters, sorting, product pages). Log in as the admin and open
 **Products** and **Categories** to add, edit, hide and restock fruit and upload pictures. Log in
-as a customer: add fruit to the **Cart** (the header shows the count) and open **Profile** to
-edit your details and saved addresses. Log in
+as a customer: add fruit to the **Cart** (the header shows the count), press **Checkout** to place
+an order (cash on delivery), and open **Profile** to edit your details and saved addresses. The
+order's own page is built in step 4. Log in
 with the [demo accounts](#demo-accounts): the admin lands on the admin dashboard, riders on
 the rider page, customers on the shop. Pages built in later phases show "This page is built in
 Phase N". Press **Ctrl+C** in the terminal to stop.
@@ -527,7 +528,7 @@ the others' work, so merges stay small and easy.
 | P1    | Full database: 17 tables, triggers, procedures, views, seed data, DB tests                 | All three (Umar builds; Tehreem and Aimen review their own tables) | Done (merged, PR #2); ERD and notes in a follow-up PR          |
 | P2    | Login, register, roles, layouts, forced password change; shared UI components              | Aimen                                                              | Built and tested (branch `UmarHayatAli`), pull request pending |
 | P3    | Shop, product page, admin products and categories, image upload                            | Tehreem                                                            | Built and tested (branch `UmarHayatAli`), waiting for its PR   |
-| P4    | Addresses and cart (Aimen); checkout, place and cancel order, my orders (Umar)             | Aimen + Umar                                                       | In progress (branch `UmarHayatAli`): step 2 of 4 done          |
+| P4    | Addresses and cart (Aimen); checkout, place and cancel order, my orders (Umar)             | Aimen + Umar                                                       | In progress (branch `UmarHayatAli`): step 3 of 4 done          |
 | P5    | Admin order handling, rider portal, delivery code, failed delivery                         | Umar                                                               |                                                                |
 | P6    | Admin users, riders, hostels (Aimen); slots, alerts, statistics (Umar); settings (Tehreem) | All three                                                          |                                                                |
 | P7    | Reviews and ratings (Tehreem); wishlist (Aimen)                                            | Tehreem + Aimen                                                    |                                                                |

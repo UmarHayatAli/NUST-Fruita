@@ -11,21 +11,21 @@ Database Systems semester project.
 
 ## Current status
 
-_Last updated: 2026-12-01 (Phase 4 step 3). This section is updated after every step, so it always shows where
+_Last updated: 2026-12-01 (Phase 4 complete). This section is updated after every step, so it always shows where
 the project is._
 
 **Now:** Phase 1 (the database) is merged into `main` (pull request #2, 30 Nov; all 39 tests
 also passed on GitHub). **Phase 2 (login, register, roles) is built and tested** on Umar's branch
 `UmarHayatAli` and reaches `main` with its pull request. **Phase 3 (shop and products) is also built and
 tested** on the same branch; both reach `main` with pull requests. **Phase 4 (cart and checkout)
-is in progress** on the same branch.
+is also built and tested** on the same branch.
 
 | Phase 4 step | What it adds                                                                                                          | Status  |
 | ------------ | --------------------------------------------------------------------------------------------------------------------- | ------- |
 | 1            | Profile: edit name and phone; saved addresses (add, edit, delete, one default) on `/profile`; the shared address form | ✅ Done |
 | 2            | Cart: add from the product page, change amounts, remove; stock limits and problem badges; item count in the header    | ✅ Done |
 | 3            | Checkout: address form (with "Use my default address"), WhatsApp, delivery slot picker, review and place order        | ✅ Done |
-| 4            | My orders and order page with timeline, cancel; spec tests T10–T17, T21–T22; end-to-end tests                         | ⏳ Next |
+| 4            | My orders and order page with timeline, cancel; spec tests T10–T17, T21–T22; end-to-end tests                         | ✅ Done |
 
 | Phase 3 step | What it adds                                                                                                                                        | Status  |
 | ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
@@ -38,7 +38,7 @@ is in progress** on the same branch.
 | 1            | Backend: register, login, logout, me, change password; session cookie, role guards, forced password change, CSRF and rate limits; tests T01–T06 | ✅ Done |
 | 2            | Frontend: login, register and change-password pages; Shop, Rider and Admin layouts with role redirects; 403 and 404 pages                       | ✅ Done |
 
-**Try Phases 2, 3 and 4 before they are merged:**
+**Try Phases 2 to 4 before they are merged:**
 
 ```powershell
 git checkout UmarHayatAli
@@ -49,15 +49,19 @@ npm test
 npm run dev
 ```
 
-`npm test` should end with `Tests 130 passed (130)`. Then open http://localhost:5173/shop to browse
+`npm test` should end with `Tests 137 passed (137)`. Then open http://localhost:5173/shop to browse
 the fruit (search, categories, filters, sorting, product pages). Log in as the admin and open
 **Products** and **Categories** to add, edit, hide and restock fruit and upload pictures. Log in
 as a customer: add fruit to the **Cart** (the header shows the count), press **Checkout** to place
-an order (cash on delivery), and open **Profile** to edit your details and saved addresses. The
-order's own page is built in step 4. Log in
+an order (cash on delivery), follow it in **My orders** (cancel it while it is Placed or
+Confirmed), and open **Profile** to edit your details and saved addresses. Log in
 with the [demo accounts](#demo-accounts): the admin lands on the admin dashboard, riders on
 the rider page, customers on the shop. Pages built in later phases show "This page is built in
 Phase N". Press **Ctrl+C** in the terminal to stop.
+
+**End-to-end tests** (a real browser clicks through the shop; spec 14.3). Once per laptop run
+`npx playwright install chromium`, then `npm run test:e2e` (stop `npm run dev` first or leave it
+running, both work). It rebuilds your demo database first. Good result: `2 passed`.
 
 Phase 1 below is complete.
 
@@ -81,6 +85,8 @@ addresses and cart (`server/src/modules/addresses/`, `server/src/modules/cart/`,
 
 **Recent changes that affect your laptop**
 
+- 2026-12-01 (Phase 4 step 4, on `UmarHayatAli`): a new development package (`@playwright/test`,
+  for the end-to-end tests). Run `npm install`, and once `npx playwright install chromium`.
 - 2026-11-30 (Phase 3 step 3, on `UmarHayatAli`): a new package (`multer`, for picture uploads).
   Run `npm install`.
 - 2026-11-30 (Phase 3, on `UmarHayatAli`): a new package (`sharp`, for images) and 25 fruit
@@ -528,7 +534,7 @@ the others' work, so merges stay small and easy.
 | P1    | Full database: 17 tables, triggers, procedures, views, seed data, DB tests                 | All three (Umar builds; Tehreem and Aimen review their own tables) | Done (merged, PR #2); ERD and notes in a follow-up PR          |
 | P2    | Login, register, roles, layouts, forced password change; shared UI components              | Aimen                                                              | Built and tested (branch `UmarHayatAli`), pull request pending |
 | P3    | Shop, product page, admin products and categories, image upload                            | Tehreem                                                            | Built and tested (branch `UmarHayatAli`), waiting for its PR   |
-| P4    | Addresses and cart (Aimen); checkout, place and cancel order, my orders (Umar)             | Aimen + Umar                                                       | In progress (branch `UmarHayatAli`): step 3 of 4 done          |
+| P4    | Addresses and cart (Aimen); checkout, place and cancel order, my orders (Umar)             | Aimen + Umar                                                       | Built and tested (branch `UmarHayatAli`), waiting for its PR   |
 | P5    | Admin order handling, rider portal, delivery code, failed delivery                         | Umar                                                               |                                                                |
 | P6    | Admin users, riders, hostels (Aimen); slots, alerts, statistics (Umar); settings (Tehreem) | All three                                                          |                                                                |
 | P7    | Reviews and ratings (Tehreem); wishlist (Aimen)                                            | Tehreem + Aimen                                                    |                                                                |
@@ -548,6 +554,7 @@ Run these from the project folder.
 | `npm install`             | Installs all packages                                                                  |
 | `npm run dev`             | Starts the API (port 4000) and the web app (port 5173)                                 |
 | `npm test`                | Runs all automated tests                                                               |
+| `npm run test:e2e`        | Runs the end-to-end browser tests (rebuilds the demo database first)                   |
 | `npm run lint`            | Checks code style problems                                                             |
 | `npm run format`          | Auto-formats all files                                                                 |
 | `npm run build`           | Builds the web app into `web/dist`                                                     |

@@ -12,6 +12,7 @@ export default defineConfig({
       NODE_ENV: 'test',
       RATE_LIMIT_LOGIN: '1000',
       RATE_LIMIT_REGISTER: '1000',
+      RATE_LIMIT_ACTIONS: '1000',
       UPLOAD_DIR: path.join(os.tmpdir(), 'fruita-test-uploads'),
     },
     include: ['test/**/*.test.js'],

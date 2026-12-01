@@ -10,6 +10,7 @@ import ProductForm from './pages/admin/ProductForm.jsx';
 import Products from './pages/admin/Products.jsx';
 import ComingSoon from './pages/ComingSoon.jsx';
 import Cart from './pages/customer/Cart.jsx';
+import Checkout from './pages/customer/Checkout.jsx';
 import Profile from './pages/customer/Profile.jsx';
 import ChangePassword from './pages/public/ChangePassword.jsx';
 import Forbidden from './pages/public/Forbidden.jsx';
@@ -56,7 +57,7 @@ export const router = createBrowserRouter([
         ),
       },
       { path: '/cart', element: customer(<Cart />) },
-      { path: '/checkout', element: customer(soon('Checkout', 4)) },
+      { path: '/checkout', element: customer(<Checkout />) },
       { path: '/orders', element: customer(soon('My orders', 4)) },
       { path: '/orders/:id', element: customer(soon('Order details', 4)) },
       { path: '/profile', element: customer(<Profile />) },

@@ -21,7 +21,8 @@ export function setSessionEndedHandler(handler) {
 
 // body: a plain object is sent as JSON; a FormData (file upload) is sent as it is, and the
 // browser sets the multipart Content-Type itself.
-export async function api(path, { method = 'GET', body } = {}) {
+// headers: extra request headers, e.g. { 'Idempotency-Key': uuid } when placing an order.
+export async function api(path, { method = 'GET', body, headers = {} } = {}) {
   const isForm = body instanceof FormData;
   const isJson = body !== undefined && !isForm;
   let response;
@@ -32,6 +33,7 @@ export async function api(path, { method = 'GET', body } = {}) {
       headers: {
         'X-Requested-With': 'fruita',
         ...(isJson && { 'Content-Type': 'application/json' }),
+        ...headers,
       },
       body: isJson ? JSON.stringify(body) : body,
     });

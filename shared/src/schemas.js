@@ -317,3 +317,35 @@ export const cartAddSchema = z.object({
 
 // PATCH /api/cart/items/:id
 export const cartUpdateSchema = z.object({ quantity: cartQuantity });
+
+// ---------------------------------------------------------------------------------------
+// Checkout (F15, F51, F17, spec 10.7 POST /api/orders). The address follows the same rules
+// as a saved address (F05). The API names the type `delivery_type` (as the orders column);
+// the form reuses the address fields, where it is `address_type`. Both are accepted.
+// ---------------------------------------------------------------------------------------
+
+export const checkoutSchema = z
+  .preprocess(
+    (value) =>
+      value && typeof value === 'object'
+        ? { ...value, address_type: value.delivery_type ?? value.address_type }
+        : value,
+    z
+      .object({
+        ...addressFields,
+        slot_id: z.coerce
+          .number({ invalid_type_error: 'Choose a delivery slot' })
+          .int()
+          .positive('Choose a delivery slot'),
+        whatsapp_number: z
+          .string({ required_error: 'Enter your WhatsApp number' })
+          .trim()
+          .regex(PHONE_REGEX, 'Use 03XXXXXXXXX or +923XXXXXXXXX'),
+        customer_note: addressText(255),
+      })
+      .superRefine(addressRules)
+  )
+  .transform((data) => {
+    const { address_type: deliveryType, ...rest } = cleanAddress(data);
+    return { ...rest, delivery_type: deliveryType };
+  });

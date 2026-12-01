@@ -18,3 +18,7 @@ export function newIdempotencyKey() {
   const hex = [...b].map((x) => x.toString(16).padStart(2, '0')).join('');
   return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
 }
+
+export const getOrders = (page = 1) => api(`/orders?page=${page}&page_size=10`);
+export const getOrder = (id) => api(`/orders/${id}`);
+export const cancelOrder = (id) => api(`/orders/${id}/cancel`, { method: 'POST' });

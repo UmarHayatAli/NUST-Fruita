@@ -132,3 +132,34 @@ One entry per phase (spec rule 8): what was built, what was tested, known issues
 - Real fruit photos can replace the placeholders (`docs/IMAGE_CREDITS.md`).
 - Cart (P4) and wishlist (P7) buttons only show a note for logged-in customers until then.
 - Featured fruits can be set per product now; the `PUT /featured` settings screen is P6.
+
+## P4 — Cart and checkout (2026-11-30 to 2026-12-01)
+
+**Built**
+
+- `/api/me`: edit name and phone; saved addresses (add, edit, delete, one default in one
+  transaction). The address form and its rules are shared with checkout (`shared/`).
+- `/api/cart`: persistent cart with stock limits, quantity steps checked by MySQL, and
+  problem flags (inactive, out of stock, not enough stock) that block checkout.
+- `/api/orders`: open slots grouped by date; place order through `place_order` with a
+  store-open check and an Idempotency-Key (10 minutes, per customer, successes only); my
+  orders; order page (items, address, slot, payment, timeline by role, rider first name, the
+  delivery code only while OUT_FOR_DELIVERY); cancel through `cancel_order`.
+- Web: `/profile`, `/cart` (header count, "Change to N kg"), two-step `/checkout` (empty form,
+  "Use my default address", saved-address picker, WhatsApp, slot picker, review),
+  `/orders`, `/orders/:id` (timeline, delivery code card, cancel with confirmation, refresh
+  every 20 s until final).
+
+**Tested**
+
+- 137 unit and API tests, including T10–T17, T21 and T22 through the API, idempotency
+  (double click, same moment, failed attempt, per customer) and the last-stock race.
+- End-to-end flows 1 and 2 (Playwright, `npm run test:e2e`), also in CI.
+- Browser checks with Chrome: profile 18/18, cart 23/23, checkout 23/23 (including a forced
+  slot-full race), orders 11/11, plus the shop 33/33 again.
+
+**Known issues / later**
+
+- The admin's order screens and the rider portal are P5; until then orders move forward
+  only in the demo data or the database.
+- Reviews ("Write a review" on delivered items) come with P7.

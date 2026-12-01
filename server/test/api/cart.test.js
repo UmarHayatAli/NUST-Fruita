@@ -77,7 +77,7 @@ describe('adding and changing items (F13)', () => {
     expect((await add(shopper, MANGO, -1)).status).toBe(422);
   });
 
-  it('refuses more than the stock with 409 "Only N kg available" (F14)', async () => {
+  it('T10 refuses more than the stock with 409 "Only N kg available" (F14)', async () => {
     const tooMany = await add(shopper, CHERRY, 6);
     expect(tooMany.status).toBe(409);
     expect(tooMany.body.error).toMatchObject({

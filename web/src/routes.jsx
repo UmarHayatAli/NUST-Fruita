@@ -11,6 +11,8 @@ import Products from './pages/admin/Products.jsx';
 import ComingSoon from './pages/ComingSoon.jsx';
 import Cart from './pages/customer/Cart.jsx';
 import Checkout from './pages/customer/Checkout.jsx';
+import OrderDetail from './pages/customer/OrderDetail.jsx';
+import Orders from './pages/customer/Orders.jsx';
 import Profile from './pages/customer/Profile.jsx';
 import ChangePassword from './pages/public/ChangePassword.jsx';
 import Forbidden from './pages/public/Forbidden.jsx';
@@ -58,8 +60,8 @@ export const router = createBrowserRouter([
       },
       { path: '/cart', element: customer(<Cart />) },
       { path: '/checkout', element: customer(<Checkout />) },
-      { path: '/orders', element: customer(soon('My orders', 4)) },
-      { path: '/orders/:id', element: customer(soon('Order details', 4)) },
+      { path: '/orders', element: customer(<Orders />) },
+      { path: '/orders/:id', element: customer(<OrderDetail />) },
       { path: '/profile', element: customer(<Profile />) },
       { path: '/wishlist', element: customer(soon('Wishlist', 7)) },
       { path: '/403', element: <Forbidden /> },

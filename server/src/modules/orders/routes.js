@@ -1,8 +1,7 @@
 // /api/orders (spec 10.7). Mounted behind requireRole('CUSTOMER').
-// Phase 4 step 3: delivery slots and placing an order. The order list, order page and cancel
-// are added in step 4.
+// Delivery slots, placing an order, the customer's orders, one order, and cancel.
 import { Router } from 'express';
-import { checkoutSchema } from '@fruita/shared';
+import { checkoutSchema, idParamSchema, pageQuerySchema } from '@fruita/shared';
 import { idempotent } from '../../middleware/idempotency.js';
 import { actionLimiter } from '../../middleware/rateLimit.js';
 import { validate } from '../../middleware/validate.js';
@@ -26,4 +25,28 @@ orderRoutes.post(
     status: 201,
     body: await service.placeOrder(req.user.user_id, req.body),
   }))
+);
+
+// F23: the customer's orders, newest first.
+orderRoutes.get(
+  '/',
+  validate({ query: pageQuerySchema }),
+  asyncRoute(async (req, res) => res.json(await service.listOrders(req.user.user_id, req.query)))
+);
+
+// F23, F24: one order with items, address, slot, payment, timeline and (while out for
+// delivery) the code.
+orderRoutes.get(
+  '/:id',
+  validate({ params: idParamSchema }),
+  asyncRoute(async (req, res) => res.json(await service.getOrder(req.user.user_id, req.params.id)))
+);
+
+// F25: cancel while PLACED or CONFIRMED.
+orderRoutes.post(
+  '/:id/cancel',
+  validate({ params: idParamSchema }),
+  asyncRoute(async (req, res) =>
+    res.json(await service.cancelOrder(req.user.user_id, req.params.id))
+  )
 );

@@ -154,7 +154,8 @@ One entry per phase (spec rule 8): what was built, what was tested, known issues
 
 - 137 unit and API tests, including T10–T17, T21 and T22 through the API, idempotency
   (double click, same moment, failed attempt, per customer) and the last-stock race.
-- End-to-end flows 1 and 2 (Playwright, `npm run test:e2e`), also in CI.
+- End-to-end flows 1 and 2 (Playwright, `npm run test:e2e`); CI is set up to run them on the
+  pull request.
 - Browser checks with Chrome: profile 18/18, cart 23/23, checkout 23/23 (including a forced
   slot-full race), orders 11/11, plus the shop 33/33 again.
 
@@ -163,3 +164,27 @@ One entry per phase (spec rule 8): what was built, what was tested, known issues
 - The admin's order screens and the rider portal are P5; until then orders move forward
   only in the demo data or the database.
 - Reviews ("Write a review" on delivered items) come with P7.
+
+## P5 — Orders, riders, delivery (2026-12-01 to 2026-12-02)
+
+**Built**
+
+- Admin: orders list with filters and alerts; order page with only the actions valid now
+  (confirm, pack, assign/reassign, reschedule, cancel, complete with a reason), all through
+  the stored procedures. Riders list and block, slots list, alerts (the parts P5 needs, D51).
+- Rider portal: available orders, claim, my deliveries (Active / Done), pickup, code entry
+  with lock after 5 wrong tries, failed delivery, availability switch, own statistics.
+- The delivery code is shown to the customer only while OUT_FOR_DELIVERY, to the admin, and
+  never to riders (their queries do not select it).
+
+**Tested**
+
+- 172 unit and API tests, including T19, T20 and T23-T32 and the forced block/claim race.
+- End-to-end flows 1-4 pass locally, also with CI-like settings (`NODE_ENV=test`, UTC).
+- Browser checks with Chrome: admin orders 22/22, rider portal 23/23 (390 px phone).
+
+**Known issues / later**
+
+- Flow 3's "admin statistics include it" is added with the statistics in P6 (D58); until then
+  the flow checks the rider's own statistics.
+- CI has not run this work yet: it runs on a pull request, and none is open.

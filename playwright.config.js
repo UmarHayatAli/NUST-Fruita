@@ -28,6 +28,8 @@ export default defineConfig({
   webServer: [
     {
       command: 'npm run start -w server',
+      // The flows log in many times from one address; rateLimit.test.js checks the real limit.
+      env: { RATE_LIMIT_LOGIN: '1000', RATE_LIMIT_REGISTER: '1000' },
       url: 'http://localhost:4000/api/health',
       reuseExistingServer: !process.env.CI,
       timeout: 60_000,

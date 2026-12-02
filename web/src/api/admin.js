@@ -43,3 +43,30 @@ export const setRiderStatus = (id, body) =>
   api(`/admin/riders/${id}/status`, { method: 'POST', body });
 export const getAdminSlots = (params = {}) => api(`/admin/slots${toQuery(params)}`);
 export const getAlerts = () => api('/admin/alerts');
+
+// Management (F04, F44, F46, F48)
+const post = (path, body) => api(path, { method: 'POST', body });
+const patch = (path, body) => api(path, { method: 'PATCH', body });
+export const createRider = (body) => post('/admin/riders', body);
+export const getUsers = (params) => api(`/admin/users${toQuery(params)}`);
+export const getUser = (id) => api(`/admin/users/${id}`);
+export const blockUser = (id, reason) => post(`/admin/users/${id}/block`, { reason });
+export const unblockUser = (id) => post(`/admin/users/${id}/unblock`);
+export const resetUserPassword = (id) => post(`/admin/users/${id}/reset-password`, {});
+export const getAdminHostels = () => api('/admin/hostels');
+export const createHostel = (body) => post('/admin/hostels', body);
+export const updateHostel = (id, body) => patch(`/admin/hostels/${id}`, body);
+export const createSlot = (body) => post('/admin/slots', body);
+export const updateSlot = (id, body) => patch(`/admin/slots/${id}`, body);
+export const copyWeek = (from_monday, to_monday) =>
+  post('/admin/slots/copy-week', { from_monday, to_monday });
+
+// Statistics (F49, F52): path is e.g. 'sales/daily'; range is { from, to }.
+export const getStats = (path, range) => api(`/admin/stats/${path}${toQuery(range)}`);
+
+// Dashboard and landing page editor (F43, F53)
+const put = (path, body) => api(path, { method: 'PUT', body });
+export const getDashboard = () => api('/admin/dashboard');
+export const getSettings = () => api('/admin/settings');
+export const saveSetting = (key, value) => put(`/admin/settings/${key}`, { value });
+export const saveFeatured = (product_ids) => put('/admin/featured', { product_ids });

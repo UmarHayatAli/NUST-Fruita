@@ -11,21 +11,22 @@ Database Systems semester project.
 
 ## Current status
 
-_Last updated: 2026-12-02 (Phase 5 step 2). This section is updated after every step, so it always shows where
+_Last updated: 2026-12-02 (Phase 5 complete). This section is updated after every step, so it always shows where
 the project is._
 
 **Now:** Phase 1 (the database) is merged into `main` (pull request #2, 30 Nov; all 39 tests
 also passed on GitHub). **Phase 2 (login, register, roles) is built and tested** on Umar's branch
 `UmarHayatAli` and reaches `main` with its pull request. **Phase 3 (shop and products) is also built and
 tested** on the same branch; both reach `main` with pull requests. **Phase 4 (cart and checkout)
-is also built and tested** on the same branch. **Phase 5 (orders, riders, delivery) is in progress**
-on the same branch.
+is also built and tested** on the same branch. **Phase 5 (orders, riders, delivery) is
+also built and tested** on the same branch. No pull request is open yet for Phases 2 to 5; it has to be
+opened on GitHub. Next: Phase 6 (admin management and statistics).
 
 | Phase 5 step | What it adds                                                                                                                                                                                                                                    | Status  |
 | ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
 | 1            | Admin orders: list with filters and order page with only the valid actions (confirm, pack, assign/reassign rider, reschedule, cancel, complete with a reason); failed-delivery and new-order alerts; rider block; tests T19, T20, T29, T31, T32 | ✅ Done |
 | 2            | Rider portal: available orders, claim, my deliveries, pick up, enter the customer's code, report a failed delivery, availability switch, my stats; tests T23–T28, T30                                                                           | ✅ Done |
-| 3            | End-to-end flows 3 and 4 (admin and rider together), wrap-up                                                                                                                                                                                    | ⏳ Next |
+| 3            | End-to-end flows 3 and 4 (admin and rider together), wrap-up                                                                                                                                                                                    | ✅ Done |
 
 | Phase 4 step | What it adds                                                                                                          | Status  |
 | ------------ | --------------------------------------------------------------------------------------------------------------------- | ------- |
@@ -68,7 +69,7 @@ Phase N". Press **Ctrl+C** in the terminal to stop.
 
 **End-to-end tests** (a real browser clicks through the shop; spec 14.3). Once per laptop run
 `npx playwright install chromium`, then `npm run test:e2e` (stop `npm run dev` first or leave it
-running, both work). It rebuilds your demo database first. Good result: `2 passed`.
+running, both work). It rebuilds your demo database first. Good result: `4 passed`.
 
 Phase 1 below is complete.
 
@@ -542,7 +543,7 @@ the others' work, so merges stay small and easy.
 | P2    | Login, register, roles, layouts, forced password change; shared UI components              | Aimen                                                              | Built and tested (branch `UmarHayatAli`), pull request pending |
 | P3    | Shop, product page, admin products and categories, image upload                            | Tehreem                                                            | Built and tested (branch `UmarHayatAli`), waiting for its PR   |
 | P4    | Addresses and cart (Aimen); checkout, place and cancel order, my orders (Umar)             | Aimen + Umar                                                       | Built and tested (branch `UmarHayatAli`), waiting for its PR   |
-| P5    | Admin order handling, rider portal, delivery code, failed delivery                         | Umar                                                               | In progress (branch `UmarHayatAli`): step 2 of 3 done          |
+| P5    | Admin order handling, rider portal, delivery code, failed delivery                         | Umar                                                               | Built and tested (branch `UmarHayatAli`), waiting for its PR   |
 | P6    | Admin users, riders, hostels (Aimen); slots, alerts, statistics (Umar); settings (Tehreem) | All three                                                          |                                                                |
 | P7    | Reviews and ratings (Tehreem); wishlist (Aimen)                                            | Tehreem + Aimen                                                    |                                                                |
 | P8    | Animated landing page (can start from week 4)                                              | Tehreem                                                            |                                                                |

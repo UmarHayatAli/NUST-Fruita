@@ -11,7 +11,7 @@ Database Systems semester project.
 
 ## Current status
 
-_Last updated: 2026-12-02 (Phase 5 complete). This section is updated after every step, so it always shows where
+_Last updated: 2026-12-02 (Phase 6 step 1). This section is updated after every step, so it always shows where
 the project is._
 
 **Now:** Phase 1 (the database) is merged into `main` (pull request #2, 30 Nov; all 39 tests
@@ -20,7 +20,14 @@ also passed on GitHub). **Phase 2 (login, register, roles) is built and tested**
 tested** on the same branch; both reach `main` with pull requests. **Phase 4 (cart and checkout)
 is also built and tested** on the same branch. **Phase 5 (orders, riders, delivery) is
 also built and tested** on the same branch. No pull request is open yet for Phases 2 to 5; it has to be
-opened on GitHub. Next: Phase 6 (admin management and statistics).
+opened on GitHub. **Phase 6 (admin management and
+statistics) is in progress.**
+
+| Phase 6 step | What it adds                                                                                                                             | Status  |
+| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| 1            | Admin management: riders (create, block), users (search, details, block, reset password), hostels, delivery slots (week view, copy week) | ✅ Done |
+| 2            | Statistics with charts; `docs/queries.sql`                                                                                               | ⏳ Next |
+| 3            | Dashboard with alert bell, landing page editor, end-to-end flow 5                                                                        |         |
 
 | Phase 5 step | What it adds                                                                                                                                                                                                                                    | Status  |
 | ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
@@ -57,7 +64,7 @@ npm test
 npm run dev
 ```
 
-`npm test` should end with `Tests 172 passed (172)`. Then open http://localhost:5173/shop to browse
+`npm test` should end with `Tests 186 passed (186)`. Then open http://localhost:5173/shop to browse
 the fruit (search, categories, filters, sorting, product pages). Log in as the admin and open
 **Orders** (confirm, pack, assign riders), **Products** and **Categories** to add, edit, hide and restock fruit and upload pictures. Log in
 as a customer: add fruit to the **Cart** (the header shows the count), press **Checkout** to place
@@ -544,7 +551,7 @@ the others' work, so merges stay small and easy.
 | P3    | Shop, product page, admin products and categories, image upload                            | Tehreem                                                            | Built and tested (branch `UmarHayatAli`), waiting for its PR   |
 | P4    | Addresses and cart (Aimen); checkout, place and cancel order, my orders (Umar)             | Aimen + Umar                                                       | Built and tested (branch `UmarHayatAli`), waiting for its PR   |
 | P5    | Admin order handling, rider portal, delivery code, failed delivery                         | Umar                                                               | Built and tested (branch `UmarHayatAli`), waiting for its PR   |
-| P6    | Admin users, riders, hostels (Aimen); slots, alerts, statistics (Umar); settings (Tehreem) | All three                                                          |                                                                |
+| P6    | Admin users, riders, hostels (Aimen); slots, alerts, statistics (Umar); settings (Tehreem) | All three                                                          | In progress (branch `UmarHayatAli`): step 1 of 3 done          |
 | P7    | Reviews and ratings (Tehreem); wishlist (Aimen)                                            | Tehreem + Aimen                                                    |                                                                |
 | P8    | Animated landing page (can start from week 4)                                              | Tehreem                                                            |                                                                |
 | P9    | Security checks, full tests, accessibility, performance                                    | All three                                                          |                                                                |

@@ -11,12 +11,13 @@ Database Systems semester project.
 
 ## Current status
 
-_Last updated: 2026-12-02 (Phase 8 complete). This section is updated after every step, so it always shows where
+_Last updated: 2026-12-02 (Phase 9: only the real phone test is open). This section is updated after every step, so it always shows where
 the project is._
 
 **Now:** Phases 1 to 6 are merged into `main` (pull requests #2 to #4; all tests passed on GitHub).
-**Phases 7 and 8 (reviews and wishlist; animated landing page)** are built and tested on Umar's branch
-`UmarHayatAli` and reach `main` with the next pull request. Next: Phase 9 (hardening).
+**Phases 7 to 9 (reviews and wishlist; animated landing page; hardening)** are built and tested on Umar's branch
+`UmarHayatAli` and reach `main` with the next pull request. Left in Phase 9: the test on a real
+phone. Next: Phase 10 (delivery).
 
 | Phase 6 step | What it adds                                                                                                                             | Status  |
 | ------------ | ---------------------------------------------------------------------------------------------------------------------------------------- | ------- |
@@ -59,7 +60,7 @@ npm test
 npm run dev
 ```
 
-`npm test` should end with `Tests 208 passed (208)`. Then open http://localhost:5173/shop to browse
+`npm test` should end with `Tests 216 passed (216)`. Then open http://localhost:5173/shop to browse
 the fruit (search, categories, filters, sorting, product pages). Log in as the admin and open
 **Orders** (confirm, pack, assign riders), **Products** and **Categories** to add, edit, hide and restock fruit and upload pictures. Log in
 as a customer: add fruit to the **Cart** (the header shows the count), press **Checkout** to place
@@ -70,7 +71,7 @@ the rider page, customers on the shop. Riders can claim packed orders, pick them
 
 **End-to-end tests** (a real browser clicks through the shop; spec 14.3). Once per laptop run
 `npx playwright install chromium`, then `npm run test:e2e` (stop `npm run dev` first or leave it
-running, both work). It rebuilds your demo database first. Good result: `9 passed`.
+running, both work). It rebuilds your demo database first. Good result: `21 passed`.
 
 Phase 1 below is complete.
 
@@ -94,6 +95,8 @@ addresses and cart (`server/src/modules/addresses/`, `server/src/modules/cart/`,
 
 **Recent changes that affect your laptop**
 
+- 2026-12-02 (Phase 9, on `UmarHayatAli`): new development packages (`@axe-core/playwright`,
+  `@vitest/coverage-v8`). Run `npm install`.
 - 2026-12-02 (Phase 8, on `UmarHayatAli`): new packages for the landing page (`three`,
   `@react-three/fiber`, `gsap`). Run `npm install`.
 - 2026-12-02 (Phase 6 step 2, on `UmarHayatAli`): a new package (`recharts`, for charts). Run `npm install`.
@@ -540,19 +543,19 @@ the others' work, so merges stay small and easy.
 
 ## 7. Build phases and owners
 
-| Phase | Goal                                                                                       | Owner                                                              | Status                                                       |
-| ----- | ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------ | ------------------------------------------------------------ |
-| P0    | Repository, tooling, MySQL, CI                                                             | Umar                                                               | Done (merged, PR #1)                                         |
-| P1    | Full database: 17 tables, triggers, procedures, views, seed data, DB tests                 | All three (Umar builds; Tehreem and Aimen review their own tables) | Done (merged, PR #2); ERD and notes in a follow-up PR        |
-| P2    | Login, register, roles, layouts, forced password change; shared UI components              | Aimen                                                              | Merged (PR #3)                                               |
-| P3    | Shop, product page, admin products and categories, image upload                            | Tehreem                                                            | Merged (PR #3)                                               |
-| P4    | Addresses and cart (Aimen); checkout, place and cancel order, my orders (Umar)             | Aimen + Umar                                                       | Merged (PR #3)                                               |
-| P5    | Admin order handling, rider portal, delivery code, failed delivery                         | Umar                                                               | Merged (PR #3, #4)                                           |
-| P6    | Admin users, riders, hostels (Aimen); slots, alerts, statistics (Umar); settings (Tehreem) | All three                                                          | Merged (PR #4)                                               |
-| P7    | Reviews and ratings (Tehreem); wishlist (Aimen)                                            | Tehreem + Aimen                                                    | Built and tested (branch `UmarHayatAli`), waiting for its PR |
-| P8    | Animated landing page (can start from week 4)                                              | Tehreem                                                            | Built and tested (branch `UmarHayatAli`), waiting for its PR |
-| P9    | Security checks, full tests, accessibility, performance                                    | All three                                                          |                                                              |
-| P10   | README, report, demo rehearsal                                                             | All three                                                          |                                                              |
+| Phase | Goal                                                                                       | Owner                                                              | Status                                                         |
+| ----- | ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------ | -------------------------------------------------------------- |
+| P0    | Repository, tooling, MySQL, CI                                                             | Umar                                                               | Done (merged, PR #1)                                           |
+| P1    | Full database: 17 tables, triggers, procedures, views, seed data, DB tests                 | All three (Umar builds; Tehreem and Aimen review their own tables) | Done (merged, PR #2); ERD and notes in a follow-up PR          |
+| P2    | Login, register, roles, layouts, forced password change; shared UI components              | Aimen                                                              | Merged (PR #3)                                                 |
+| P3    | Shop, product page, admin products and categories, image upload                            | Tehreem                                                            | Merged (PR #3)                                                 |
+| P4    | Addresses and cart (Aimen); checkout, place and cancel order, my orders (Umar)             | Aimen + Umar                                                       | Merged (PR #3)                                                 |
+| P5    | Admin order handling, rider portal, delivery code, failed delivery                         | Umar                                                               | Merged (PR #3, #4)                                             |
+| P6    | Admin users, riders, hostels (Aimen); slots, alerts, statistics (Umar); settings (Tehreem) | All three                                                          | Merged (PR #4)                                                 |
+| P7    | Reviews and ratings (Tehreem); wishlist (Aimen)                                            | Tehreem + Aimen                                                    | Built and tested (branch `UmarHayatAli`), waiting for its PR   |
+| P8    | Animated landing page (can start from week 4)                                              | Tehreem                                                            | Built and tested (branch `UmarHayatAli`), waiting for its PR   |
+| P9    | Security checks, full tests, accessibility, performance                                    | All three                                                          | Built and tested (branch `UmarHayatAli`); real phone test open |
+| P10   | README, report, demo rehearsal                                                             | All three                                                          |                                                                |
 
 Every phase ends with a checklist from spec section 15. A phase is finished only when its
 checklist passes, CI is green, and `docs/PROGRESS.md` is updated.
@@ -566,6 +569,7 @@ Run these from the project folder.
 | `npm install`             | Installs all packages                                                                  |
 | `npm run dev`             | Starts the API (port 4000) and the web app (port 5173)                                 |
 | `npm test`                | Runs all automated tests                                                               |
+| `npm run test:coverage`   | Runs all tests and checks that 80 % of the API code is covered                         |
 | `npm run test:e2e`        | Runs the end-to-end browser tests (rebuilds the demo database first)                   |
 | `npm run lint`            | Checks code style problems                                                             |
 | `npm run format`          | Auto-formats all files                                                                 |

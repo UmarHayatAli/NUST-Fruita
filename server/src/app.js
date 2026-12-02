@@ -1,7 +1,7 @@
 // Builds the Express app. Kept separate from server.js so tests can use the app with
 // supertest without opening a port. The order below is the request pipeline of spec 10.1.
 import { randomUUID } from 'node:crypto';
-import express, { Router } from 'express';
+import express from 'express';
 import helmet from 'helmet';
 import cookieParser from 'cookie-parser';
 import morgan from 'morgan';
@@ -17,6 +17,7 @@ import { cartRoutes } from './modules/cart/routes.js';
 import { catalogRoutes } from './modules/catalog/routes.js';
 import { meRoutes } from './modules/me/routes.js';
 import { orderRoutes } from './modules/orders/routes.js';
+import { riderRoutes } from './modules/rider/routes.js';
 
 export const app = express();
 
@@ -50,13 +51,11 @@ app.use('/uploads', express.static(config.uploadDir, { index: false, maxAge: '7d
 //    password change after an admin reset.
 app.use('/api', requireCsrfHeader, loadUser, mustChangePasswordGuard);
 
-// 3. Routes, each area behind its role guard (spec 2.3). The areas without routes yet already
-//    have their guard, so a wrong role gets 403 there today (test T04); their routes are added
-//    in later phases.
+// 3. Routes, each area behind its role guard (spec 2.3, test T04).
 app.use('/api/auth', authRoutes);
 app.use('/api/catalog', catalogRoutes);
 app.use('/api/admin', requireRole('ADMIN'), adminRoutes);
-app.use('/api/rider', requireRole('RIDER'), Router());
+app.use('/api/rider', requireRole('RIDER'), riderRoutes);
 app.use('/api/me', requireRole('CUSTOMER'), meRoutes);
 app.use('/api/cart', requireRole('CUSTOMER'), cartRoutes);
 app.use('/api/orders', requireRole('CUSTOMER'), orderRoutes);

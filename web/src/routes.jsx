@@ -24,6 +24,10 @@ import NotFound from './pages/public/NotFound.jsx';
 import Register from './pages/public/Register.jsx';
 import ProductDetail from './pages/shop/ProductDetail.jsx';
 import Shop from './pages/shop/Shop.jsx';
+import Available from './pages/rider/Available.jsx';
+import Deliveries from './pages/rider/Deliveries.jsx';
+import EnterCode from './pages/rider/EnterCode.jsx';
+import RiderStats from './pages/rider/Stats.jsx';
 
 const soon = (title, phase) => <ComingSoon title={title} phase={phase} />;
 const customer = (element) => <RequireRole roles={['CUSTOMER']}>{element}</RequireRole>;
@@ -79,10 +83,10 @@ export const router = createBrowserRouter([
       </RequireRole>
     ),
     children: [
-      { index: true, element: soon('Available orders', 5) },
-      { path: 'deliveries', element: soon('My deliveries', 5) },
-      { path: 'deliveries/:id/complete', element: soon('Enter delivery code', 5) },
-      { path: 'stats', element: soon('My stats', 5) },
+      { index: true, element: <Available /> },
+      { path: 'deliveries', element: <Deliveries /> },
+      { path: 'deliveries/:id/complete', element: <EnterCode /> },
+      { path: 'stats', element: <RiderStats /> },
     ],
   },
   {

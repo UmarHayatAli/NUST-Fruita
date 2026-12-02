@@ -227,3 +227,23 @@ One entry per phase (spec rule 8): what was built, what was tested, known issues
 
 - 208 unit and API tests, including T33 and T34 through the API; end-to-end flows 1 to 5.
 - Browser check with Chrome: 16/16 (desktop and 390 px phone).
+
+## P8 — Landing page (2026-12-02)
+
+**Built**
+
+- Six sections (spec 13.3): 3D hero with scroll camera, how it works, featured fruits
+  carousel, delivered to your hostel (count up), health tips marquee, final call and footer.
+  Text, featured fruits and the number of hostels come from the database.
+- Still picture instead of the 3D scene for reduced motion, no WebGL, low memory or a 3D error.
+
+**Tested**
+
+- End-to-end: flows 1 to 5, plus 4 landing tests (sections, reduced motion, no WebGL, low memory).
+- Lighthouse 12 on the production build, on one laptop (2026-12-02): mobile performance 92, 93, 93 with
+  the default slow 4G (target 70), accessibility 100. LCP 2.7 s on slow 4G and 1.0 s on a fast 4G profile
+  (60 ms, 9 Mbps, 4x CPU; target 2.5 s). The phone fruit positions were adjusted after these runs.
+
+**Known issues / later**
+
+- Not tried on a real phone yet (P9). Lighthouse ran with the software WebGL of headless Chrome.

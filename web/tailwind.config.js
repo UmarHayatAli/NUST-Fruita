@@ -32,6 +32,9 @@ export default {
         card: '0 1px 2px rgba(0,0,0,.06)',
         modal: '0 8px 24px rgba(0,0,0,.08)',
       },
+      // The health tips strip of the landing page: two copies, moved by one copy's width.
+      keyframes: { marquee: { to: { transform: 'translateX(-50%)' } } },
+      animation: { marquee: 'marquee 40s linear infinite' },
     },
   },
   plugins: [],

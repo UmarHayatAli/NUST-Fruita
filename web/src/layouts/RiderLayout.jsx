@@ -1,7 +1,9 @@
 // Layout for riders (spec 12): phone-first, big tap targets, only the rider's pages.
+import { Suspense } from 'react';
 import { Outlet } from 'react-router-dom';
 import { Logo, NavItems } from '../components/NavItems.jsx';
 import { UserMenu } from '../components/UserMenu.jsx';
+import { FullPageSkeleton } from '../components/ui/Skeleton.jsx';
 
 const ITEMS = [
   { to: '/rider', label: 'Available', end: true },
@@ -27,7 +29,9 @@ export default function RiderLayout() {
         </div>
       </header>
       <main className="mx-auto max-w-3xl px-4 py-6">
-        <Outlet />
+        <Suspense fallback={<FullPageSkeleton />}>
+          <Outlet />
+        </Suspense>
       </main>
     </div>
   );

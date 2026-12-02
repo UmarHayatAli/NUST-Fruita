@@ -8,7 +8,7 @@ test('flow 1: a guest browses, searches, filters, registers on Add to cart and a
 }) => {
   // Browse and search
   await page.goto('/');
-  await page.getByRole('link', { name: 'Shop now' }).click();
+  await page.getByRole('link', { name: 'Shop now' }).first().click();
   await expect(page).toHaveURL(/\/shop$/);
   await page.getByLabel('Search fruit').fill('mango');
   await page.getByRole('button', { name: 'Search', exact: true }).click();

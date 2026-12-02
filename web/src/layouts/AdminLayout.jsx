@@ -1,8 +1,10 @@
 // Layout for the admin (spec 12): a side menu from 1024 px wide, a wrapping top menu on phones.
+import { Suspense } from 'react';
 import { Outlet } from 'react-router-dom';
 import { AlertBell } from '../components/admin/AlertBell.jsx';
 import { Logo, NavItems } from '../components/NavItems.jsx';
 import { UserMenu } from '../components/UserMenu.jsx';
+import { FullPageSkeleton } from '../components/ui/Skeleton.jsx';
 
 const ITEMS = [
   { to: '/admin', label: 'Dashboard', end: true },
@@ -42,7 +44,9 @@ export default function AdminLayout() {
           <NavItems items={ITEMS} vertical />
         </aside>
         <main className="min-w-0 flex-1 px-4 py-6 lg:px-8">
-          <Outlet />
+          <Suspense fallback={<FullPageSkeleton />}>
+            <Outlet />
+          </Suspense>
         </main>
       </div>
     </div>

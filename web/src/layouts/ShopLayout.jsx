@@ -1,9 +1,11 @@
 // Layout for guests and customers (spec 12): header with the shop links, then the page.
+import { Suspense } from 'react';
 import { Outlet } from 'react-router-dom';
 import { useCart } from '../api/cart.js';
 import { useAuth } from '../auth/AuthProvider.jsx';
 import { Logo, NavItems } from '../components/NavItems.jsx';
 import { UserMenu } from '../components/UserMenu.jsx';
+import { FullPageSkeleton } from '../components/ui/Skeleton.jsx';
 
 export default function ShopLayout() {
   const { user } = useAuth();
@@ -34,7 +36,9 @@ export default function ShopLayout() {
         </div>
       </header>
       <main className="mx-auto max-w-6xl px-4 py-6">
-        <Outlet />
+        <Suspense fallback={<FullPageSkeleton />}>
+          <Outlet />
+        </Suspense>
       </main>
     </div>
   );

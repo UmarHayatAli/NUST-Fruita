@@ -28,6 +28,11 @@ export default [
     },
   },
   {
+    // Functions passed to the page run in the browser.
+    files: ['e2e/**/*.js'],
+    languageOptions: { globals: { ...globals.browser } },
+  },
+  {
     files: ['web/**/*.{js,jsx}'],
     plugins: { react, 'react-hooks': reactHooks },
     languageOptions: {

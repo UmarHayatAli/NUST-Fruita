@@ -1,45 +1,44 @@
 // All 32 routes of spec 12.2, grouped by layout. Each protected group sits behind its guard.
-import { lazy, Suspense } from 'react';
+import { lazy } from 'react';
 import { createBrowserRouter } from 'react-router-dom';
 import { GuestOnly, RequireLogin, RequireRole } from './auth/RequireRole.jsx';
 import AdminLayout from './layouts/AdminLayout.jsx';
 import RiderLayout from './layouts/RiderLayout.jsx';
 import ShopLayout from './layouts/ShopLayout.jsx';
-import Categories from './pages/admin/Categories.jsx';
-import AdminOrderDetail from './pages/admin/OrderDetail.jsx';
-import AdminOrders from './pages/admin/Orders.jsx';
-import Hostels from './pages/admin/Hostels.jsx';
-import Riders from './pages/admin/Riders.jsx';
-import Settings from './pages/admin/Settings.jsx';
-import Slots from './pages/admin/Slots.jsx';
-import UserDetail from './pages/admin/UserDetail.jsx';
-import Users from './pages/admin/Users.jsx';
-import ProductForm from './pages/admin/ProductForm.jsx';
-import Products from './pages/admin/Products.jsx';
-import { FullPageSkeleton } from './components/ui/Skeleton.jsx';
-import Cart from './pages/customer/Cart.jsx';
-import Checkout from './pages/customer/Checkout.jsx';
-import OrderDetail from './pages/customer/OrderDetail.jsx';
-import Orders from './pages/customer/Orders.jsx';
-import Profile from './pages/customer/Profile.jsx';
-import Wishlist from './pages/customer/Wishlist.jsx';
-import ChangePassword from './pages/public/ChangePassword.jsx';
-import Forbidden from './pages/public/Forbidden.jsx';
 import Landing from './pages/public/Landing.jsx';
-import Login from './pages/public/Login.jsx';
-import NotFound from './pages/public/NotFound.jsx';
-import Register from './pages/public/Register.jsx';
-import ProductDetail from './pages/shop/ProductDetail.jsx';
-import Shop from './pages/shop/Shop.jsx';
-import Available from './pages/rider/Available.jsx';
-import Deliveries from './pages/rider/Deliveries.jsx';
-import EnterCode from './pages/rider/EnterCode.jsx';
-import RiderStats from './pages/rider/Stats.jsx';
 
-// Loaded only when opened: the chart library is large and only the admin needs it.
+// Every page except the landing page is loaded when it is first opened, so a visitor never
+// downloads the admin's code. The layouts show a skeleton meanwhile.
+const Categories = lazy(() => import('./pages/admin/Categories.jsx'));
+const AdminOrderDetail = lazy(() => import('./pages/admin/OrderDetail.jsx'));
+const AdminOrders = lazy(() => import('./pages/admin/Orders.jsx'));
+const Hostels = lazy(() => import('./pages/admin/Hostels.jsx'));
+const Riders = lazy(() => import('./pages/admin/Riders.jsx'));
+const Settings = lazy(() => import('./pages/admin/Settings.jsx'));
+const Slots = lazy(() => import('./pages/admin/Slots.jsx'));
+const UserDetail = lazy(() => import('./pages/admin/UserDetail.jsx'));
+const Users = lazy(() => import('./pages/admin/Users.jsx'));
+const ProductForm = lazy(() => import('./pages/admin/ProductForm.jsx'));
+const Products = lazy(() => import('./pages/admin/Products.jsx'));
+const Cart = lazy(() => import('./pages/customer/Cart.jsx'));
+const Checkout = lazy(() => import('./pages/customer/Checkout.jsx'));
+const OrderDetail = lazy(() => import('./pages/customer/OrderDetail.jsx'));
+const Orders = lazy(() => import('./pages/customer/Orders.jsx'));
+const Profile = lazy(() => import('./pages/customer/Profile.jsx'));
+const Wishlist = lazy(() => import('./pages/customer/Wishlist.jsx'));
+const ChangePassword = lazy(() => import('./pages/public/ChangePassword.jsx'));
+const Forbidden = lazy(() => import('./pages/public/Forbidden.jsx'));
+const Login = lazy(() => import('./pages/public/Login.jsx'));
+const NotFound = lazy(() => import('./pages/public/NotFound.jsx'));
+const Register = lazy(() => import('./pages/public/Register.jsx'));
+const ProductDetail = lazy(() => import('./pages/shop/ProductDetail.jsx'));
+const Shop = lazy(() => import('./pages/shop/Shop.jsx'));
+const Available = lazy(() => import('./pages/rider/Available.jsx'));
+const Deliveries = lazy(() => import('./pages/rider/Deliveries.jsx'));
+const EnterCode = lazy(() => import('./pages/rider/EnterCode.jsx'));
+const RiderStats = lazy(() => import('./pages/rider/Stats.jsx'));
 const Dashboard = lazy(() => import('./pages/admin/Dashboard.jsx'));
 const Stats = lazy(() => import('./pages/admin/Stats.jsx'));
-const lazyPage = (page) => <Suspense fallback={<FullPageSkeleton />}>{page}</Suspense>;
 
 const customer = (element) => <RequireRole roles={['CUSTOMER']}>{element}</RequireRole>;
 
@@ -109,7 +108,7 @@ export const router = createBrowserRouter([
       </RequireRole>
     ),
     children: [
-      { index: true, element: lazyPage(<Dashboard />) },
+      { index: true, element: <Dashboard /> },
       { path: 'orders', element: <AdminOrders /> },
       { path: 'orders/:id', element: <AdminOrderDetail /> },
       { path: 'products', element: <Products /> },
@@ -121,7 +120,7 @@ export const router = createBrowserRouter([
       { path: 'riders', element: <Riders /> },
       { path: 'users', element: <Users /> },
       { path: 'users/:id', element: <UserDetail /> },
-      { path: 'stats', element: lazyPage(<Stats />) },
+      { path: 'stats', element: <Stats /> },
       { path: 'settings', element: <Settings /> },
       { path: '*', element: <NotFound /> },
     ],

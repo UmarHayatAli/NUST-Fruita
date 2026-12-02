@@ -1,26 +1,22 @@
-// Phase 0 placeholder: proves the web app reaches the API through the Vite proxy.
-// Replaced by the real router and layouts in Phase 2.
-import { useEffect, useState } from 'react';
+// App root: the server-data cache (React Query), who is logged in (AuthProvider), the pages.
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { RouterProvider } from 'react-router-dom';
+import { AuthProvider } from './auth/AuthProvider.jsx';
+import { router } from './routes.jsx';
+
+// Spec 12.1: catalog data may be 30 s old; cart and orders override this to 0 in later phases.
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: { staleTime: 30_000, retry: 1, refetchOnWindowFocus: true },
+  },
+});
 
 export default function App() {
-  const [health, setHealth] = useState(null);
-  const [failed, setFailed] = useState(false);
-
-  useEffect(() => {
-    fetch('/api/health')
-      .then((res) => res.json())
-      .then(setHealth)
-      .catch(() => setFailed(true));
-  }, []);
-
   return (
-    <main className="min-h-screen flex flex-col items-center justify-center gap-4 p-6">
-      <h1 className="font-heading text-5xl font-bold text-brand">Hello FRUITA</h1>
-      <p className="text-muted">
-        {failed && 'API not reachable. Is the server running on port 4000?'}
-        {!failed && !health && 'Checking the API...'}
-        {health && `API: ${health.status} · Database: ${health.db}`}
-      </p>
-    </main>
+    <QueryClientProvider client={queryClient}>
+      <AuthProvider>
+        <RouterProvider router={router} />
+      </AuthProvider>
+    </QueryClientProvider>
   );
 }

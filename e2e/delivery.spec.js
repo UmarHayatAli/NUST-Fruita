@@ -88,6 +88,10 @@ test('flow 3: admin confirms and packs, rider delivers with the customer code, c
   await expect(delivered).toBeVisible();
   const before = Number(await delivered.innerText());
 
+  const adminTotal = admin.locator('dl > div', { hasText: 'Orders delivered' }).locator('dd');
+  await admin.goto('/admin/stats');
+  const adminBefore = Number(await adminTotal.innerText());
+
   const id = await placeOrder(customer);
   await confirmAndPack(admin, id);
   await claimAndPickUp(rider, id);
@@ -100,7 +104,9 @@ test('flow 3: admin confirms and packs, rider delivers with the customer code, c
   await expect(admin.getByText('Paid', { exact: true })).toBeVisible();
   await expect(admin.getByText(/Collected by Rider One/)).toBeVisible();
 
-  // The rider's own statistics. The admin statistics are checked here from Phase 6 (D58).
+  // Both the admin's and the rider's statistics include it.
+  await admin.goto('/admin/stats');
+  await expect(adminTotal).toHaveText(String(adminBefore + 1));
   await rider.goto('/rider/stats');
   await expect(delivered).toHaveText(String(before + 1));
 });

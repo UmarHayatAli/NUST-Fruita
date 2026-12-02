@@ -1,5 +1,6 @@
 // All 32 routes of spec 12.2, grouped by layout. Each protected group sits behind its guard;
 // pages that later phases build show a placeholder that names the phase.
+import { lazy, Suspense } from 'react';
 import { createBrowserRouter } from 'react-router-dom';
 import { GuestOnly, RequireLogin, RequireRole } from './auth/RequireRole.jsx';
 import AdminLayout from './layouts/AdminLayout.jsx';
@@ -15,6 +16,7 @@ import UserDetail from './pages/admin/UserDetail.jsx';
 import Users from './pages/admin/Users.jsx';
 import ProductForm from './pages/admin/ProductForm.jsx';
 import Products from './pages/admin/Products.jsx';
+import { FullPageSkeleton } from './components/ui/Skeleton.jsx';
 import ComingSoon from './pages/ComingSoon.jsx';
 import Cart from './pages/customer/Cart.jsx';
 import Checkout from './pages/customer/Checkout.jsx';
@@ -33,6 +35,10 @@ import Available from './pages/rider/Available.jsx';
 import Deliveries from './pages/rider/Deliveries.jsx';
 import EnterCode from './pages/rider/EnterCode.jsx';
 import RiderStats from './pages/rider/Stats.jsx';
+
+// Loaded only when opened: the chart library is large and only the admin needs it.
+const Stats = lazy(() => import('./pages/admin/Stats.jsx'));
+const lazyPage = (page) => <Suspense fallback={<FullPageSkeleton />}>{page}</Suspense>;
 
 const soon = (title, phase) => <ComingSoon title={title} phase={phase} />;
 const customer = (element) => <RequireRole roles={['CUSTOMER']}>{element}</RequireRole>;
@@ -115,7 +121,7 @@ export const router = createBrowserRouter([
       { path: 'riders', element: <Riders /> },
       { path: 'users', element: <Users /> },
       { path: 'users/:id', element: <UserDetail /> },
-      { path: 'stats', element: soon('Statistics', 6) },
+      { path: 'stats', element: lazyPage(<Stats />) },
       { path: 'settings', element: soon('Landing page editor', 6) },
       { path: '*', element: <NotFound /> },
     ],

@@ -9,6 +9,7 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useSearchParams } from 'react-router-dom';
 import { copyWeek, createSlot, getAdminSlots, updateSlot } from '../../api/admin.js';
+import { addDays, isDate, mondayOf, today } from '../../components/dates.js';
 import { dayLabel, timeRange } from '../../components/checkout/slotText.js';
 import { applyServerError } from '../../components/formErrors.js';
 import { Alert } from '../../components/ui/Alert.jsx';
@@ -18,18 +19,6 @@ import { ConfirmDialog } from '../../components/ui/ConfirmDialog.jsx';
 import { Input } from '../../components/ui/Input.jsx';
 import { Skeleton } from '../../components/ui/Skeleton.jsx';
 import { Toggle } from '../../components/ui/Toggle.jsx';
-
-// Calendar arithmetic on "YYYY-MM-DD" text, in UTC so no time zone can shift a day.
-const addDays = (date, days) => {
-  const d = new Date(`${date}T00:00:00Z`);
-  d.setUTCDate(d.getUTCDate() + days);
-  return d.toISOString().slice(0, 10);
-};
-const mondayOf = (date) => addDays(date, -((new Date(`${date}T00:00:00Z`).getUTCDay() + 6) % 7));
-// Today in Pakistan, like the server.
-const today = () =>
-  new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Karachi' }).format(new Date());
-const isDate = (s) => /^\d{4}-\d{2}-\d{2}$/.test(s ?? '') && !Number.isNaN(Date.parse(s));
 
 export default function Slots() {
   const queryClient = useQueryClient();

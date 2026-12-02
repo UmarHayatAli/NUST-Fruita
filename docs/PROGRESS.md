@@ -185,6 +185,6 @@ One entry per phase (spec rule 8): what was built, what was tested, known issues
 
 **Known issues / later**
 
-- Flow 3's "admin statistics include it" is added with the statistics in P6 (D58); until then
-  the flow checks the rider's own statistics.
-- CI has not run this work yet: it runs on a pull request, and none is open.
+- Flow 3's "admin statistics include it" (D58) was added with the statistics in P6.
+- Pull request #3 (merged 2026-12-02, CI green) brought P2 to P5 up to the rider portal into `main`;
+  end-to-end flows 3 and 4 follow with the next pull request.

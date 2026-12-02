@@ -113,3 +113,15 @@ export const copyWeekSchema = z
     path: ['to_monday'],
     message: 'Choose a different week',
   });
+
+// GET /api/admin/stats/top-products?from&to&limit
+export const topProductsQuerySchema = z
+  .object({
+    from: dateSchema.optional(),
+    to: dateSchema.optional(),
+    limit: z.coerce.number().int().min(1).max(50).default(10),
+  })
+  .refine((d) => !d.from || !d.to || d.from <= d.to, {
+    path: ['to'],
+    message: '"To" must be on or after "From"',
+  });

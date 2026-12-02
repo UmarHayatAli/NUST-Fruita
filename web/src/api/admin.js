@@ -60,3 +60,6 @@ export const createSlot = (body) => post('/admin/slots', body);
 export const updateSlot = (id, body) => patch(`/admin/slots/${id}`, body);
 export const copyWeek = (from_monday, to_monday) =>
   post('/admin/slots/copy-week', { from_monday, to_monday });
+
+// Statistics (F49, F52): path is e.g. 'sales/daily'; range is { from, to }.
+export const getStats = (path, range) => api(`/admin/stats/${path}${toQuery(range)}`);

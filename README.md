@@ -11,13 +11,13 @@ Database Systems semester project.
 
 ## Current status
 
-_Last updated: 2026-12-02 (Phase 6 complete). This section is updated after every step, so it always shows where
+_Last updated: 2026-12-02 (Phase 7 complete). This section is updated after every step, so it always shows where
 the project is._
 
 **Now:** Phases 1 to 4, and Phase 5 up to the rider portal, are merged into `main` (pull request #3,
 2 Dec; all tests passed on GitHub). The end-to-end flows 3 and 4 that finish Phase 5, and
-**Phase 6 (admin management and statistics)**, are on Umar's branch `UmarHayatAli` and
-reach `main` with the next pull request. Next: Phase 7 (reviews and wishlist).
+**Phases 6 and 7 (admin management and statistics; reviews and wishlist)**, are on Umar's branch `UmarHayatAli` and
+reach `main` with the next pull request. Next: Phase 8 (animated landing page).
 
 | Phase 6 step | What it adds                                                                                                                             | Status  |
 | ------------ | ---------------------------------------------------------------------------------------------------------------------------------------- | ------- |
@@ -60,15 +60,14 @@ npm test
 npm run dev
 ```
 
-`npm test` should end with `Tests 203 passed (203)`. Then open http://localhost:5173/shop to browse
+`npm test` should end with `Tests 208 passed (208)`. Then open http://localhost:5173/shop to browse
 the fruit (search, categories, filters, sorting, product pages). Log in as the admin and open
 **Orders** (confirm, pack, assign riders), **Products** and **Categories** to add, edit, hide and restock fruit and upload pictures. Log in
 as a customer: add fruit to the **Cart** (the header shows the count), press **Checkout** to place
 an order (cash on delivery), follow it in **My orders** (cancel it while it is Placed or
 Confirmed), and open **Profile** to edit your details and saved addresses. Log in
 with the [demo accounts](#demo-accounts): the admin lands on the admin dashboard, riders on
-the rider page, customers on the shop. Riders can claim packed orders, pick them up and enter the customer's code. Pages built in later phases show "This page is built in
-Phase N". Press **Ctrl+C** in the terminal to stop.
+the rider page, customers on the shop. Riders can claim packed orders, pick them up and enter the customer's code. Every page is built; the landing page gets its animation in Phase 8. Press **Ctrl+C** in the terminal to stop.
 
 **End-to-end tests** (a real browser clicks through the shop; spec 14.3). Once per laptop run
 `npx playwright install chromium`, then `npm run test:e2e` (stop `npm run dev` first or leave it
@@ -549,7 +548,7 @@ the others' work, so merges stay small and easy.
 | P4    | Addresses and cart (Aimen); checkout, place and cancel order, my orders (Umar)             | Aimen + Umar                                                       | Merged (PR #3)                                               |
 | P5    | Admin order handling, rider portal, delivery code, failed delivery                         | Umar                                                               | Merged (PR #3); flows 3 and 4 with the next PR               |
 | P6    | Admin users, riders, hostels (Aimen); slots, alerts, statistics (Umar); settings (Tehreem) | All three                                                          | Built and tested (branch `UmarHayatAli`), waiting for its PR |
-| P7    | Reviews and ratings (Tehreem); wishlist (Aimen)                                            | Tehreem + Aimen                                                    |                                                              |
+| P7    | Reviews and ratings (Tehreem); wishlist (Aimen)                                            | Tehreem + Aimen                                                    | Built and tested (branch `UmarHayatAli`), waiting for its PR |
 | P8    | Animated landing page (can start from week 4)                                              | Tehreem                                                            |                                                              |
 | P9    | Security checks, full tests, accessibility, performance                                    | All three                                                          |                                                              |
 | P10   | README, report, demo rehearsal                                                             | All three                                                          |                                                              |

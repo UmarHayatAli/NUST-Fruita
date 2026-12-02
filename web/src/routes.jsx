@@ -1,5 +1,6 @@
 // All 32 routes of spec 12.2, grouped by layout. Each protected group sits behind its guard;
 // pages that later phases build show a placeholder that names the phase.
+import { lazy, Suspense } from 'react';
 import { createBrowserRouter } from 'react-router-dom';
 import { GuestOnly, RequireLogin, RequireRole } from './auth/RequireRole.jsx';
 import AdminLayout from './layouts/AdminLayout.jsx';
@@ -8,8 +9,15 @@ import ShopLayout from './layouts/ShopLayout.jsx';
 import Categories from './pages/admin/Categories.jsx';
 import AdminOrderDetail from './pages/admin/OrderDetail.jsx';
 import AdminOrders from './pages/admin/Orders.jsx';
+import Hostels from './pages/admin/Hostels.jsx';
+import Riders from './pages/admin/Riders.jsx';
+import Settings from './pages/admin/Settings.jsx';
+import Slots from './pages/admin/Slots.jsx';
+import UserDetail from './pages/admin/UserDetail.jsx';
+import Users from './pages/admin/Users.jsx';
 import ProductForm from './pages/admin/ProductForm.jsx';
 import Products from './pages/admin/Products.jsx';
+import { FullPageSkeleton } from './components/ui/Skeleton.jsx';
 import ComingSoon from './pages/ComingSoon.jsx';
 import Cart from './pages/customer/Cart.jsx';
 import Checkout from './pages/customer/Checkout.jsx';
@@ -28,6 +36,11 @@ import Available from './pages/rider/Available.jsx';
 import Deliveries from './pages/rider/Deliveries.jsx';
 import EnterCode from './pages/rider/EnterCode.jsx';
 import RiderStats from './pages/rider/Stats.jsx';
+
+// Loaded only when opened: the chart library is large and only the admin needs it.
+const Dashboard = lazy(() => import('./pages/admin/Dashboard.jsx'));
+const Stats = lazy(() => import('./pages/admin/Stats.jsx'));
+const lazyPage = (page) => <Suspense fallback={<FullPageSkeleton />}>{page}</Suspense>;
 
 const soon = (title, phase) => <ComingSoon title={title} phase={phase} />;
 const customer = (element) => <RequireRole roles={['CUSTOMER']}>{element}</RequireRole>;
@@ -98,20 +111,20 @@ export const router = createBrowserRouter([
       </RequireRole>
     ),
     children: [
-      { index: true, element: soon('Dashboard', 6) },
+      { index: true, element: lazyPage(<Dashboard />) },
       { path: 'orders', element: <AdminOrders /> },
       { path: 'orders/:id', element: <AdminOrderDetail /> },
       { path: 'products', element: <Products /> },
       { path: 'products/new', element: <ProductForm /> },
       { path: 'products/:id', element: <ProductForm /> },
       { path: 'categories', element: <Categories /> },
-      { path: 'hostels', element: soon('Hostels', 6) },
-      { path: 'slots', element: soon('Delivery slots', 6) },
-      { path: 'riders', element: soon('Riders', 6) },
-      { path: 'users', element: soon('Users', 6) },
-      { path: 'users/:id', element: soon('User details', 6) },
-      { path: 'stats', element: soon('Statistics', 6) },
-      { path: 'settings', element: soon('Landing page editor', 6) },
+      { path: 'hostels', element: <Hostels /> },
+      { path: 'slots', element: <Slots /> },
+      { path: 'riders', element: <Riders /> },
+      { path: 'users', element: <Users /> },
+      { path: 'users/:id', element: <UserDetail /> },
+      { path: 'stats', element: lazyPage(<Stats />) },
+      { path: 'settings', element: <Settings /> },
       { path: '*', element: <NotFound /> },
     ],
   },

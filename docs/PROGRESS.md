@@ -154,7 +154,8 @@ One entry per phase (spec rule 8): what was built, what was tested, known issues
 
 - 137 unit and API tests, including T10–T17, T21 and T22 through the API, idempotency
   (double click, same moment, failed attempt, per customer) and the last-stock race.
-- End-to-end flows 1 and 2 (Playwright, `npm run test:e2e`), also in CI.
+- End-to-end flows 1 and 2 (Playwright, `npm run test:e2e`); CI is set up to run them on the
+  pull request.
 - Browser checks with Chrome: profile 18/18, cart 23/23, checkout 23/23 (including a forced
   slot-full race), orders 11/11, plus the shop 33/33 again.
 
@@ -163,3 +164,52 @@ One entry per phase (spec rule 8): what was built, what was tested, known issues
 - The admin's order screens and the rider portal are P5; until then orders move forward
   only in the demo data or the database.
 - Reviews ("Write a review" on delivered items) come with P7.
+
+## P5 — Orders, riders, delivery (2026-12-01 to 2026-12-02)
+
+**Built**
+
+- Admin: orders list with filters and alerts; order page with only the actions valid now
+  (confirm, pack, assign/reassign, reschedule, cancel, complete with a reason), all through
+  the stored procedures. Riders list and block, slots list, alerts (the parts P5 needs, D51).
+- Rider portal: available orders, claim, my deliveries (Active / Done), pickup, code entry
+  with lock after 5 wrong tries, failed delivery, availability switch, own statistics.
+- The delivery code is shown to the customer only while OUT_FOR_DELIVERY, to the admin, and
+  never to riders (their queries do not select it).
+
+**Tested**
+
+- 172 unit and API tests, including T19, T20 and T23-T32 and the forced block/claim race.
+- End-to-end flows 1-4 pass locally, also with CI-like settings (`NODE_ENV=test`, UTC).
+- Browser checks with Chrome: admin orders 22/22, rider portal 23/23 (390 px phone).
+
+**Known issues / later**
+
+- Flow 3's "admin statistics include it" (D58) was added with the statistics in P6.
+- Pull request #3 (merged 2026-12-02, CI green) brought P2 to P5 up to the rider portal into `main`;
+  end-to-end flows 3 and 4 follow with the next pull request.
+
+## P6 — Admin management and statistics (2026-12-02)
+
+**Built**
+
+- Riders (create with a temporary password, block), users (search, details, block, reset
+  password), hostels, delivery slots (week view, capacity, copy week).
+- Statistics: sales by day, week and month, top fruits, hostels, riders with drill-down;
+  charts and tables; `docs/queries.sql` with 18 commented queries.
+- Dashboard with key numbers, notification panel and 30-day revenue; bell in the header.
+- Landing page editor (text, store switch, featured fruits); the landing page reads its text
+  from the database.
+
+**Tested**
+
+- 203 unit and API tests. Statistics are compared with separate SQL on the base tables; every
+  statement of `docs/queries.sql` is run by a test.
+- End-to-end flows 1 to 5 pass locally. Flow 3 now checks the admin statistics too.
+- Browser checks with Chrome: management 35/35, statistics 16/16, dashboard and editor 13/13
+  (desktop and 390 px phone).
+
+**Known issues / later**
+
+- The animated landing page is P8; until then `/` is a simple page with the editable text.
+- The "fresh" badge (F11, optional) is not shown in the shop.

@@ -1,5 +1,6 @@
 // Layout for the admin (spec 12): a side menu from 1024 px wide, a wrapping top menu on phones.
 import { Outlet } from 'react-router-dom';
+import { AlertBell } from '../components/admin/AlertBell.jsx';
 import { Logo, NavItems } from '../components/NavItems.jsx';
 import { UserMenu } from '../components/UserMenu.jsx';
 
@@ -27,7 +28,10 @@ export default function AdminLayout() {
               Admin
             </span>
           </div>
-          <UserMenu />
+          <div className="flex items-center gap-1">
+            <AlertBell />
+            <UserMenu />
+          </div>
         </div>
         <div className="border-t border-line px-4 py-2 lg:hidden">
           <NavItems items={ITEMS} />

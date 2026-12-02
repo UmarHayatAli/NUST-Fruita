@@ -7,8 +7,7 @@ import { AlertTriangle, ClipboardList, Search } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { ORDER_STATUSES } from '@fruita/shared';
-import { getAdminOrders, getAlerts } from '../../api/admin.js';
-import { getHostels } from '../../api/me.js';
+import { getAdminHostels, getAdminOrders, getAlerts } from '../../api/admin.js';
 import { formatRs } from '../../components/catalog/format.js';
 import { Pagination } from '../../components/catalog/Pagination.jsx';
 import { dayLabel, timeRange } from '../../components/checkout/slotText.js';
@@ -64,7 +63,7 @@ export default function Orders() {
     queryFn: getAlerts,
     refetchInterval: 60_000,
   });
-  const hostels = useQuery({ queryKey: ['catalog', 'hostels'], queryFn: getHostels });
+  const hostels = useQuery({ queryKey: ['admin', 'hostels'], queryFn: getAdminHostels });
   const anyFilter = [...params.keys()].some((k) => k !== 'page');
 
   return (

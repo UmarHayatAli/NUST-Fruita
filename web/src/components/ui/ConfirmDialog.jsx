@@ -33,7 +33,7 @@ export function ConfirmDialog({
         role="alertdialog"
         aria-modal="true"
         aria-labelledby="confirm-title"
-        className="relative w-full max-w-md space-y-4 rounded-card bg-surface p-6 shadow-modal"
+        className="relative max-h-full w-full max-w-md space-y-4 overflow-y-auto rounded-card bg-surface p-6 shadow-modal"
       >
         <h2 id="confirm-title" className="font-heading text-lg font-bold text-ink">
           {title}

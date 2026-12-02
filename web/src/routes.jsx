@@ -8,6 +8,11 @@ import ShopLayout from './layouts/ShopLayout.jsx';
 import Categories from './pages/admin/Categories.jsx';
 import AdminOrderDetail from './pages/admin/OrderDetail.jsx';
 import AdminOrders from './pages/admin/Orders.jsx';
+import Hostels from './pages/admin/Hostels.jsx';
+import Riders from './pages/admin/Riders.jsx';
+import Slots from './pages/admin/Slots.jsx';
+import UserDetail from './pages/admin/UserDetail.jsx';
+import Users from './pages/admin/Users.jsx';
 import ProductForm from './pages/admin/ProductForm.jsx';
 import Products from './pages/admin/Products.jsx';
 import ComingSoon from './pages/ComingSoon.jsx';
@@ -105,11 +110,11 @@ export const router = createBrowserRouter([
       { path: 'products/new', element: <ProductForm /> },
       { path: 'products/:id', element: <ProductForm /> },
       { path: 'categories', element: <Categories /> },
-      { path: 'hostels', element: soon('Hostels', 6) },
-      { path: 'slots', element: soon('Delivery slots', 6) },
-      { path: 'riders', element: soon('Riders', 6) },
-      { path: 'users', element: soon('Users', 6) },
-      { path: 'users/:id', element: soon('User details', 6) },
+      { path: 'hostels', element: <Hostels /> },
+      { path: 'slots', element: <Slots /> },
+      { path: 'riders', element: <Riders /> },
+      { path: 'users', element: <Users /> },
+      { path: 'users/:id', element: <UserDetail /> },
       { path: 'stats', element: soon('Statistics', 6) },
       { path: 'settings', element: soon('Landing page editor', 6) },
       { path: '*', element: <NotFound /> },

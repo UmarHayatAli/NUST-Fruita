@@ -11,13 +11,12 @@ Database Systems semester project.
 
 ## Current status
 
-_Last updated: 2026-12-02 (Phase 7 complete). This section is updated after every step, so it always shows where
+_Last updated: 2026-12-02 (Phase 8 complete). This section is updated after every step, so it always shows where
 the project is._
 
-**Now:** Phases 1 to 4, and Phase 5 up to the rider portal, are merged into `main` (pull request #3,
-2 Dec; all tests passed on GitHub). The end-to-end flows 3 and 4 that finish Phase 5, and
-**Phases 6 and 7 (admin management and statistics; reviews and wishlist)**, are on Umar's branch `UmarHayatAli` and
-reach `main` with the next pull request. Next: Phase 8 (animated landing page).
+**Now:** Phases 1 to 6 are merged into `main` (pull requests #2 to #4; all tests passed on GitHub).
+**Phases 7 and 8 (reviews and wishlist; animated landing page)** are built and tested on Umar's branch
+`UmarHayatAli` and reach `main` with the next pull request. Next: Phase 9 (hardening).
 
 | Phase 6 step | What it adds                                                                                                                             | Status  |
 | ------------ | ---------------------------------------------------------------------------------------------------------------------------------------- | ------- |
@@ -67,11 +66,11 @@ as a customer: add fruit to the **Cart** (the header shows the count), press **C
 an order (cash on delivery), follow it in **My orders** (cancel it while it is Placed or
 Confirmed), and open **Profile** to edit your details and saved addresses. Log in
 with the [demo accounts](#demo-accounts): the admin lands on the admin dashboard, riders on
-the rider page, customers on the shop. Riders can claim packed orders, pick them up and enter the customer's code. Every page is built; the landing page gets its animation in Phase 8. Press **Ctrl+C** in the terminal to stop.
+the rider page, customers on the shop. Riders can claim packed orders, pick them up and enter the customer's code. Every page is built. Press **Ctrl+C** in the terminal to stop.
 
 **End-to-end tests** (a real browser clicks through the shop; spec 14.3). Once per laptop run
 `npx playwright install chromium`, then `npm run test:e2e` (stop `npm run dev` first or leave it
-running, both work). It rebuilds your demo database first. Good result: `5 passed`.
+running, both work). It rebuilds your demo database first. Good result: `9 passed`.
 
 Phase 1 below is complete.
 
@@ -95,6 +94,8 @@ addresses and cart (`server/src/modules/addresses/`, `server/src/modules/cart/`,
 
 **Recent changes that affect your laptop**
 
+- 2026-12-02 (Phase 8, on `UmarHayatAli`): new packages for the landing page (`three`,
+  `@react-three/fiber`, `gsap`). Run `npm install`.
 - 2026-12-02 (Phase 6 step 2, on `UmarHayatAli`): a new package (`recharts`, for charts). Run `npm install`.
 - 2026-12-01 (Phase 4 step 4, on `UmarHayatAli`): a new development package (`@playwright/test`,
   for the end-to-end tests). Run `npm install`, and once `npx playwright install chromium`.
@@ -546,10 +547,10 @@ the others' work, so merges stay small and easy.
 | P2    | Login, register, roles, layouts, forced password change; shared UI components              | Aimen                                                              | Merged (PR #3)                                               |
 | P3    | Shop, product page, admin products and categories, image upload                            | Tehreem                                                            | Merged (PR #3)                                               |
 | P4    | Addresses and cart (Aimen); checkout, place and cancel order, my orders (Umar)             | Aimen + Umar                                                       | Merged (PR #3)                                               |
-| P5    | Admin order handling, rider portal, delivery code, failed delivery                         | Umar                                                               | Merged (PR #3); flows 3 and 4 with the next PR               |
-| P6    | Admin users, riders, hostels (Aimen); slots, alerts, statistics (Umar); settings (Tehreem) | All three                                                          | Built and tested (branch `UmarHayatAli`), waiting for its PR |
+| P5    | Admin order handling, rider portal, delivery code, failed delivery                         | Umar                                                               | Merged (PR #3, #4)                                           |
+| P6    | Admin users, riders, hostels (Aimen); slots, alerts, statistics (Umar); settings (Tehreem) | All three                                                          | Merged (PR #4)                                               |
 | P7    | Reviews and ratings (Tehreem); wishlist (Aimen)                                            | Tehreem + Aimen                                                    | Built and tested (branch `UmarHayatAli`), waiting for its PR |
-| P8    | Animated landing page (can start from week 4)                                              | Tehreem                                                            |                                                              |
+| P8    | Animated landing page (can start from week 4)                                              | Tehreem                                                            | Built and tested (branch `UmarHayatAli`), waiting for its PR |
 | P9    | Security checks, full tests, accessibility, performance                                    | All three                                                          |                                                              |
 | P10   | README, report, demo rehearsal                                                             | All three                                                          |                                                              |
 

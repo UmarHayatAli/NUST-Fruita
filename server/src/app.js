@@ -21,15 +21,38 @@ import { riderRoutes } from './modules/rider/routes.js';
 
 export const app = express();
 
-// 1. Security headers, JSON body (max 100 kB), cookies, a request id for the logs.
-app.use(helmet());
-app.use(express.json({ limit: '100kb' }));
-app.use(cookieParser());
+// 1. A request id for the logs, security headers, JSON body (max 100 kB), cookies.
 app.use((req, res, next) => {
   req.id = randomUUID();
   res.set('X-Request-Id', req.id);
   next();
 });
+// Content Security Policy (spec 11): only our own code and files, Google Fonts, data: images,
+// and blob: images for the admin's picture preview. Inline styles are allowed because React
+// and the charts set them; inline scripts are not. HTTPS is forced only where it exists.
+app.use(
+  helmet({
+    contentSecurityPolicy: {
+      useDefaults: false,
+      directives: {
+        defaultSrc: ["'self'"],
+        scriptSrc: ["'self'"],
+        styleSrc: ["'self'", 'https://fonts.googleapis.com', "'unsafe-inline'"],
+        fontSrc: ["'self'", 'https://fonts.gstatic.com'],
+        imgSrc: ["'self'", 'data:', 'blob:'],
+        connectSrc: ["'self'"],
+        objectSrc: ["'none'"],
+        baseUri: ["'self'"],
+        formAction: ["'self'"],
+        frameAncestors: ["'none'"],
+        ...(config.cookieSecure && { upgradeInsecureRequests: [] }),
+      },
+    },
+    strictTransportSecurity: config.cookieSecure,
+  })
+);
+app.use(express.json({ limit: '100kb' }));
+app.use(cookieParser());
 if (!config.isTest) app.use(morgan('dev'));
 
 // Health check (P0 gate): proves the API runs and can reach MySQL.
@@ -60,6 +83,11 @@ app.use('/api/me', requireRole('CUSTOMER'), meRoutes);
 app.use('/api/cart', requireRole('CUSTOMER'), cartRoutes);
 app.use('/api/orders', requireRole('CUSTOMER'), orderRoutes);
 
-// 4. Unknown routes and errors.
+// 4. Unknown API routes; in production also the built website (spec 17.2: one origin); errors.
 app.use('/api', notFound);
+if (config.isProduction) {
+  app.use(express.static(config.webDir, { index: false }));
+  // Every other address is a page of the single-page app.
+  app.get('*', (req, res) => res.sendFile('index.html', { root: config.webDir }));
+}
 app.use(errorHandler);

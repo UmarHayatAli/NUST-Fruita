@@ -6,6 +6,7 @@ export function Rating({ avg, count, className = '' }) {
   const value = Number(avg).toFixed(1);
   return (
     <p
+      role="img"
       className={`flex items-center gap-1 text-sm text-ink ${className}`}
       aria-label={`Rated ${value} out of 5 from ${count} review${count === 1 ? '' : 's'}`}
     >
@@ -19,7 +20,7 @@ export function Rating({ avg, count, className = '' }) {
 // Five stars for one review's rating.
 export function Stars({ rating }) {
   return (
-    <span className="flex" aria-label={`${rating} out of 5 stars`}>
+    <span role="img" className="flex" aria-label={`${rating} out of 5 stars`}>
       {[1, 2, 3, 4, 5].map((n) => (
         <Star
           key={n}

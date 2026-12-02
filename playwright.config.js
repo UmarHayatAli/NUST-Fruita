@@ -21,8 +21,23 @@ export default defineConfig({
   },
   projects: [
     {
-      name: 'chromium',
-      use: { ...devices['Desktop Chrome'], channel: process.env.PW_CHANNEL || undefined },
+      name: 'desktop',
+      use: {
+        ...devices['Desktop Chrome'],
+        viewport: { width: 1280, height: 800 },
+        channel: process.env.PW_CHANNEL || undefined,
+      },
+    },
+    {
+      // The phone size of spec 14.1. Flow 5 and the axe checks run once, on the desktop.
+      name: 'phone',
+      testMatch: /(customer|delivery|landing)\.spec\.js/,
+      use: {
+        ...devices['Desktop Chrome'],
+        viewport: { width: 390, height: 844 },
+        hasTouch: true,
+        channel: process.env.PW_CHANNEL || undefined,
+      },
     },
   ],
   webServer: [

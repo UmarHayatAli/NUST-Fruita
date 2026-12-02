@@ -194,10 +194,8 @@ function CartLine({ item }) {
             </Link>
             <Price price={item.price} unit={item.unit} className="text-sm" />
           </div>
-          <p
-            className="font-semibold text-ink"
-            aria-label={`Line total ${formatRs(item.line_total)}`}
-          >
+          <p className="font-semibold text-ink">
+            <span className="sr-only">Line total </span>
             {formatRs(item.line_total)}
           </p>
         </div>

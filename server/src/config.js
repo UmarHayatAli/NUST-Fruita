@@ -56,5 +56,7 @@ export const config = {
   },
   // Product images live here and are served at /uploads (relative paths start at the repo root).
   uploadDir: path.resolve(ROOT, process.env.UPLOAD_DIR || 'server/uploads'),
+  // The built website, served by Express in production (npm run build).
+  webDir: path.join(ROOT, 'web/dist'),
   corsOrigin: process.env.CORS_ORIGIN,
 };

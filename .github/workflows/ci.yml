@@ -45,7 +45,7 @@ jobs:
       - run: npm run lint
       - run: npm run format:check
       - run: npm run db:create-users
-      - run: npm test
+      - run: npm run test:coverage # all tests, and at least 80 % of server/src/modules
       - run: npm run build
       # End-to-end flows (spec 14.3): Playwright starts the API and the web app, rebuilds the
       # demo data in fruita_test (NODE_ENV=test) and clicks through the site in Chromium.

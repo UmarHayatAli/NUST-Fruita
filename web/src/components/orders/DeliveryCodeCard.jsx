@@ -16,6 +16,7 @@ export function DeliveryCodeCard({ code, riderName }) {
         <KeyRound className="h-5 w-5" aria-hidden="true" /> Your delivery code
       </h2>
       <p
+        role="img"
         className="my-3 font-heading text-5xl font-bold tracking-[0.4em] text-ink"
         aria-label={`Code ${code.split('').join(' ')}`}
       >

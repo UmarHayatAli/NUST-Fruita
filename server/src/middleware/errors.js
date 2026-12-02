@@ -15,6 +15,15 @@ export function errorHandler(err, req, res, _next) {
   if (err.type === 'entity.parse.failed') {
     err = new AppError(400, 'ERR_BAD_JSON', 'The request body is not valid JSON');
   }
+  // Other bad requests Express itself refuses: too large, badly encoded address, ...
+  if (err.expose && err.status >= 400 && err.status < 500) {
+    err =
+      err.status === 413
+        ? new AppError(413, 'ERR_TOO_LARGE', 'The request is too large')
+        : new AppError(err.status, 'ERR_BAD_REQUEST', 'The request is not valid');
+  } else if (err instanceof URIError) {
+    err = new AppError(400, 'ERR_BAD_REQUEST', 'The address is not valid');
+  }
   const known = err instanceof AppError ? err : fromDbError(err);
   if (known) {
     return res.status(known.status).json({

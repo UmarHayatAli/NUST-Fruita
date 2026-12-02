@@ -247,3 +247,13 @@ One entry per phase (spec rule 8): what was built, what was tested, known issues
 **Known issues / later**
 
 - Not tried on a real phone yet (P9). Lighthouse ran with the software WebGL of headless Chrome.
+
+## P9 — Hardening (2026-12-02, real phone test still open)
+
+- Every row of spec section 11 is listed with its proof in `docs/SECURITY.md`.
+- Fixed: 500 answers for oversized or badly encoded requests; the CSP of spec 11; production
+  serving of the website; review stars not announced by screen readers.
+- 216 unit and API tests (T01 to T40); coverage of `server/src/modules` about 99 %.
+- 21 browser tests: flows 1-5, landing, axe on 10 pages (no serious issue); flows 1-4 and the
+  landing page also at 390 x 844.
+- Open: manual test on a real phone for the customer and rider flows; CI has not run P8 and P9 yet.

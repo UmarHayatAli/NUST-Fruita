@@ -16,6 +16,13 @@ export default defineConfig({
       UPLOAD_DIR: path.join(os.tmpdir(), 'fruita-test-uploads'),
     },
     include: ['test/**/*.test.js'],
+    // npm run test:coverage (spec 14.1: at least 80 % of server/src/modules)
+    coverage: {
+      provider: 'v8',
+      include: ['src/modules/**'],
+      reporter: ['text-summary'],
+      thresholds: { lines: 80, functions: 80, branches: 80, statements: 80 },
+    },
     // Test files share one MySQL database, so run them one at a time.
     fileParallelism: false,
     // Each database test file rebuilds fruita_test first, which takes a few seconds.

@@ -15,6 +15,8 @@ import { adminRoutes } from './modules/admin/routes.js';
 import { authRoutes } from './modules/auth/routes.js';
 import { cartRoutes } from './modules/cart/routes.js';
 import { catalogRoutes } from './modules/catalog/routes.js';
+import { announceChanges } from './modules/events/announce.js';
+import { eventRoutes } from './modules/events/routes.js';
 import { meRoutes } from './modules/me/routes.js';
 import { orderRoutes } from './modules/orders/routes.js';
 import { riderRoutes } from './modules/rider/routes.js';
@@ -71,12 +73,13 @@ app.get('/api/health', async (req, res) => {
 app.use('/uploads', express.static(config.uploadDir, { index: false, maxAge: '7d' }));
 
 // 2. CSRF header on changes, the logged-in user from the session cookie, and the forced
-//    password change after an admin reset.
-app.use('/api', requireCsrfHeader, loadUser, mustChangePasswordGuard);
+//    password change after an admin reset. Successful changes are announced to open pages.
+app.use('/api', requireCsrfHeader, loadUser, mustChangePasswordGuard, announceChanges);
 
 // 3. Routes, each area behind its role guard (spec 2.3, test T04).
 app.use('/api/auth', authRoutes);
 app.use('/api/catalog', catalogRoutes);
+app.use('/api/events', eventRoutes);
 app.use('/api/admin', requireRole('ADMIN'), adminRoutes);
 app.use('/api/rider', requireRole('RIDER'), riderRoutes);
 app.use('/api/me', requireRole('CUSTOMER'), meRoutes);

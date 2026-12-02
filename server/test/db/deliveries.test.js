@@ -162,9 +162,23 @@ describe('fail_delivery and admin_assign_delivery', () => {
   it('T31 admin reassigns an ASSIGNED order; after pickup it cannot be reassigned', async () => {
     const orderId = await orderAt(conn, ids, 'PACKED');
     const first = await claim(conn, orderId, ids.rider1);
-    await conn.query('CALL admin_assign_delivery(?, ?, ?, @delivery_id)', [
+    // A page that still shows "no rider", or an older rider, changes nothing (D72).
+    for (const seen of [null, first + 1000]) {
+      await expectDbError(
+        conn.query('CALL admin_assign_delivery(?, ?, ?, ?, @delivery_id)', [
+          orderId,
+          ids.rider2,
+          seen,
+          ids.admin,
+        ]),
+        'ERR_ALREADY_CLAIMED'
+      );
+      expect((await delivery(first)).rider_id).toBe(ids.rider1);
+    }
+    await conn.query('CALL admin_assign_delivery(?, ?, ?, ?, @delivery_id)', [
       orderId,
       ids.rider2,
+      first,
       ids.admin,
     ]);
     const { id: second } = await one(conn, 'SELECT @delivery_id AS id');
@@ -174,9 +188,10 @@ describe('fail_delivery and admin_assign_delivery', () => {
 
     await conn.query('CALL start_delivery(?, ?)', [second, ids.rider2]);
     await expectDbError(
-      conn.query('CALL admin_assign_delivery(?, ?, ?, @delivery_id)', [
+      conn.query('CALL admin_assign_delivery(?, ?, ?, ?, @delivery_id)', [
         orderId,
         ids.rider1,
+        second,
         ids.admin,
       ]),
       'ERR_BAD_TRANSITION'
@@ -193,16 +208,83 @@ describe('fail_delivery and admin_assign_delivery', () => {
   });
 });
 
+describe('admin_assign_delivery against claim_order', () => {
+  it('claim and assign at the same moment: exactly one wins', async () => {
+    const conn2 = await connectApp();
+    try {
+      for (let i = 0; i < 5; i += 1) {
+        const orderId = await orderAt(conn, ids, 'PACKED');
+        const results = await Promise.allSettled([
+          claim(conn, orderId, ids.rider1),
+          conn2.query('CALL admin_assign_delivery(?, ?, NULL, ?, @delivery_id)', [
+            orderId,
+            ids.rider2,
+            ids.admin,
+          ]),
+        ]);
+        expect(results.filter((r) => r.status === 'fulfilled')).toHaveLength(1);
+        const [rows] = await conn.query('SELECT rider_id FROM deliveries WHERE order_id = ?', [
+          orderId,
+        ]);
+        const winner = results[0].status === 'fulfilled' ? ids.rider1 : ids.rider2;
+        expect(rows).toEqual([{ rider_id: winner }]);
+      }
+    } finally {
+      await conn2.end();
+    }
+  });
+});
+
 describe('admin_reschedule_order (spec 5.5)', () => {
-  it('moves an order to a free slot without a history row, and refuses a full slot', async () => {
+  const move = (orderId, slotId) =>
+    conn.query('CALL admin_reschedule_order(?, ?, ?)', [orderId, slotId, ids.admin]);
+  const changes = async (orderId) =>
+    (
+      await conn.query(
+        'SELECT old_slot_id, new_slot_id, changed_by FROM order_slot_changes WHERE order_id = ? ORDER BY change_id',
+        [orderId]
+      )
+    )[0];
+  // As if the customer had chosen a slot that has passed or was switched off since.
+  const inSlot = async (slotId) => {
     const orderId = await orderAt(conn, ids, 'CONFIRMED');
+    await conn.query('UPDATE orders SET slot_id = ? WHERE order_id = ?', [slotId, orderId]);
+    return orderId;
+  };
+
+  it("keeps the customer's slot while it can still be used (D73)", async () => {
+    for (const status of ['PLACED', 'CONFIRMED', 'PACKED']) {
+      const orderId = await orderAt(conn, ids, status);
+      await expectDbError(move(orderId, ids.slotLater), 'ERR_BAD_TRANSITION');
+      expect(await changes(orderId)).toEqual([]);
+    }
+  });
+
+  it('allows it when the slot was switched off, and after a failed delivery', async () => {
+    const off = await inSlot(ids.slotOff);
+    await move(off, ids.slotLater);
+    expect(await changes(off)).toEqual([
+      { old_slot_id: ids.slotOff, new_slot_id: ids.slotLater, changed_by: ids.admin },
+    ]);
+    await expectDbError(move(off, ids.slot), 'ERR_BAD_TRANSITION'); // a usable slot again
+
+    const { orderId, deliveryId } = await pickedUpOrder(conn, ids);
+    const { rider_id: riderId } = await delivery(deliveryId);
+    await expectDbError(move(orderId, ids.slotLater), 'ERR_BAD_TRANSITION');
+    await conn.query('CALL fail_delivery(?, ?, ?)', [deliveryId, riderId, 'Nobody at home']);
+    await move(orderId, ids.slotLater);
+    expect(await changes(orderId)).toHaveLength(1);
+  });
+
+  it('moves an order to a free slot without a history row, and refuses a full slot', async () => {
+    const orderId = await inSlot(ids.slotPast);
     const historyBefore = (
       await one(conn, 'SELECT COUNT(*) AS n FROM order_status_history WHERE order_id = ?', [
         orderId,
       ])
     ).n;
 
-    await conn.query('CALL admin_reschedule_order(?, ?, ?)', [orderId, ids.slotLater, ids.admin]);
+    await move(orderId, ids.slotLater);
     expect(
       (await one(conn, 'SELECT slot_id FROM orders WHERE order_id = ?', [orderId])).slot_id
     ).toBe(ids.slotLater);
@@ -215,12 +297,9 @@ describe('admin_reschedule_order (spec 5.5)', () => {
     ).toBe(historyBefore);
 
     // slotSmall has capacity 1: the first order moved there fills it.
-    await conn.query('CALL admin_reschedule_order(?, ?, ?)', [orderId, ids.slotSmall, ids.admin]);
-    const otherId = await orderAt(conn, ids, 'CONFIRMED');
-    await expectDbError(
-      conn.query('CALL admin_reschedule_order(?, ?, ?)', [otherId, ids.slotSmall, ids.admin]),
-      'ERR_SLOT_FULL'
-    );
+    await move(await inSlot(ids.slotPast), ids.slotSmall);
+    await expectDbError(move(await inSlot(ids.slotPast), ids.slotSmall), 'ERR_SLOT_FULL');
+    await expectDbError(move(await inSlot(ids.slotPast), ids.slotOff), 'ERR_SLOT_UNAVAILABLE');
   });
 });
 

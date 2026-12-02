@@ -94,14 +94,34 @@ test('flow 3: admin confirms and packs, rider delivers with the customer code, c
 
   const id = await placeOrder(customer);
   await confirmAndPack(admin, id);
-  await claimAndPickUp(rider, id);
+  await expect(admin.getByLabel('Assign a rider')).toBeVisible();
+  await expect(admin.getByText(/chosen by the customer/)).toBeVisible();
+
+  // Live updates: the admin's and the customer's open pages follow without a reload, faster
+  // than their slow polling.
+  const soon = { timeout: 8_000 };
+  await customer.goto(`/orders/${id}`);
+  await rider.goto('/rider');
+  await rider.getByRole('button', { name: `Claim order ${id}`, exact: true }).click();
+  await expect(admin.getByText('Claimed by Rider One')).toBeVisible(soon);
+  await expect(admin.getByLabel('Assign a rider')).toBeHidden();
+  await expect(customer.getByRole('term').filter({ hasText: 'Rider' })).toBeVisible(soon);
+
+  // Taking the order away must be confirmed; the admin changes their mind.
+  await admin.getByRole('button', { name: 'Take away from this rider…' }).click();
+  await admin.getByRole('button', { name: 'Choose another rider' }).click();
+  await expect(admin.getByLabel(/Give it to another rider/)).toBeVisible();
+  await admin.getByRole('button', { name: 'Keep Rider One' }).click();
+  await expect(admin.getByText('Claimed by Rider One')).toBeVisible();
+
+  await pickUp(rider, id);
+  await expect(customer.getByText('Your delivery code')).toBeVisible(soon);
+  await expect(admin.getByText('Out for delivery').first()).toBeVisible(soon);
   await deliverWithCode(customer, rider, id);
 
-  await customer.reload();
-  await expect(customer.getByText('Paid', { exact: true })).toBeVisible();
+  await expect(customer.getByText('Paid', { exact: true })).toBeVisible(soon);
   await expect(customer.getByText('Your delivery code')).toBeHidden();
-  await admin.reload();
-  await expect(admin.getByText('Paid', { exact: true })).toBeVisible();
+  await expect(admin.getByText('Paid', { exact: true })).toBeVisible(soon);
   await expect(admin.getByText(/Collected by Rider One/)).toBeVisible();
 
   // Both the admin's and the rider's statistics include it.
@@ -144,7 +164,6 @@ test('flow 4: a delivery fails, the admin sees the alert and reassigns, another 
   await pickUp(rider2, id);
   await deliverWithCode(customer, rider2, id);
 
-  await admin.reload();
   await expect(admin.getByText(/Collected by Rider Two/)).toBeVisible();
   await expect(admin.getByText('Failed: Customer not answering')).toBeVisible(); // kept
 });

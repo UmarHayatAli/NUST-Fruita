@@ -1,6 +1,7 @@
 // /admin/orders/:id (F47, spec 12.2): everything about one order, every delivery attempt,
 // the history with names, and only the action buttons that are valid now (Confirm, Pack,
-// Assign / Reassign rider, Reschedule, Cancel, Complete without code). The server returns the
+// Assign a rider, take it away from one, Reschedule, Cancel, Complete without code). The page
+// updates by itself (live updates; every 20 seconds if those fail). The server returns the
 // valid actions and checks them again, so a page left open never makes a wrong change.
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { AlertTriangle, ArrowLeft, KeyRound, MessageCircle, PackageX, Phone } from 'lucide-react';
@@ -49,6 +50,7 @@ export default function OrderDetail() {
     queryFn: () => getAdminOrder(id),
     enabled: validId,
     retry: (count, err) => err.status !== 404 && count < 2,
+    refetchInterval: 20_000,
   });
 
   if (!validId || order.error?.status === 404) {
@@ -267,6 +269,15 @@ function OrderView({ order: o }) {
                   </span>
                 </li>
               ))}
+              {o.slot_changes.map((c, i) => (
+                <li key={`slot-${i}`} className="flex flex-wrap gap-x-2">
+                  <span className="font-medium text-ink">Moved to another slot</span>
+                  <span className="text-muted">
+                    from {slotLabel(c.from)} to {slotLabel(c.to)} by {c.changed_by_name} ·{' '}
+                    {when(c.changed_at)}
+                  </span>
+                </li>
+              ))}
             </ol>
           </Card>
         </div>
@@ -285,7 +296,6 @@ function Actions({ order: o }) {
   const [confirmCancel, setConfirmCancel] = useState(false);
   const [completing, setCompleting] = useState(false);
   const [reason, setReason] = useState('');
-  const [riderId, setRiderId] = useState('');
   const [slotId, setSlotId] = useState('');
 
   const active = o.deliveries.find((d) => ['ASSIGNED', 'PICKED_UP'].includes(d.delivery_status));
@@ -312,12 +322,13 @@ function Actions({ order: o }) {
       setConfirmCancel(false);
       setCompleting(false);
       setReason('');
-      setRiderId('');
       setSlotId('');
     },
     onError: (err) => {
       setDone(null);
       setError(err.message);
+      // Refused because something changed meanwhile: show the order as it is now.
+      queryClient.invalidateQueries({ queryKey: ['admin', 'order', String(o.order_id)] });
     },
   });
   const run = (fn, message) => act.mutate({ run: fn, message });
@@ -326,6 +337,8 @@ function Actions({ order: o }) {
   const availableRiders = (riders.data ?? []).filter(
     (r) => r.status === 'ACTIVE' && r.is_available && r.rider_id !== active?.rider_id
   );
+  const slotLocked =
+    !o.can_reschedule && !active && ['PLACED', 'CONFIRMED', 'PACKED'].includes(o.order_status);
   const openSlots = (slots.data ?? []).filter(
     (s) => s.is_active && s.is_future && s.remaining > 0 && s.slot_id !== o.slot_id
   );
@@ -371,36 +384,19 @@ function Actions({ order: o }) {
       )}
 
       {o.can_assign && (
-        <form
-          className="space-y-2 border-t border-line pt-4"
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (riderId) run(() => assignRider(o.order_id, Number(riderId)), 'Rider assigned.');
-          }}
-        >
-          <Select
-            label={active ? `Reassign (now: ${active.rider_name})` : 'Assign a rider'}
-            value={riderId}
-            onChange={(e) => setRiderId(e.target.value)}
-            hint="Only available riders are listed. A rider can be changed until pickup."
-          >
-            <option value="">Choose a rider</option>
-            {availableRiders.map((r) => (
-              <option key={r.rider_id} value={r.rider_id}>
-                {r.full_name} · {r.open_deliveries} open
-              </option>
-            ))}
-          </Select>
-          <Button
-            type="submit"
-            variant="secondary"
-            className="w-full"
-            disabled={!riderId}
-            loading={busy}
-          >
-            {active ? 'Reassign' : 'Assign'}
-          </Button>
-        </form>
+        // The key starts the form afresh when the order gets another rider or loses one.
+        <RiderActions
+          key={active?.delivery_id ?? 'none'}
+          active={active}
+          riders={availableRiders}
+          busy={busy}
+          onAssign={(riderId) =>
+            run(
+              () => assignRider(o.order_id, riderId, active?.delivery_id ?? null),
+              'Rider assigned.'
+            )
+          }
+        />
       )}
 
       {o.can_reschedule && (
@@ -434,6 +430,13 @@ function Actions({ order: o }) {
             Reschedule
           </Button>
         </form>
+      )}
+
+      {slotLocked && (
+        <p className="border-t border-line pt-4 text-sm text-muted">
+          Slot: {slotLabel(o.slot)}, chosen by the customer. You can change it only if a delivery
+          fails, or the slot has started or is switched off.
+        </p>
       )}
 
       {o.can_admin_complete && (
@@ -501,5 +504,76 @@ function Actions({ order: o }) {
         />
       </ConfirmDialog>
     </Card>
+  );
+}
+
+// Nobody has the order: choose a rider. A rider has it (before pickup): say who, and offer to
+// take it away, which must be confirmed before another rider can be chosen.
+function RiderActions({ active, riders, busy, onAssign }) {
+  const [riderId, setRiderId] = useState('');
+  const [asking, setAsking] = useState(false);
+  const [choosing, setChoosing] = useState(!active);
+
+  if (!choosing) {
+    return (
+      <div className="space-y-2 border-t border-line pt-4">
+        <p className="font-medium text-ink">Claimed by {active.rider_name}</p>
+        <p className="text-sm text-muted">Waiting for pickup. You do not need to do anything.</p>
+        <Button variant="secondary" className="w-full" onClick={() => setAsking(true)}>
+          Take away from this rider…
+        </Button>
+        <ConfirmDialog
+          open={asking}
+          title={`Take the order away from ${active.rider_name}?`}
+          confirmLabel="Choose another rider"
+          danger
+          onConfirm={() => {
+            setAsking(false);
+            setChoosing(true);
+          }}
+          onCancel={() => setAsking(false)}
+        >
+          Do this only if this rider cannot deliver it. The order stays with {active.rider_name}{' '}
+          until you assign another rider.
+        </ConfirmDialog>
+      </div>
+    );
+  }
+  return (
+    <form
+      className="space-y-2 border-t border-line pt-4"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (riderId) onAssign(Number(riderId));
+      }}
+    >
+      <Select
+        label={active ? `Give it to another rider (now: ${active.rider_name})` : 'Assign a rider'}
+        value={riderId}
+        onChange={(e) => setRiderId(e.target.value)}
+        hint="Only available riders are listed."
+      >
+        <option value="">Choose a rider</option>
+        {riders.map((r) => (
+          <option key={r.rider_id} value={r.rider_id}>
+            {r.full_name} · {r.open_deliveries} open
+          </option>
+        ))}
+      </Select>
+      <Button
+        type="submit"
+        variant="secondary"
+        className="w-full"
+        disabled={!riderId}
+        loading={busy}
+      >
+        {active ? 'Reassign' : 'Assign'}
+      </Button>
+      {active && (
+        <Button variant="ghost" className="w-full" onClick={() => setChoosing(false)}>
+          Keep {active.rider_name}
+        </Button>
+      )}
+    </form>
   );
 }

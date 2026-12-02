@@ -1,7 +1,7 @@
 // /orders/:id (F23, F24, F25, spec 12.2): items, address, WhatsApp, slot, payment status,
 // the rider's first name once claimed, a vertical timeline, and while OUT_FOR_DELIVERY a
-// large card with the 4-digit delivery code. The page checks for news every 20 seconds
-// until the order is DELIVERED or CANCELLED. Cancel is offered while PLACED or CONFIRMED.
+// large card with the 4-digit delivery code. The page updates by itself
+// (live updates; every 20 seconds if those fail) until DELIVERED or CANCELLED. Cancel is offered while PLACED or CONFIRMED.
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, PackageX } from 'lucide-react';
 import { useState } from 'react';
@@ -151,7 +151,14 @@ export default function OrderDetail() {
               <dt className="text-muted">WhatsApp</dt>
               <dd className="text-ink">{o.whatsapp_number}</dd>
               <dt className="text-muted">Delivery slot</dt>
-              <dd className="text-ink">{slotLabel(o.slot)}</dd>
+              <dd className="text-ink">
+                {slotLabel(o.slot)}
+                {o.slot_changes.map((c) => (
+                  <span key={c.changed_at + c.from.date} className="block text-muted">
+                    Moved by the store on {placedDate(c.changed_at)} (it was {slotLabel(c.from)})
+                  </span>
+                ))}
+              </dd>
               {o.customer_note && (
                 <>
                   <dt className="text-muted">Note</dt>
@@ -175,9 +182,7 @@ export default function OrderDetail() {
         <Card className="space-y-4">
           <h2 className="font-heading text-lg font-bold text-ink">Progress</h2>
           <OrderTimeline history={o.history} status={o.order_status} />
-          {!o.is_final && (
-            <p className="text-xs text-muted">This page updates by itself every 20 seconds.</p>
-          )}
+          {!o.is_final && <p className="text-xs text-muted">This page updates by itself.</p>}
           {o.can_cancel && (
             <Button
               variant="secondary"

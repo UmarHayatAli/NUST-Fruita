@@ -43,7 +43,7 @@ adminOrderRoutes.post(
   '/:id/assign',
   validate({ ...byId, body: assignRiderSchema }),
   asyncRoute(async (req, res) =>
-    res.json(await service.assign(req.params.id, req.body.rider_id, admin(req)))
+    res.json(await service.assign(req.params.id, req.body, admin(req)))
   )
 );
 adminOrderRoutes.post(

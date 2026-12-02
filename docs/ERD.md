@@ -1,6 +1,6 @@
 # NUST FRUITA: Entity Relationship Diagram
 
-17 entities and 25 relationships, drawn from the final schema in `db/migrations/` (spec section
+18 entities and 29 relationships, drawn from the final schema in `db/migrations/` (spec section
 19). GitHub draws the diagram below automatically. For the report, paste the Mermaid code into
 https://mermaid.live and export it as PNG.
 
@@ -42,6 +42,10 @@ erDiagram
     RIDERS ||--o{ DELIVERIES : performs
     RIDERS |o--o{ PAYMENTS : collects
     ORDER_ITEMS ||--o| REVIEWS : "reviewed in"
+    ORDERS ||--o{ ORDER_SLOT_CHANGES : "moved by"
+    DELIVERY_SLOTS ||--o{ ORDER_SLOT_CHANGES : "old slot"
+    DELIVERY_SLOTS ||--o{ ORDER_SLOT_CHANGES : "new slot"
+    USERS ||--o{ ORDER_SLOT_CHANGES : "changed by"
 
     USERS {
         int user_id PK
@@ -185,6 +189,14 @@ erDiagram
         int history_id PK
         int order_id FK
         enum status "same 6 states"
+        int changed_by FK
+        timestamp changed_at
+    }
+    ORDER_SLOT_CHANGES {
+        int change_id PK
+        int order_id FK
+        int old_slot_id FK
+        int new_slot_id FK
         int changed_by FK
         timestamp changed_at
     }

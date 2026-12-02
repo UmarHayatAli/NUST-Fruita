@@ -4,7 +4,7 @@
 // "Add" sends adjust_by, which the server applies in one statement, so it never overwrites
 // a change made by someone else in the meantime.
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useId, useState } from 'react';
+import { useId, useState } from 'react';
 import { updateStock } from '../../api/admin.js';
 import { unitLabel } from '../catalog/format.js';
 import { Button } from '../ui/Button.jsx';
@@ -17,17 +17,17 @@ export function StockEditor({ product, compact = false }) {
   const setId = useId();
   const addId = useId();
   const current = Number(product.stock_qty);
-  const [value, setValue] = useState(String(current));
+  // null = nothing typed: the box shows the real stock, also when it changes meanwhile.
+  const [typed, setTyped] = useState(null);
+  const value = typed ?? String(current);
   const [add, setAdd] = useState('');
   const [error, setError] = useState('');
-
-  // When the stock changes on the server (after a save), show the new amount.
-  useEffect(() => setValue(String(Number(product.stock_qty))), [product.stock_qty]);
 
   const save = useMutation({
     mutationFn: (body) => updateStock(product.product_id, body),
     onSuccess: (updated) => {
       setError('');
+      setTyped(null);
       setAdd('');
       queryClient.setQueryData(['admin', 'product', String(product.product_id)], updated);
       queryClient.invalidateQueries({ queryKey: ['admin', 'products'] });
@@ -59,7 +59,7 @@ export function StockEditor({ product, compact = false }) {
           step="0.01"
           inputMode="decimal"
           value={value}
-          onChange={(e) => setValue(e.target.value)}
+          onChange={(e) => setTyped(e.target.value)}
           className={inputClass}
         />
         <span className="text-sm text-muted">{unit}</span>

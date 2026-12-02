@@ -70,7 +70,7 @@ const OPEN = ['ASSIGNED', 'PICKED_UP'];
 
 // The actions that are valid now (spec 5.2): the page shows only these buttons. The
 // procedures check the same rules again, so a stale page can never do a wrong change.
-function actionsFor(status, deliveries) {
+function actionsFor(status, deliveries, slotOpen) {
   const active = deliveries.find((d) => OPEN.includes(d.delivery_status));
   const last = deliveries[deliveries.length - 1];
   const early = ['PLACED', 'CONFIRMED', 'PACKED'].includes(status);
@@ -79,7 +79,8 @@ function actionsFor(status, deliveries) {
     can_pack: status === 'CONFIRMED',
     can_cancel: early && !active,
     can_assign: status === 'PACKED' && active?.delivery_status !== 'PICKED_UP',
-    can_reschedule: early && !active,
+    // D73: the customer's slot stays, unless the delivery could not happen in it.
+    can_reschedule: early && !active && (!slotOpen || last?.delivery_status === 'FAILED'),
     can_admin_complete: status === 'OUT_FOR_DELIVERY' && active?.delivery_status === 'PICKED_UP',
     // F36: the last attempt failed and nobody holds the order now.
     needs_action: status === 'PACKED' && !active && last?.delivery_status === 'FAILED',
@@ -95,6 +96,7 @@ export async function getOrder(orderId) {
             o.user_id, u.full_name AS customer_name, u.email AS customer_email,
             u.phone AS customer_phone, u.status AS customer_status,
             o.slot_id, ${SLOT_COLUMNS},
+            s.is_active AND TIMESTAMP(s.slot_date, s.start_time) > NOW() AS slot_open,
             p.status AS payment_status, p.amount AS payment_amount, p.collected_at,
             cu.full_name AS collected_by_name
      FROM orders o
@@ -132,17 +134,40 @@ export async function getOrder(orderId) {
     [orderId]
   );
 
+  // Moves to another slot: from where, to where, who and when (D73).
+  const [slotChanges] = await pool.query(
+    `SELECT c.changed_at, u.full_name AS changed_by_name,
+            DATE_FORMAT(a.slot_date, '%Y-%m-%d') AS from_date,
+            TIME_FORMAT(a.start_time, '%H:%i') AS from_start,
+            TIME_FORMAT(a.end_time, '%H:%i') AS from_end,
+            DATE_FORMAT(b.slot_date, '%Y-%m-%d') AS to_date,
+            TIME_FORMAT(b.start_time, '%H:%i') AS to_start,
+            TIME_FORMAT(b.end_time, '%H:%i') AS to_end
+     FROM order_slot_changes c
+     JOIN users u ON u.user_id = c.changed_by
+     JOIN delivery_slots a ON a.slot_id = c.old_slot_id
+     JOIN delivery_slots b ON b.slot_id = c.new_slot_id
+     WHERE c.order_id = ? ORDER BY c.change_id`,
+    [orderId]
+  );
+
   // The admin sees the code of the delivery that is out now (spec 10.9 "incl. code").
   const outNow = deliveries.find((d) => d.delivery_status === 'PICKED_UP');
-  const { slot_date: date, start_time, end_time, ...rest } = order;
+  const { slot_date: date, start_time, end_time, slot_open: slotOpen, ...rest } = order;
   return {
     ...rest,
     slot: { date, start_time, end_time },
     items,
     history,
+    slot_changes: slotChanges.map((c) => ({
+      changed_at: c.changed_at,
+      changed_by_name: c.changed_by_name,
+      from: { date: c.from_date, start_time: c.from_start, end_time: c.from_end },
+      to: { date: c.to_date, start_time: c.to_start, end_time: c.to_end },
+    })),
     deliveries: deliveries.map(({ delivery_code: _code, ...d }) => d),
     delivery_code: outNow?.delivery_code ?? null,
-    ...actionsFor(order.order_status, deliveries),
+    ...actionsFor(order.order_status, deliveries, Boolean(slotOpen)),
   };
 }
 
@@ -158,17 +183,19 @@ export async function cancel(orderId, adminId) {
   return getOrder(orderId);
 }
 
-// POST /orders/:id/assign {rider_id}: assign, or reassign before pickup (spec 5.3).
-export async function assign(orderId, riderId, adminId) {
+// POST /orders/:id/assign {rider_id, current_delivery_id}: assign, or reassign before pickup
+// (spec 5.3). Refused if the order's delivery is not the one the admin saw (D72).
+export async function assign(orderId, { rider_id: riderId, current_delivery_id: seen }, adminId) {
   await callProcedure(
-    'CALL admin_assign_delivery(?, ?, ?, @delivery_id)',
-    [orderId, riderId, adminId],
+    'CALL admin_assign_delivery(?, ?, ?, ?, @delivery_id)',
+    [orderId, riderId, seen, adminId],
     ['delivery_id']
   );
   return getOrder(orderId);
 }
 
-// POST /orders/:id/reschedule {slot_id}: another slot with room (spec 5.5).
+// POST /orders/:id/reschedule {slot_id}: another slot with room (spec 5.5), only after a failed
+// delivery or when the customer's slot can no longer be used (D73).
 export async function reschedule(orderId, slotId, adminId) {
   await callProcedure('CALL admin_reschedule_order(?, ?, ?)', [orderId, slotId, adminId]);
   return getOrder(orderId);

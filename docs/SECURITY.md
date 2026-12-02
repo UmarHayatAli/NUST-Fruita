@@ -19,4 +19,7 @@ Every row of section 11, how it is done and what proves it. Tests are in `server
 | Secrets          | `.env` is git-ignored; `.env.example` has no secret values                                               | `git log --all -- .env` is empty (2026-12-02)                                                            |
 | Database account | The API uses `fruita_app`, which cannot run DDL                                                          | `security.test.js` (CREATE, DROP and ALTER refused)                                                      |
 
+Live updates (`GET /api/events`, D74) need a login, send only topic names to the people concerned,
+and close when the account is blocked: `events.test.js`.
+
 Inline styles are allowed by the CSP because React and the charts set them; inline scripts are not.

@@ -257,3 +257,29 @@ One entry per phase (spec rule 8): what was built, what was tested, known issues
 - 21 browser tests: flows 1-5, landing, axe on 10 pages (no serious issue); flows 1-4 and the
   landing page also at 390 x 844.
 - Open: manual test on a real phone for the customer and rider flows; CI has not run P8 and P9 yet.
+
+## After P9 — Safer admin actions and live updates (2026-12-02)
+
+Found when the team tried the website by hand with a phone and a laptop.
+
+**Built**
+
+- `V095`: an admin page that is out of date cannot take an order away from the rider who claimed
+  it (D72); the customer's slot is locked unless the delivery could not happen in it (D73); table
+  `order_slot_changes` (18 tables, 29 foreign keys).
+- Admin order page: "Claimed by …" instead of the assign box; taking an order away is confirmed;
+  slot moves in the history. The customer sees a slot move on the order.
+- Live updates for customers, admin and riders (D74): `server/src/modules/events/`,
+  `web/src/live/useLiveUpdates.js`.
+- The stock box no longer loses what the admin is typing when the stock changes meanwhile.
+
+**Tested**
+
+- 226 unit and API tests, including claim against assign at the same moment, and who receives
+  which update.
+- 21 browser tests; flow 3 checks that the admin's and the customer's open pages follow the rider
+  without a reload.
+
+**Known issues / later**
+
+- Guests (not logged in) see changes when they open or return to a page, not immediately.

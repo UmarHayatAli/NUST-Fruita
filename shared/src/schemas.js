@@ -396,6 +396,9 @@ export const assignRiderSchema = z.object({
     .number({ invalid_type_error: 'Choose a rider' })
     .int()
     .positive('Choose a rider'),
+  // The delivery the page showed when the admin chose; null = "no rider has it". If a rider
+  // claimed meanwhile, the assignment is refused instead of replacing that rider (D72).
+  current_delivery_id: z.number().int().positive().nullable().default(null),
 });
 
 // POST /api/admin/orders/:id/reschedule

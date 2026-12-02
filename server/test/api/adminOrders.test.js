@@ -193,7 +193,14 @@ describe('assign and reassign (spec 5.3)', () => {
     });
     const oldId = first.body.deliveries[0].delivery_id;
 
-    const second = await admin.post(url(id, 'assign')).send({ rider_id: rider.rider2 });
+    // A page that still showed "no rider" cannot take the order away (D72).
+    const stale = await admin.post(url(id, 'assign')).send({ rider_id: rider.rider2 });
+    expect(stale.status).toBe(409);
+    expect(stale.body.error.code).toBe('ERR_ALREADY_CLAIMED');
+
+    const second = await admin
+      .post(url(id, 'assign'))
+      .send({ rider_id: rider.rider2, current_delivery_id: oldId });
     expect(second.body.deliveries).toHaveLength(1); // the old row is gone
     expect(second.body.deliveries[0]).toMatchObject({ rider_id: rider.rider2 });
     const [[{ n }]] = await pool.query(
@@ -203,7 +210,10 @@ describe('assign and reassign (spec 5.3)', () => {
     expect(n).toBe(0);
 
     await pickup(id); // rider2 picks it up
-    const late = await admin.post(url(id, 'assign')).send({ rider_id: rider.rider3 });
+    const late = await admin.post(url(id, 'assign')).send({
+      rider_id: rider.rider3,
+      current_delivery_id: second.body.deliveries[0].delivery_id,
+    });
     expect(late.status).toBe(409);
     expect(late.body.error.code).toBe('ERR_BAD_TRANSITION'); // now OUT_FOR_DELIVERY
   });
@@ -230,8 +240,40 @@ describe('reschedule (spec 5.5)', () => {
     return s.slot_id;
   };
 
+  // As if the slot the customer chose has passed.
+  const missSlot = (id) =>
+    pool.query(
+      `UPDATE orders SET slot_id = (SELECT MIN(slot_id) FROM delivery_slots WHERE slot_date < CURDATE())
+       WHERE order_id = ?`,
+      [id]
+    );
+
+  it("the customer's slot stays while it can still be used (D73)", async () => {
+    const [slot] = await pool.query(
+      `INSERT INTO delivery_slots (slot_date, start_time, end_time)
+       VALUES (CURDATE() + INTERVAL 41 DAY, '06:00', '07:00')`
+    );
+    const id = await orderWhere("o.order_status = 'CONFIRMED'");
+    await pool.query('UPDATE orders SET slot_id = ? WHERE order_id = ?', [slot.insertId, id]);
+    expect((await admin.get(url(id))).body.can_reschedule).toBe(false);
+    const to = await freeSlot(slot.insertId);
+    const refused = await admin.post(url(id, 'reschedule')).send({ slot_id: to });
+    expect(refused.status).toBe(409);
+    expect(refused.body.error.code).toBe('ERR_BAD_TRANSITION');
+
+    await pool.query('UPDATE delivery_slots SET is_active = FALSE WHERE slot_id = ?', [
+      slot.insertId,
+    ]);
+    expect((await admin.get(url(id))).body.can_reschedule).toBe(true);
+    const moved = await admin.post(url(id, 'reschedule')).send({ slot_id: to });
+    expect(moved.body.slot_changes).toMatchObject([
+      { changed_by_name: expect.any(String), from: { start_time: '06:00' } },
+    ]);
+  });
+
   it('moves an order to another slot with room; no history row is written', async () => {
     const id = await orderWhere("o.order_status = 'CONFIRMED'");
+    await missSlot(id);
     const [[{ slot_id: from, n_rows: rows }]] = await pool.query(
       `SELECT o.slot_id, (SELECT COUNT(*) FROM order_status_history h WHERE h.order_id = o.order_id) AS n_rows
        FROM orders o WHERE o.order_id = ?`,
@@ -251,14 +293,21 @@ describe('reschedule (spec 5.5)', () => {
        VALUES (CURDATE() + INTERVAL 40 DAY, '06:00', '07:00', 1)`
     );
     const other = await orderWhere("o.order_status = 'PLACED'");
+    await missSlot(id);
+    await missSlot(other);
     expect(
       (await admin.post(url(other, 'reschedule')).send({ slot_id: full.insertId })).status
     ).toBe(200);
     const toFull = await admin.post(url(id, 'reschedule')).send({ slot_id: full.insertId });
     expect(toFull.body.error.code).toBe('ERR_SLOT_FULL');
     const [[past]] = await pool.query(
-      'SELECT slot_id FROM delivery_slots WHERE slot_date < CURDATE() LIMIT 1'
+      'SELECT MAX(slot_id) AS slot_id FROM delivery_slots WHERE slot_date < CURDATE()'
     );
+    const [[{ current }]] = await pool.query(
+      'SELECT slot_id AS current FROM orders WHERE order_id = ?',
+      [id]
+    );
+    expect(past.slot_id).not.toBe(current);
     expect(
       (await admin.post(url(id, 'reschedule')).send({ slot_id: past.slot_id })).body.error.code
     ).toBe('ERR_SLOT_UNAVAILABLE');

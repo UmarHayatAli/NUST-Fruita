@@ -90,7 +90,7 @@ const capacity = z.coerce
 
 // POST /api/admin/slots
 export const slotCreateSchema = z
-  .object({ date: dateSchema, start_time: time, end_time: time, max_orders: capacity.default(30) })
+  .object({ date: dateSchema, start_time: time, end_time: time, max_orders: capacity.optional() })
   .refine((d) => d.end_time > d.start_time, {
     path: ['end_time'],
     message: 'The end must be after the start',

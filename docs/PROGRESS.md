@@ -188,3 +188,28 @@ One entry per phase (spec rule 8): what was built, what was tested, known issues
 - Flow 3's "admin statistics include it" (D58) was added with the statistics in P6.
 - Pull request #3 (merged 2026-12-02, CI green) brought P2 to P5 up to the rider portal into `main`;
   end-to-end flows 3 and 4 follow with the next pull request.
+
+## P6 — Admin management and statistics (2026-12-02)
+
+**Built**
+
+- Riders (create with a temporary password, block), users (search, details, block, reset
+  password), hostels, delivery slots (week view, capacity, copy week).
+- Statistics: sales by day, week and month, top fruits, hostels, riders with drill-down;
+  charts and tables; `docs/queries.sql` with 18 commented queries.
+- Dashboard with key numbers, notification panel and 30-day revenue; bell in the header.
+- Landing page editor (text, store switch, featured fruits); the landing page reads its text
+  from the database.
+
+**Tested**
+
+- 203 unit and API tests. Statistics are compared with separate SQL on the base tables; every
+  statement of `docs/queries.sql` is run by a test.
+- End-to-end flows 1 to 5 pass locally. Flow 3 now checks the admin statistics too.
+- Browser checks with Chrome: management 35/35, statistics 16/16, dashboard and editor 13/13
+  (desktop and 390 px phone).
+
+**Known issues / later**
+
+- The animated landing page is P8; until then `/` is a simple page with the editable text.
+- The "fresh" badge (F11, optional) is not shown in the shop.

@@ -33,11 +33,7 @@ async function storeIsOpen() {
 // comes out as its ERR_ code (stock, slot full, inactive product, ...), see utils/dbErrors.js.
 export async function placeOrder(userId, data) {
   if (!(await storeIsOpen())) {
-    throw new AppError(
-      409,
-      'ERR_STORE_CLOSED',
-      'The store is not taking orders right now. Please try again later.'
-    );
+    throw new AppError(409, 'ERR_STORE_CLOSED', 'Ordering is paused. Please try again later.');
   }
   const conn = await pool.getConnection();
   try {

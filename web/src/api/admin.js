@@ -63,3 +63,10 @@ export const copyWeek = (from_monday, to_monday) =>
 
 // Statistics (F49, F52): path is e.g. 'sales/daily'; range is { from, to }.
 export const getStats = (path, range) => api(`/admin/stats/${path}${toQuery(range)}`);
+
+// Dashboard and landing page editor (F43, F53)
+const put = (path, body) => api(path, { method: 'PUT', body });
+export const getDashboard = () => api('/admin/dashboard');
+export const getSettings = () => api('/admin/settings');
+export const saveSetting = (key, value) => put(`/admin/settings/${key}`, { value });
+export const saveFeatured = (product_ids) => put('/admin/featured', { product_ids });

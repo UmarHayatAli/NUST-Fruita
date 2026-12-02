@@ -253,9 +253,7 @@ function CheckoutForm({ cart, days, addresses, storeOpen, refetchSlots }) {
             )}
           </Alert>
         )}
-        {!storeOpen && (
-          <Alert>The store is not taking orders right now. Please try again later.</Alert>
-        )}
+        {!storeOpen && <Alert>Ordering is paused. Please try again later.</Alert>}
         <Button
           onClick={submit}
           loading={placing}
@@ -282,9 +280,7 @@ function CheckoutForm({ cart, days, addresses, storeOpen, refetchSlots }) {
       className="mx-auto max-w-3xl space-y-5"
     >
       <h1 className="font-heading text-3xl font-bold text-ink">Checkout</h1>
-      {!storeOpen && (
-        <Alert>The store is not taking orders right now. You can still look around.</Alert>
-      )}
+      {!storeOpen && <Alert>Ordering is paused. You can still look around.</Alert>}
       <Alert>{formError}</Alert>
       {submitCount > 0 && Object.keys(errors).length > 0 && (
         <Alert>Please fix the highlighted fields.</Alert>

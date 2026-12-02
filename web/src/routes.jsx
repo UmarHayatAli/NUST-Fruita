@@ -11,6 +11,7 @@ import AdminOrderDetail from './pages/admin/OrderDetail.jsx';
 import AdminOrders from './pages/admin/Orders.jsx';
 import Hostels from './pages/admin/Hostels.jsx';
 import Riders from './pages/admin/Riders.jsx';
+import Settings from './pages/admin/Settings.jsx';
 import Slots from './pages/admin/Slots.jsx';
 import UserDetail from './pages/admin/UserDetail.jsx';
 import Users from './pages/admin/Users.jsx';
@@ -37,6 +38,7 @@ import EnterCode from './pages/rider/EnterCode.jsx';
 import RiderStats from './pages/rider/Stats.jsx';
 
 // Loaded only when opened: the chart library is large and only the admin needs it.
+const Dashboard = lazy(() => import('./pages/admin/Dashboard.jsx'));
 const Stats = lazy(() => import('./pages/admin/Stats.jsx'));
 const lazyPage = (page) => <Suspense fallback={<FullPageSkeleton />}>{page}</Suspense>;
 
@@ -109,7 +111,7 @@ export const router = createBrowserRouter([
       </RequireRole>
     ),
     children: [
-      { index: true, element: soon('Dashboard', 6) },
+      { index: true, element: lazyPage(<Dashboard />) },
       { path: 'orders', element: <AdminOrders /> },
       { path: 'orders/:id', element: <AdminOrderDetail /> },
       { path: 'products', element: <Products /> },
@@ -122,7 +124,7 @@ export const router = createBrowserRouter([
       { path: 'users', element: <Users /> },
       { path: 'users/:id', element: <UserDetail /> },
       { path: 'stats', element: lazyPage(<Stats />) },
-      { path: 'settings', element: soon('Landing page editor', 6) },
+      { path: 'settings', element: <Settings /> },
       { path: '*', element: <NotFound /> },
     ],
   },

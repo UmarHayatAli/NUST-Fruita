@@ -8,7 +8,7 @@ import { ChevronLeft, ChevronRight, Copy, Plus } from 'lucide-react';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useSearchParams } from 'react-router-dom';
-import { copyWeek, createSlot, getAdminSlots, updateSlot } from '../../api/admin.js';
+import { copyWeek, createSlot, getAdminSlots, getSettings, updateSlot } from '../../api/admin.js';
 import { addDays, isDate, mondayOf, today } from '../../components/dates.js';
 import { dayLabel, timeRange } from '../../components/checkout/slotText.js';
 import { applyServerError } from '../../components/formErrors.js';
@@ -35,6 +35,9 @@ export default function Slots() {
     queryKey: ['admin', 'slots', monday],
     queryFn: () => getAdminSlots({ from: monday, to: days[6] }),
   });
+  const settings = useQuery({ queryKey: ['admin', 'settings'], queryFn: getSettings });
+  const capacity =
+    settings.data?.find((s) => s.setting_key === 'default_slot_capacity')?.setting_value ?? '30';
   const refresh = () => {
     queryClient.invalidateQueries({ queryKey: ['admin', 'slots'] });
     queryClient.invalidateQueries({ queryKey: ['orders', 'slots'] });
@@ -92,8 +95,9 @@ export default function Slots() {
       </div>
 
       {notice && <Alert type="success">{notice}</Alert>}
-      {adding && (
+      {adding && !settings.isPending && (
         <NewSlot
+          capacity={capacity}
           date={monday > today() ? monday : addDays(today(), 1)}
           onCancel={() => setAdding(false)}
           onCreated={(slot) => {
@@ -236,7 +240,7 @@ function SlotCard({ slot: s, onChanged }) {
   );
 }
 
-function NewSlot({ date, onCreated, onCancel }) {
+function NewSlot({ date, capacity, onCreated, onCancel }) {
   const [formError, setFormError] = useState(null);
   const {
     register,
@@ -245,7 +249,7 @@ function NewSlot({ date, onCreated, onCancel }) {
     formState: { errors, isSubmitting },
   } = useForm({
     resolver: zodResolver(slotCreateSchema),
-    defaultValues: { date, start_time: '10:00', end_time: '12:00', max_orders: '30' },
+    defaultValues: { date, start_time: '10:00', end_time: '12:00', max_orders: capacity },
   });
   const onSubmit = async (values) => {
     setFormError(null);

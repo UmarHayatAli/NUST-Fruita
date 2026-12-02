@@ -36,7 +36,7 @@ async function getSlot(slotId) {
   return toSlot(row);
 }
 
-// POST /slots
+// POST /slots. Without a capacity, the default_slot_capacity setting is used (spec 9.7).
 export async function createSlot({ date, start_time, end_time, max_orders }) {
   const [[{ future }]] = await pool.query('SELECT TIMESTAMP(?, ?) > NOW() AS future', [
     date,
@@ -47,9 +47,12 @@ export async function createSlot({ date, start_time, end_time, max_orders }) {
       field: 'start_time',
     });
   }
+  const [[setting]] = await pool.query(
+    "SELECT setting_value FROM site_settings WHERE setting_key = 'default_slot_capacity'"
+  );
   const [result] = await pool.query(
     'INSERT INTO delivery_slots (slot_date, start_time, end_time, max_orders) VALUES (?, ?, ?, ?)',
-    [date, start_time, end_time, max_orders]
+    [date, start_time, end_time, max_orders ?? Number(setting?.setting_value ?? 30)]
   );
   return getSlot(result.insertId);
 }

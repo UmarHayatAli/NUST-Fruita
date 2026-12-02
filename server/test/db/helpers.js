@@ -7,12 +7,12 @@ import { reset } from '../../../db/scripts/reset.js';
 
 const TEST_DB = process.env.DB_NAME_TEST || 'fruita_test';
 
-// Drops and rebuilds fruita_test from the migrations, without demo data.
-export async function resetTestDb() {
+// Drops and rebuilds fruita_test from the migrations; demo data only when asked for.
+export async function resetTestDb({ withSeed = false } = {}) {
   const log = console.log;
   console.log = () => {}; // keep the test output short
   try {
-    await reset(TEST_DB, { withSeed: false });
+    await reset(TEST_DB, { withSeed });
   } finally {
     console.log = log;
   }

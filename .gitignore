@@ -10,7 +10,7 @@ node_modules/
 web/dist/
 coverage/
 
-# uploaded product images (seed images are added in P1 under a separate rule)
+# uploaded product images (the demo images live in db/seed/images and the seed copies them here)
 server/uploads/products/*
 !server/uploads/products/.gitkeep
 

@@ -9,13 +9,16 @@
 // seed-orders.js through the real stored procedures, so the demo data obeys every rule.
 //
 // In production only S010 (settings) and S015 (first admin) run.
-import { readFile } from 'node:fs/promises';
+import { copyFile, mkdir, readFile, readdir } from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import bcrypt from 'bcryptjs';
 import { connectAsMigrator, isMainModule, splitSqlStatements, targetDatabase } from './lib.js';
 import { seedOrders } from './seed-orders.js';
 
 const SEED_DIR = new URL('../seed/', import.meta.url);
 const BCRYPT_COST = 12; // spec BR13
+const REPO_ROOT = fileURLToPath(new URL('../../', import.meta.url));
 
 // Development passwords from spec 9.1. Never used in production.
 const DEV_PASSWORDS = { admin: 'Admin@12345', rider: 'Rider@12345', customer: 'Customer@123' };
@@ -104,6 +107,17 @@ const CUSTOMERS = [
     addresses: [],
   },
 ];
+
+// The demo products point at /uploads/products/<slug>.webp. The pictures are kept in git under
+// db/seed/images (the uploads folder itself is not in git), and copied into place here.
+async function copySeedImages() {
+  const from = fileURLToPath(new URL('images/', SEED_DIR));
+  const to = path.resolve(REPO_ROOT, process.env.UPLOAD_DIR || 'server/uploads', 'products');
+  await mkdir(to, { recursive: true });
+  const files = (await readdir(from)).filter((f) => f.endsWith('.webp'));
+  await Promise.all(files.map((f) => copyFile(path.join(from, f), path.join(to, f))));
+  return files.length;
+}
 
 async function runSqlFile(conn, file) {
   const sql = await readFile(new URL(file, SEED_DIR), 'utf8');
@@ -251,6 +265,7 @@ export async function seed(database = targetDatabase()) {
     await runSqlFile(conn, 'S020__hostels.sql');
     await runSqlFile(conn, 'S030__categories.sql');
     await runSqlFile(conn, 'S040__products.sql');
+    const images = await copySeedImages();
 
     // Hash each password once and reuse it: hashing at cost 12 is deliberately slow.
     const riderHash = await bcrypt.hash(DEV_PASSWORDS.rider, BCRYPT_COST);
@@ -265,7 +280,7 @@ export async function seed(database = targetDatabase()) {
       'SELECT order_status, COUNT(*) AS n FROM orders GROUP BY order_status ORDER BY order_status'
     );
     console.log(
-      `${database}: demo data loaded. Orders: ${summary.map((r) => `${r.order_status} ${r.n}`).join(', ')}`
+      `${database}: demo data loaded. Orders: ${summary.map((r) => `${r.order_status} ${r.n}`).join(', ')}. Product images: ${images}`
     );
   } finally {
     await conn.end();

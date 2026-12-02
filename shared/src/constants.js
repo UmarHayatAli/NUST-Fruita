@@ -20,3 +20,7 @@ export const PAYMENT_STATUSES = ['PENDING', 'COLLECTED', 'CANCELLED'];
 
 // Same pattern as CHECK ck_orders_whatsapp (BR7) and the phone rule in F01.
 export const PHONE_REGEX = /^(03[0-9]{9}|\+923[0-9]{9})$/;
+
+// Catalog sort options (F10). The server maps each to a fixed ORDER BY clause, so the sort
+// column never comes from the request itself (spec 11, SQL injection).
+export const PRODUCT_SORTS = ['name', 'price_asc', 'price_desc', 'popular', 'rating', 'newest'];

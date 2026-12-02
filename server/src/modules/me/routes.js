@@ -1,5 +1,5 @@
-// /api/me (spec 10.5): the logged-in customer's own profile and saved addresses (the
-// wishlist is added in Phase 7). Mounted behind requireRole('CUSTOMER').
+// /api/me (spec 10.5): the logged-in customer's own profile, saved addresses and
+// wishlist. Mounted behind requireRole('CUSTOMER').
 import { Router } from 'express';
 import {
   addressCreateSchema,
@@ -11,6 +11,7 @@ import { validate } from '../../middleware/validate.js';
 import { asyncRoute } from '../../utils/asyncRoute.js';
 import * as addresses from '../addresses/controller.js';
 import { updateProfile } from '../auth/service.js';
+import * as wishlist from '../wishlist/service.js';
 
 export const meRoutes = Router();
 const byId = { params: idParamSchema };
@@ -34,3 +35,25 @@ meRoutes.patch(
 );
 meRoutes.post('/addresses/:id/default', validate(byId), asyncRoute(addresses.makeDefault));
 meRoutes.delete('/addresses/:id', validate(byId), asyncRoute(addresses.remove));
+
+// F12: the wishlist. Adding and removing are idempotent.
+meRoutes.get(
+  '/wishlist',
+  asyncRoute(async (req, res) => res.json(await wishlist.listWishlist(req.user.user_id)))
+);
+meRoutes.put(
+  '/wishlist/:id',
+  validate(byId),
+  asyncRoute(async (req, res) => {
+    await wishlist.addToWishlist(req.user.user_id, req.params.id);
+    res.status(204).end();
+  })
+);
+meRoutes.delete(
+  '/wishlist/:id',
+  validate(byId),
+  asyncRoute(async (req, res) => {
+    await wishlist.removeFromWishlist(req.user.user_id, req.params.id);
+    res.status(204).end();
+  })
+);

@@ -213,3 +213,17 @@ One entry per phase (spec rule 8): what was built, what was tested, known issues
 
 - The animated landing page is P8; until then `/` is a simple page with the editable text.
 - The "fresh" badge (F11, optional) is not shown in the shop.
+
+## P7 — Reviews and wishlist (2026-12-02)
+
+**Built**
+
+- "Write a review" on delivered order lines (stars and comment); ratings on cards and product
+  pages from `v_product_ratings` (since P3); popularity sort (since P3, D29).
+- Wishlist: heart on the product page, `/wishlist` with Add to cart and Remove.
+- All 32 routes are real pages; the placeholder page is removed.
+
+**Tested**
+
+- 208 unit and API tests, including T33 and T34 through the API; end-to-end flows 1 to 5.
+- Browser check with Chrome: 16/16 (desktop and 390 px phone).

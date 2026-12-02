@@ -22,3 +22,6 @@ export function newIdempotencyKey() {
 export const getOrders = (page = 1) => api(`/orders?page=${page}&page_size=10`);
 export const getOrder = (id) => api(`/orders/${id}`);
 export const cancelOrder = (id) => api(`/orders/${id}/cancel`, { method: 'POST' });
+
+export const reviewItem = (orderItemId, body) =>
+  api(`/orders/items/${orderItemId}/review`, { method: 'POST', body });

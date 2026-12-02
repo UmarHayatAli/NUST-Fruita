@@ -457,3 +457,14 @@ export const failDeliverySchema = z.object({
 
 // PATCH /api/rider/me
 export const riderAvailabilitySchema = z.object({ is_available: z.boolean() });
+
+// POST /api/orders/items/:id/review (F37). There is no product_id: it comes from the order
+// item in the database (trigger trg_reviews_bi, test T34).
+export const reviewSchema = z.object({
+  rating: z
+    .number({ required_error: 'Choose 1 to 5 stars', invalid_type_error: 'Choose 1 to 5 stars' })
+    .int('Choose 1 to 5 stars')
+    .min(1, 'Choose 1 to 5 stars')
+    .max(5, 'Choose 1 to 5 stars'),
+  comment: addressText(500),
+});

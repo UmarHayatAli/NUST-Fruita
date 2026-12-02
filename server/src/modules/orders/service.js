@@ -156,3 +156,14 @@ export async function cancelOrder(userId, orderId) {
   await pool.query('CALL cancel_order(?, ?, FALSE)', [orderId, userId]);
   return getOrder(userId, orderId);
 }
+
+// POST /orders/items/:id/review. Trigger trg_reviews_bi checks that the item is the customer's
+// and delivered (BR9) and fills product_id (the 0 is never stored); the UNIQUE key allows one
+// review per item (T33, T34).
+export async function reviewItem(userId, orderItemId, { rating, comment }) {
+  const [result] = await pool.query(
+    'INSERT INTO reviews (order_item_id, user_id, product_id, rating, comment) VALUES (?, ?, 0, ?, ?)',
+    [orderItemId, userId, rating, comment]
+  );
+  return { review_id: result.insertId };
+}

@@ -12,6 +12,7 @@ import { formatQty, formatRs } from '../../components/catalog/format.js';
 import { ProductImage } from '../../components/catalog/ProductImage.jsx';
 import { slotLabel } from '../../components/checkout/slotText.js';
 import { DeliveryCodeCard } from '../../components/orders/DeliveryCodeCard.jsx';
+import { ReviewItem } from '../../components/orders/ReviewItem.jsx';
 import { OrderTimeline } from '../../components/orders/OrderTimeline.jsx';
 import { Alert } from '../../components/ui/Alert.jsx';
 import { Button } from '../../components/ui/Button.jsx';
@@ -108,7 +109,7 @@ export default function OrderDetail() {
             <h2 className="font-heading text-lg font-bold text-ink">Items</h2>
             <ul className="divide-y divide-line">
               {o.items.map((i) => (
-                <li key={i.order_item_id} className="flex items-center gap-3 py-3">
+                <li key={i.order_item_id} className="flex flex-wrap items-center gap-3 py-3">
                   <ProductImage
                     src={i.image_url}
                     alt=""
@@ -126,6 +127,11 @@ export default function OrderDetail() {
                     </p>
                   </div>
                   <span className="font-medium text-ink">{formatRs(i.line_total)}</span>
+                  {o.order_status === 'DELIVERED' && (
+                    <div className="w-full">
+                      <ReviewItem item={i} orderId={o.order_id} />
+                    </div>
+                  )}
                 </li>
               ))}
             </ul>

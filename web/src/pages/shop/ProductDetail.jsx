@@ -7,6 +7,7 @@ import { useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { addToCart, useCart, useCartMutation } from '../../api/cart.js';
 import { getProduct, getReviews } from '../../api/catalog.js';
+import { useSaveWish, useWishlist } from '../../api/wishlist.js';
 import { useAuth } from '../../auth/AuthProvider.jsx';
 import { formatQty, stepFor } from '../../components/catalog/format.js';
 import { Pagination } from '../../components/catalog/Pagination.jsx';
@@ -140,14 +141,15 @@ export default function ProductDetail() {
 
 // Quantity, Add to cart and the wishlist heart. Guests are sent to log in first and come back
 // here afterwards. The stepper cannot go above what is left after the customer's own cart
-// (F14); the server checks the same. The wishlist is built in Phase 7.
+// (F14); the server checks the same.
 function BuyBox({ product }) {
   const { user } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const cart = useCart();
   const [qty, setQty] = useState(stepFor(product.unit));
-  const [note, setNote] = useState('');
+  const wishlist = useWishlist();
+  const wish = useSaveWish();
   const add = useCartMutation((amount) => addToCart(product.product_id, amount), {
     onSuccess: () => setQty(stepFor(product.unit)),
   });
@@ -158,18 +160,17 @@ function BuyBox({ product }) {
     cart.data?.items.find((i) => i.product_id === product.product_id)?.quantity ?? 0
   );
   const left = Math.max(0, Number(product.stock_qty) - inCart);
+  const saved = Boolean(wishlist.data?.some((p) => p.product_id === product.product_id));
   const goLogin = () =>
     navigate(`/login?next=${encodeURIComponent(location.pathname + location.search)}`);
 
   function addClicked() {
     if (!user) return goLogin();
-    setNote('');
     add.mutate(qty);
   }
   function toggleWishlist() {
     if (!user) return goLogin();
-    add.reset();
-    setNote('Saving fruit to your wishlist comes in Phase 7.');
+    wish.mutate({ id: product.product_id, saved: !saved });
   }
 
   if (isStaff) {
@@ -210,14 +211,20 @@ function BuyBox({ product }) {
         <Alert type="success">Added {formatQty(add.variables, product.unit)} to your cart.</Alert>
       )}
       <Alert>{add.error?.message}</Alert>
-      <Button variant="secondary" onClick={toggleWishlist}>
-        <Heart className="h-5 w-5 text-berry" aria-hidden="true" />
-        Save to wishlist
+      <Button
+        variant="secondary"
+        aria-pressed={saved}
+        disabled={Boolean(user) && !wishlist.data}
+        loading={wish.isPending}
+        onClick={toggleWishlist}
+      >
+        <Heart className={`h-5 w-5 text-berry ${saved ? 'fill-berry' : ''}`} aria-hidden="true" />
+        {saved ? 'Saved to wishlist' : 'Save to wishlist'}
       </Button>
+      <Alert>{wish.error?.message}</Alert>
       {!user && (
         <p className="text-sm text-muted">You will be asked to log in or create an account.</p>
       )}
-      {note && <Alert type="info">{note}</Alert>}
     </div>
   );
 }

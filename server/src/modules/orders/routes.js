@@ -1,7 +1,7 @@
 // /api/orders (spec 10.7). Mounted behind requireRole('CUSTOMER').
 // Delivery slots, placing an order, the customer's orders, one order, and cancel.
 import { Router } from 'express';
-import { checkoutSchema, idParamSchema, pageQuerySchema } from '@fruita/shared';
+import { checkoutSchema, idParamSchema, pageQuerySchema, reviewSchema } from '@fruita/shared';
 import { idempotent } from '../../middleware/idempotency.js';
 import { actionLimiter } from '../../middleware/rateLimit.js';
 import { validate } from '../../middleware/validate.js';
@@ -48,5 +48,15 @@ orderRoutes.post(
   validate({ params: idParamSchema }),
   asyncRoute(async (req, res) =>
     res.json(await service.cancelOrder(req.user.user_id, req.params.id))
+  )
+);
+
+// F37: review one delivered order line (the trigger enforces BR9).
+orderRoutes.post(
+  '/items/:id/review',
+  actionLimiter,
+  validate({ params: idParamSchema, body: reviewSchema }),
+  asyncRoute(async (req, res) =>
+    res.status(201).json(await service.reviewItem(req.user.user_id, req.params.id, req.body))
   )
 );

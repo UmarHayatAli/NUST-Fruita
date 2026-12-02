@@ -24,16 +24,16 @@ const STOCK_STATUS = `CASE
     WHEN p.stock_qty <= p.low_stock_threshold THEN 'LOW'
     ELSE 'IN_STOCK' END`;
 
-const CARD_COLUMNS = `p.product_id, p.product_name, p.price, p.unit, p.image_url, p.is_featured,
+export const CARD_COLUMNS = `p.product_id, p.product_name, p.price, p.unit, p.image_url, p.is_featured,
   ${STOCK_STATUS} AS stock_status,
   IF(p.stock_qty > 0 AND p.stock_qty <= p.low_stock_threshold, p.stock_qty, NULL) AS stock_left,
   r.avg_rating, COALESCE(r.review_count, 0) AS review_count`;
 
-const FROM_PRODUCTS = `FROM products p
+export const FROM_PRODUCTS = `FROM products p
   LEFT JOIN v_product_ratings r ON r.product_id = p.product_id
   LEFT JOIN v_product_sales_30d s ON s.product_id = p.product_id`;
 
-const toCard = (row) => ({ ...row, is_featured: Boolean(row.is_featured) });
+export const toCard = (row) => ({ ...row, is_featured: Boolean(row.is_featured) });
 
 // F07: the category tree, [{category_id, category_name, children: [...]}].
 export async function categoryTree() {

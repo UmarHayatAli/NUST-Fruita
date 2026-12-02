@@ -1,5 +1,4 @@
-// All 32 routes of spec 12.2, grouped by layout. Each protected group sits behind its guard;
-// pages that later phases build show a placeholder that names the phase.
+// All 32 routes of spec 12.2, grouped by layout. Each protected group sits behind its guard.
 import { lazy, Suspense } from 'react';
 import { createBrowserRouter } from 'react-router-dom';
 import { GuestOnly, RequireLogin, RequireRole } from './auth/RequireRole.jsx';
@@ -18,12 +17,12 @@ import Users from './pages/admin/Users.jsx';
 import ProductForm from './pages/admin/ProductForm.jsx';
 import Products from './pages/admin/Products.jsx';
 import { FullPageSkeleton } from './components/ui/Skeleton.jsx';
-import ComingSoon from './pages/ComingSoon.jsx';
 import Cart from './pages/customer/Cart.jsx';
 import Checkout from './pages/customer/Checkout.jsx';
 import OrderDetail from './pages/customer/OrderDetail.jsx';
 import Orders from './pages/customer/Orders.jsx';
 import Profile from './pages/customer/Profile.jsx';
+import Wishlist from './pages/customer/Wishlist.jsx';
 import ChangePassword from './pages/public/ChangePassword.jsx';
 import Forbidden from './pages/public/Forbidden.jsx';
 import Landing from './pages/public/Landing.jsx';
@@ -42,7 +41,6 @@ const Dashboard = lazy(() => import('./pages/admin/Dashboard.jsx'));
 const Stats = lazy(() => import('./pages/admin/Stats.jsx'));
 const lazyPage = (page) => <Suspense fallback={<FullPageSkeleton />}>{page}</Suspense>;
 
-const soon = (title, phase) => <ComingSoon title={title} phase={phase} />;
 const customer = (element) => <RequireRole roles={['CUSTOMER']}>{element}</RequireRole>;
 
 export const router = createBrowserRouter([
@@ -82,7 +80,7 @@ export const router = createBrowserRouter([
       { path: '/orders', element: customer(<Orders />) },
       { path: '/orders/:id', element: customer(<OrderDetail />) },
       { path: '/profile', element: customer(<Profile />) },
-      { path: '/wishlist', element: customer(soon('Wishlist', 7)) },
+      { path: '/wishlist', element: customer(<Wishlist />) },
       { path: '/403', element: <Forbidden /> },
       { path: '*', element: <NotFound /> },
     ],

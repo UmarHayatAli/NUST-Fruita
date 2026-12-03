@@ -11,7 +11,7 @@ Database Systems semester project.
 
 ## Current status
 
-_Last updated: 2026-12-03 (new premium look with real fruit photographs). This section is updated after every step, so it always shows where
+_Last updated: 2026-12-03 (landing page redesigned again, admin can delete slots, pictures no longer stuck in the browser cache). This section is updated after every step, so it always shows where
 the project is._
 
 **Now:** Phases 1 to 6 are merged into `main` (pull requests #2 to #4; all tests passed on GitHub).
@@ -21,8 +21,11 @@ show changes by themselves, no refresh needed) and **safer admin actions** (an o
 cannot be taken away by accident; the slot the customer chose is locked), and the **new look**
 (2026-12-03): real fruit photographs everywhere instead of drawn placeholders, a new landing page
 whose hero shows the featured fruits on their own colours (the 3D scene is gone), new fonts,
-buttons, header, phone menu, product cards and login pages, and a **Photo credits** page. See
-`DESIGN.md` and decisions D75 to D77. Left in Phase 9: the test on a real phone. Next: Phase 10
+buttons, header, phone menu, product cards and login pages, and a **Photo credits** page. Later
+the same day: a **second, richer landing page** (the fruit's name set very large behind it,
+arrows, featured fruits as scrolling chapters with where each comes from, hostel names, tip
+cards), **Delete** for delivery slots that no order has used, and pictures that refresh instead of
+staying cached for a week. See `DESIGN.md` and decisions D75 to D80. Left in Phase 9: the test on a real phone. Next: Phase 10
 (delivery).
 
 | Phase 6 step | What it adds                                                                                                                             | Status  |
@@ -66,8 +69,8 @@ npm test
 npm run dev
 ```
 
-`npm test` should end with `Tests 226 passed (226)`. Then open http://localhost:5173 for the landing page (click the small fruit
-buttons in the first screen) and http://localhost:5173/shop to browse
+`npm test` should end with `Tests 227 passed (227)`. Then open http://localhost:5173 for the landing page (click the small fruit
+buttons or the arrows in the first screen, then scroll through the featured fruits) and http://localhost:5173/shop to browse
 the fruit (search, categories, filters, sorting, product pages). Log in as the admin and open
 **Orders** (confirm, pack, assign riders), **Products** and **Categories** to add, edit, hide and restock fruit and upload pictures. Log in
 as a customer: add fruit to the **Cart** (the header shows the count), press **Checkout** to place
@@ -78,7 +81,7 @@ the rider page, customers on the shop. Riders can claim packed orders, pick them
 
 **End-to-end tests** (a real browser clicks through the shop; spec 14.3). Once per laptop run
 `npx playwright install chromium`, then `npm run test:e2e` (stop `npm run dev` first or leave it
-running, both work). It rebuilds your demo database first. Good result: `19 passed`.
+running, both work). It rebuilds your demo database first. Good result: `20 passed`.
 
 Phase 1 below is complete.
 
@@ -102,6 +105,10 @@ addresses and cart (`server/src/modules/addresses/`, `server/src/modules/cart/`,
 
 **Recent changes that affect your laptop**
 
+- 2026-12-03 (later, on `UmarHayatAli`): if the shop still shows round placeholder shapes instead
+  of fruit photographs, your browser kept the old pictures. Press **Ctrl+F5** once on the shop
+  (or clear cached images). From now on the server tells the browser to check pictures every
+  time, so it cannot happen again.
 - 2026-12-03 (new look, on `UmarHayatAli`): real fruit photographs in `db/seed/images/`, and three
   packages removed (`three`, `@react-three/fiber`, `gsap`). Run `npm install`, then
   `npm run db:reset` to copy the new photographs into `server/uploads/products/` (or copy the 25

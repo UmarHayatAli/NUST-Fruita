@@ -69,3 +69,22 @@ test('flow 5: admin creates a rider, blocks a customer, resets a password, edits
   await guest.goto('/');
   await expect(guest.getByRole('heading', { name: title })).toBeVisible();
 });
+
+test('admin deletes a delivery slot no order has used (D79)', async ({ page }) => {
+  await login(page, 'admin@fruita.local', 'Admin@12345');
+  await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible();
+  await page.goto('/admin/slots');
+  await page.getByRole('button', { name: 'New slot' }).click();
+  const form = page.getByRole('form', { name: 'New slot' });
+  await form.getByLabel('Start').fill('05:00');
+  await form.getByLabel('End').fill('06:00');
+  await form.getByRole('button', { name: 'Add slot' }).click();
+  await expect(page.getByText(/^Added .*5:00–6:00 AM/)).toBeVisible();
+
+  const remove = page.getByRole('button', { name: /^Delete .* 5:00–6:00 AM$/ });
+  await expect(remove).toHaveCount(1);
+  await remove.click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Delete slot' }).click();
+  await expect(page.getByText(/^Deleted .*5:00–6:00 AM/)).toBeVisible();
+  await expect(remove).toHaveCount(0);
+});

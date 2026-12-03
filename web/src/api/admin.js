@@ -58,6 +58,7 @@ export const createHostel = (body) => post('/admin/hostels', body);
 export const updateHostel = (id, body) => patch(`/admin/hostels/${id}`, body);
 export const createSlot = (body) => post('/admin/slots', body);
 export const updateSlot = (id, body) => patch(`/admin/slots/${id}`, body);
+export const deleteSlot = (id) => api(`/admin/slots/${id}`, { method: 'DELETE' });
 export const copyWeek = (from_monday, to_monday) =>
   post('/admin/slots/copy-week', { from_monday, to_monday });
 

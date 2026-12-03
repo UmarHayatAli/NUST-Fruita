@@ -2,14 +2,15 @@
 // colour: `field` behind the landing hero and the featured tiles, `soft` behind the photo on
 // shop cards, the product page and the cart. Ink text stays readable on both (7:1 or more).
 // The family comes from the fruit's name, so fruits the admin adds later get one too.
-// vivid: how bright the family looks; the landing hero opens on the brightest fruit.
+// deep: a darker shade of `field` for the large decorative words on the landing page (never for
+// text that must be read). vivid: how bright the family looks; the hero opens on the brightest.
 const TONES = {
-  mango: { field: '#F8C94A', soft: '#FCEBB8', vivid: 6 },
-  orange: { field: '#F9A66C', soft: '#FDE1CC', vivid: 5 },
-  red: { field: '#F4A3A0', soft: '#FADCDA', vivid: 4 },
-  yellow: { field: '#F2DE6B', soft: '#FAF1C2', vivid: 3 },
-  green: { field: '#BFD98A', soft: '#E5EFD2', vivid: 2 },
-  brown: { field: '#D9B48F', soft: '#EFE2D3', vivid: 1 },
+  mango: { field: '#F8C94A', soft: '#FCEBB8', deep: '#EAAD27', vivid: 6 },
+  orange: { field: '#F9A66C', soft: '#FDE1CC', deep: '#F0843F', vivid: 5 },
+  red: { field: '#F4A3A0', soft: '#FADCDA', deep: '#E97F7B', vivid: 4 },
+  yellow: { field: '#F2DE6B', soft: '#FAF1C2', deep: '#E0C23A', vivid: 3 },
+  green: { field: '#BFD98A', soft: '#E5EFD2', deep: '#A1C163', vivid: 2 },
+  brown: { field: '#D9B48F', soft: '#EFE2D3', deep: '#C6966A', vivid: 1 },
 };
 
 // First match wins: watermelon is red before melon is orange, grapefruit is orange before

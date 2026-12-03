@@ -1,4 +1,4 @@
-// The landing page (F54, spec 13.3, D76): its six sections with data from the database, the
+// The landing page (F54, spec 13.3, D76, D78): its six sections with data from the database, the
 // hero's fruit photographs and how they are chosen, and reduced motion.
 import { expect, test } from '@playwright/test';
 
@@ -22,7 +22,13 @@ test('landing: all six sections, with featured fruits and hostels from the datab
   await expect(page.getByRole('list', { name: 'Featured fruits' }).locator('> li')).toHaveCount(
     featured.length
   );
+  await expect(
+    page.getByRole('link', { name: `Shop ${featured[0].product_name}`, exact: true })
+  ).toHaveAttribute('href', `/product/${featured[0].product_id}`);
   const hostels = await (await page.request.get('/api/catalog/hostels')).json();
+  await expect(
+    page.getByRole('list', { name: 'Hostels we deliver to' }).getByRole('listitem')
+  ).toHaveCount(hostels.length);
   const number = page
     .locator('dt', { hasText: 'NUST hostels' })
     .locator('xpath=following-sibling::dd');
@@ -60,6 +66,20 @@ test('landing: the hero shows the featured fruits and changes fruit and colour o
   await expect
     .poll(() => hero(page).evaluate((el) => getComputedStyle(el).backgroundColor))
     .not.toBe(before);
+
+  // The arrow buttons move to the next and the previous fruit.
+  const at = featured.indexOf(other);
+  const next = featured[(at + 1) % featured.length];
+  await page.getByRole('button', { name: 'Next fruit' }).click();
+  await expect(page.getByRole('button', { name: next.product_name, exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'true'
+  );
+  await page.getByRole('button', { name: 'Previous fruit' }).click();
+  await expect(page.getByRole('button', { name: other.product_name, exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'true'
+  );
 });
 
 test('landing: with reduced motion nothing animates and every number is shown', async ({

@@ -1,4 +1,5 @@
-// Admin: delivery slots (F44, spec 10.9): list with used count, add, edit, copy a week.
+// Admin: delivery slots (F44, spec 10.9): list with used count, add, edit, delete an unused slot,
+// copy a week.
 import { pool } from '../../../db.js';
 import { AppError } from '../../../utils/appError.js';
 import { inTransaction } from '../accountStatus.js';
@@ -89,6 +90,34 @@ export async function updateSlot(slotId, { max_orders, is_active }) {
     );
   });
   return getSlot(slotId);
+}
+
+// DELETE /slots/:id (D79): only a slot that no order has ever used. Orders keep their slot for
+// the records (cancelled ones too, and moves in order_slot_changes), so a used slot is switched
+// off instead. The row is locked first, as place_order and admin_reschedule_order lock it, so no
+// order can be placed into the slot between the check and the delete.
+export async function deleteSlot(slotId) {
+  await inTransaction(async (conn) => {
+    const [[slot]] = await conn.query(
+      'SELECT slot_id FROM delivery_slots WHERE slot_id = ? FOR UPDATE',
+      [slotId]
+    );
+    if (!slot) throw new AppError(404, 'ERR_NOT_FOUND', 'Slot not found');
+    const [[{ used }]] = await conn.query(
+      `SELECT (SELECT COUNT(*) FROM orders WHERE slot_id = ?)
+            + (SELECT COUNT(*) FROM order_slot_changes
+               WHERE old_slot_id = ? OR new_slot_id = ?) AS used`,
+      [slotId, slotId, slotId]
+    );
+    if (used > 0) {
+      throw new AppError(
+        409,
+        'ERR_IN_USE',
+        'Orders have used this slot, so it is kept for their records. Switch it off instead: customers can then no longer choose it.'
+      );
+    }
+    await conn.query('DELETE FROM delivery_slots WHERE slot_id = ?', [slotId]);
+  });
 }
 
 // POST /slots/copy-week: the same weekdays, times, capacities and on/off state. A start time

@@ -115,10 +115,11 @@ export async function listProducts({
   return pageOf(rows.map(toCard), total, { page, page_size });
 }
 
-// Landing page and shop highlights (F54, F53).
+// Landing page and shop highlights (F54, F53). The description and origin are told on the
+// landing page's featured chapters (D78).
 export async function featuredProducts() {
   const [rows] = await pool.query(
-    `SELECT ${CARD_COLUMNS}, p.health_tip ${FROM_PRODUCTS}
+    `SELECT ${CARD_COLUMNS}, p.health_tip, p.description, p.origin ${FROM_PRODUCTS}
      WHERE p.is_active = TRUE AND p.is_featured = TRUE ORDER BY p.product_name`
   );
   return rows.map(toCard);

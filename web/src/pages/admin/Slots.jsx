@@ -1,14 +1,22 @@
 // /admin/slots (F44, spec 12.2): week view with the days as columns. Each slot shows a
-// used/capacity bar, its capacity can be changed and it can be switched off. "Copy week"
-// copies this week's slots to the next one. The shown week is in the URL (?week=<Monday>).
+// used/capacity bar, its capacity can be changed and it can be switched off; a slot no order has
+// used can be deleted (D79). "Copy week" copies this week's slots to the next one. The shown
+// week is in the URL (?week=<Monday>).
 import { slotCreateSchema } from '@fruita/shared';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ChevronLeft, ChevronRight, Copy, Plus } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Copy, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useSearchParams } from 'react-router-dom';
-import { copyWeek, createSlot, getAdminSlots, getSettings, updateSlot } from '../../api/admin.js';
+import {
+  copyWeek,
+  createSlot,
+  deleteSlot,
+  getAdminSlots,
+  getSettings,
+  updateSlot,
+} from '../../api/admin.js';
 import { addDays, isDate, mondayOf, today } from '../../components/dates.js';
 import { dayLabel, timeRange } from '../../components/checkout/slotText.js';
 import { applyServerError } from '../../components/formErrors.js';
@@ -29,6 +37,7 @@ export default function Slots() {
   const days = Array.from({ length: 7 }, (_, i) => addDays(monday, i));
   const [adding, setAdding] = useState(false);
   const [copying, setCopying] = useState(false);
+  const [toDelete, setToDelete] = useState(null);
   const [notice, setNotice] = useState(null);
 
   const slots = useQuery({
@@ -47,6 +56,14 @@ export default function Slots() {
     onSuccess: ({ created, skipped }) => {
       setNotice(`Copied ${created} slot(s) to the next week, skipped ${skipped}.`);
       setCopying(false);
+      refresh();
+    },
+  });
+  const remove = useMutation({
+    mutationFn: (slot) => deleteSlot(slot.slot_id),
+    onSuccess: (_, slot) => {
+      setNotice(`Deleted ${dayLabel(slot.date)}, ${timeRange(slot.start_time, slot.end_time)}.`);
+      setToDelete(null);
       refresh();
     },
   });
@@ -72,6 +89,10 @@ export default function Slots() {
           </Button>
         </div>
       </div>
+
+      <p className="text-sm text-muted">
+        A slot can be deleted while no order has used it. Switch a used slot off instead.
+      </p>
 
       <div className="flex flex-wrap items-center gap-2">
         <Button
@@ -130,7 +151,12 @@ export default function Slots() {
                 {slots.data
                   .filter((s) => s.date === date)
                   .map((s) => (
-                    <SlotCard key={s.slot_id} slot={s} onChanged={refresh} />
+                    <SlotCard
+                      key={s.slot_id}
+                      slot={s}
+                      onChanged={refresh}
+                      onDelete={() => setToDelete(s)}
+                    />
                   ))}
                 {!slots.data.some((s) => s.date === date) && (
                   <p className="text-center text-sm text-muted">No slots</p>
@@ -156,11 +182,28 @@ export default function Slots() {
         The {slots.data?.length} slot(s) are copied to the week of {dayLabel(addDays(monday, 7))}.
         Start times that already exist there are left as they are.
       </ConfirmDialog>
+
+      <ConfirmDialog
+        open={toDelete !== null}
+        title="Delete this slot?"
+        confirmLabel="Delete slot"
+        danger
+        loading={remove.isPending}
+        error={remove.error?.message}
+        onConfirm={() => remove.mutate(toDelete)}
+        onCancel={() => {
+          remove.reset();
+          setToDelete(null);
+        }}
+      >
+        {toDelete &&
+          `${dayLabel(toDelete.date)}, ${timeRange(toDelete.start_time, toDelete.end_time)} is removed. Customers can no longer choose it.`}
+      </ConfirmDialog>
     </div>
   );
 }
 
-function SlotCard({ slot: s, onChanged }) {
+function SlotCard({ slot: s, onChanged, onDelete }) {
   const [capacity, setCapacity] = useState(String(s.max_orders));
   const save = useMutation({
     mutationFn: (body) => updateSlot(s.slot_id, body),
@@ -176,7 +219,20 @@ function SlotCard({ slot: s, onChanged }) {
         s.is_active && s.is_future ? 'bg-surface shadow-card' : 'bg-canvas'
       }`}
     >
-      <p className="font-medium text-ink">{timeRange(s.start_time, s.end_time)}</p>
+      <div className="flex items-center justify-between gap-1">
+        <p className="font-medium text-ink">{timeRange(s.start_time, s.end_time)}</p>
+        {s.used_count === 0 && (
+          <Button
+            variant="ghost"
+            className="-my-1.5 -mr-1.5 !px-2.5"
+            aria-label={`Delete ${label}`}
+            title="Delete slot"
+            onClick={onDelete}
+          >
+            <Trash2 className="h-4 w-4 text-danger" aria-hidden="true" />
+          </Button>
+        )}
+      </div>
       <div
         role="progressbar"
         aria-label={`${label}: orders`}

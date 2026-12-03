@@ -33,3 +33,11 @@ adminSlotRoutes.patch(
   validate({ params: idParamSchema, body: slotUpdateSchema }),
   asyncRoute(async (req, res) => res.json(await service.updateSlot(req.params.id, req.body)))
 );
+adminSlotRoutes.delete(
+  '/:id',
+  validate({ params: idParamSchema }),
+  asyncRoute(async (req, res) => {
+    await service.deleteSlot(req.params.id);
+    res.status(204).end();
+  })
+);

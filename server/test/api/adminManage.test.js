@@ -220,6 +220,27 @@ describe('slots (F44)', () => {
     expect((await admin.patch(url).send({})).status).toBe(422);
   });
 
+  it('deletes a slot no order has used; a used slot is refused and kept (D79)', async () => {
+    const date = await day(21);
+    const made = await admin
+      .post('/api/admin/slots')
+      .send({ date, start_time: '06:00', end_time: '07:00', max_orders: 5 });
+    const url = `/api/admin/slots/${made.body.slot_id}`;
+    expect((await admin.delete(url)).status).toBe(204);
+    expect((await admin.get(`/api/admin/slots?from=${date}&to=${date}`)).body).toEqual([]);
+    expect((await admin.delete(url)).status).toBe(404);
+
+    const [[used]] = await pool.query('SELECT slot_id FROM orders LIMIT 1');
+    const refused = await admin.delete(`/api/admin/slots/${used.slot_id}`);
+    expect(refused.status).toBe(409);
+    expect(refused.body.error.code).toBe('ERR_IN_USE');
+    const [[kept]] = await pool.query(
+      'SELECT COUNT(*) AS n FROM delivery_slots WHERE slot_id = ?',
+      [used.slot_id]
+    );
+    expect(kept.n).toBe(1);
+  });
+
   it('copies a week, skipping start times that already exist', async () => {
     const [[{ monday, next }]] = await pool.query(
       `SELECT DATE_FORMAT(CURDATE() - INTERVAL WEEKDAY(CURDATE()) DAY + INTERVAL 70 DAY, '%Y-%m-%d') AS monday,

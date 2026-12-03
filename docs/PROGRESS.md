@@ -309,6 +309,21 @@ The team lead asked for a premium, realistic look from the landing page to the e
   finds no serious issue on the 10 pages.
 - Screenshots checked at 1440, 1024, 768 and 390 px.
 
+**Second round (same day)**, after the team lead's feedback ("just average", round shapes
+instead of fruit, no way to delete a slot):
+
+- The round shapes were old placeholder pictures kept by the browser: `/uploads` was cached for
+  7 days and the photographs kept the same file names. Now `max-age=0` (D80); Ctrl+F5 once.
+- Landing page, second version (D78): giant fruit name behind a larger photograph, a bottom bar
+  with "05 / 06", arrows and the fruit buttons; featured fruits as scrolling chapters with
+  origin, description, price, stock and rating (the photograph stays in place on wide screens);
+  hostel names set large; health-tip cards; full-bleed last call. `GET /api/catalog/featured`
+  also returns `description` and `origin`.
+- Admin can delete a delivery slot no order has used (D79); a used slot answers 409 and should be
+  switched off instead.
+- Tested: 227 unit and API tests, 20 browser tests (new: slot delete; arrows, chapters and hostel
+  names on the landing page), axe clean, screenshots at 1440, 1024 and 390 px.
+
 **Known issues / later**
 
 - Three photographs could be better: the grapes have a flat top edge, the guava is spotted, the

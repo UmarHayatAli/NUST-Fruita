@@ -70,7 +70,10 @@ app.get('/api/health', async (req, res) => {
 
 // Product images (spec 11): plain files, never run as code. helmet already sends
 // X-Content-Type-Options: nosniff, so a browser will not guess a different file type.
-app.use('/uploads', express.static(config.uploadDir, { index: false, maxAge: '7d' }));
+// max-age=0 (D80): the browser asks again each time and gets a short 304 while the file is the
+// same. Seeded pictures keep their names when they are replaced (D77), and a week-long cache
+// kept showing the old placeholders.
+app.use('/uploads', express.static(config.uploadDir, { index: false, maxAge: 0 }));
 
 // 2. CSRF header on changes, the logged-in user from the session cookie, and the forced
 //    password change after an admin reset. Successful changes are announced to open pages.

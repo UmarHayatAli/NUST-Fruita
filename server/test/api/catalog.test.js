@@ -130,12 +130,16 @@ describe('product page (F08, F38)', () => {
 });
 
 describe('featured, hostels and public settings', () => {
-  it('returns the 6 featured fruits with their health tips', async () => {
+  it('returns the 6 featured fruits with their health tips, descriptions and origins', async () => {
     const res = await guest.get('/api/catalog/featured');
     expect(res.body.map((p) => p.product_name).sort()).toEqual(
       ['Aseel Dates', 'Cherry', 'Kinnow', 'Pineapple', 'Sindhri Mango', 'Strawberry'].sort()
     );
     expect(res.body[0].health_tip).toBeTruthy();
+    expect(res.body.find((p) => p.product_name === 'Sindhri Mango')).toMatchObject({
+      origin: 'Mirpur Khas',
+      description: expect.stringContaining('Sindhri'),
+    });
   });
 
   it('lists only active hostels (Liaquat is paused)', async () => {

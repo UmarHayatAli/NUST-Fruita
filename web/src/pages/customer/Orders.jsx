@@ -49,12 +49,13 @@ export default function Orders() {
   if (orders.data.total === 0) {
     return (
       <EmptyState
+        display
         icon={ReceiptText}
         title="No orders yet"
         action={
           <Link
             to="/shop"
-            className="inline-flex min-h-11 items-center rounded-card bg-brand px-6 font-medium text-white hover:bg-brand-dark"
+            className="inline-flex min-h-11 items-center rounded-full bg-brand px-6 font-semibold text-white transition-[background-color,transform] duration-150 ease-out hover:bg-brand-dark active:scale-[0.97]"
           >
             Browse fruit
           </Link>
@@ -67,7 +68,7 @@ export default function Orders() {
 
   return (
     <div className="mx-auto max-w-3xl space-y-5">
-      <h1 className="font-heading text-3xl font-bold text-ink">My orders</h1>
+      <h1 className="font-display text-page text-ink">My orders</h1>
       <ul className="space-y-3" aria-label="Your orders">
         {orders.data.data.map((o) => (
           <li key={o.order_id}>

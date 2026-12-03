@@ -283,3 +283,33 @@ Found when the team tried the website by hand with a phone and a laptop.
 **Known issues / later**
 
 - Guests (not logged in) see changes when they open or return to a page, not immediately.
+
+## Premium look (2026-12-03)
+
+The team lead asked for a premium, realistic look from the landing page to the end.
+
+**Built**
+
+- 25 real fruit photographs (free licences, backgrounds removed) in place of the drawn
+  placeholders (D77); credits in `docs/IMAGE_CREDITS.md` and on the new page `/credits`.
+- Design system in `DESIGN.md` (D75): Gloock and Figtree as project files, new colours, one colour
+  family per fruit (`web/src/components/catalog/tones.js`), pill buttons, new cards, stepper,
+  chips and fields.
+- Landing page rebuilt (D76): photograph hero with a fruit wheel on the fruit's colour, How it
+  works with a photograph, featured tiles, delivery numbers, health tips, last call. The 3D scene
+  and `three`, `@react-three/fiber`, `gsap` are removed.
+- Shop layout: header see-through over the hero, phone menu with the cart always in view, footer,
+  short page transitions, "Skip to content". Split-screen login, sign-up and change-password
+  pages. Product page, cart and order photos on the fruit's colour.
+
+**Tested**
+
+- 226 unit and API tests; lint and Prettier clean.
+- 19 browser tests (the landing tests now check the hero's fruit choice and reduced motion); axe
+  finds no serious issue on the 10 pages.
+- Screenshots checked at 1440, 1024, 768 and 390 px.
+
+**Known issues / later**
+
+- Three photographs could be better: the grapes have a flat top edge, the guava is spotted, the
+  Chaunsa mango has a faint round mark.

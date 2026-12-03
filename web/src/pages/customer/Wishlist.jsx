@@ -26,6 +26,7 @@ export default function Wishlist() {
   if (wishlist.data.length === 0) {
     return (
       <EmptyState
+        display
         icon={Heart}
         title="Your wishlist is empty"
         action={
@@ -40,7 +41,7 @@ export default function Wishlist() {
   }
   return (
     <div className="space-y-5">
-      <h1 className="font-heading text-3xl font-bold text-ink">Wishlist</h1>
+      <h1 className="font-display text-page text-ink">Wishlist</h1>
       <ul aria-label="Saved fruits" className="grid grid-cols-2 gap-4 md:grid-cols-4">
         {wishlist.data.map((p) => (
           <WishItem key={p.product_id} product={p} />

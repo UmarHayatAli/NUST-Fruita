@@ -1,5 +1,5 @@
-// Motion helpers for the landing page. Everything is readable without them: content is only
-// hidden for an animation once the animation is about to run.
+// Motion helpers for the landing page. Everything is readable without them: a number is only
+// counted up once it is about to be seen, and never for reduced motion.
 import { useEffect, useState, useSyncExternalStore } from 'react';
 
 const QUERY = '(prefers-reduced-motion: reduce)';
@@ -15,35 +15,6 @@ export function usePrefersReducedMotion() {
   );
 }
 
-// Children of `ref` slide up and fade in, one after another, when scrolled to (GSAP).
-export function useRevealChildren(ref) {
-  const reduced = usePrefersReducedMotion();
-  useEffect(() => {
-    if (reduced) return undefined;
-    let context;
-    let stopped = false;
-    import('./gsap.js').then(
-      ({ gsap }) => {
-        if (stopped || !ref.current) return;
-        context = gsap.context(() => {
-          gsap.from(ref.current.children, {
-            y: 32,
-            opacity: 0,
-            duration: 0.4,
-            stagger: 0.12,
-            scrollTrigger: { trigger: ref.current, start: 'top 85%', once: true },
-          });
-        });
-      },
-      () => {} // not loaded: the content simply stays visible
-    );
-    return () => {
-      stopped = true;
-      context?.revert();
-    };
-  }, [ref, reduced]);
-}
-
 // Counts from 0 to `value` once, when `ref` becomes visible.
 export function useCountUp(ref, value) {
   const reduced = usePrefersReducedMotion();
@@ -51,13 +22,15 @@ export function useCountUp(ref, value) {
   useEffect(() => {
     if (reduced || !value || !ref.current) return undefined;
     let frame;
+    setShown(0); // the section is still below the screen: start from zero there
     const observer = new IntersectionObserver(([entry]) => {
       if (!entry.isIntersecting) return;
       observer.disconnect();
       const start = performance.now();
       const step = (now) => {
         const part = Math.min(1, (now - start) / 900);
-        setShown(Math.round(value * part));
+        const eased = 1 - (1 - part) ** 3; // fast start, soft landing
+        setShown(Math.round(value * eased));
         if (part < 1) frame = requestAnimationFrame(step);
       };
       frame = requestAnimationFrame(step);

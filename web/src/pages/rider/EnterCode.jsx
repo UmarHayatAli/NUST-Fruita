@@ -92,7 +92,7 @@ export default function EnterCode() {
               href={waLink(settings.data.support_whatsapp)}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex min-h-11 items-center gap-2 rounded-card bg-brand px-5 font-medium text-white hover:bg-brand-dark"
+              className="inline-flex min-h-11 items-center gap-2 rounded-full bg-brand px-5 font-semibold text-white transition-[background-color,transform] duration-150 ease-out hover:bg-brand-dark active:scale-[0.97]"
             >
               <MessageCircle className="h-5 w-5" aria-hidden="true" /> WhatsApp the store
             </a>

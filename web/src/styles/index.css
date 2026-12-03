@@ -1,3 +1,54 @@
+/* Fonts are files of the project (the Content-Security-Policy allows no other site for fonts
+   we control). Both are under the SIL Open Font Licence, see web/public/fonts/OFL-*.txt. */
+@font-face {
+  font-family: 'Gloock';
+  src: url('/fonts/gloock.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Figtree';
+  src: url('/fonts/figtree.woff2') format('woff2');
+  font-weight: 300 900;
+  font-style: normal;
+  font-display: swap;
+}
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+  body {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Gloock has one weight: never let the browser fake a bold one. */
+  .font-display {
+    font-synthesis: none;
+    font-weight: 400;
+  }
+
+  ::selection {
+    background-color: theme('colors.accent.DEFAULT');
+    color: theme('colors.ink');
+  }
+}
+
+@layer utilities {
+  /* A link whose underline draws in from the left on hover. */
+  .link-draw {
+    background-image: linear-gradient(currentColor, currentColor);
+    background-size: 0% 1.5px;
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    transition: background-size 300ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  .link-draw:hover,
+  .link-draw:focus-visible {
+    background-size: 100% 1.5px;
+  }
+}

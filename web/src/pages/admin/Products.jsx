@@ -56,7 +56,7 @@ export default function Products() {
         <h1 className="font-heading text-3xl font-bold text-ink">Products</h1>
         <Link
           to="/admin/products/new"
-          className="inline-flex min-h-11 items-center gap-2 rounded-card bg-brand px-4 font-medium text-white hover:bg-brand-dark
+          className="inline-flex min-h-11 items-center gap-2 rounded-full bg-brand px-4 font-semibold text-white transition-[background-color,transform] duration-150 ease-out hover:bg-brand-dark active:scale-[0.97]
             focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
         >
           <Plus className="h-4 w-4" aria-hidden="true" /> New product

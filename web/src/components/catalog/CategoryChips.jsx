@@ -8,9 +8,10 @@ function Chip({ active, onClick, children }) {
       type="button"
       onClick={onClick}
       aria-pressed={active}
-      className={`min-h-11 shrink-0 rounded-full border px-4 text-sm font-medium transition-colors
-        focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand
-        ${active ? 'border-brand bg-brand text-white' : 'border-line bg-surface text-ink hover:bg-brand-soft'}`}
+      className={`min-h-11 shrink-0 rounded-full px-4 text-sm font-semibold transition-[background-color,color,box-shadow,transform]
+        duration-150 ease-out active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand
+        motion-reduce:active:scale-100
+        ${active ? 'bg-ink text-white' : 'bg-surface text-ink ring-1 ring-inset ring-ink/15 hover:ring-ink/40'}`}
     >
       {children}
     </button>

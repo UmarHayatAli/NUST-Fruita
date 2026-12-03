@@ -19,6 +19,7 @@ import { EmptyState } from '../../components/ui/EmptyState.jsx';
 import { Skeleton } from '../../components/ui/Skeleton.jsx';
 
 const PAGE_SIZE = 20;
+const GRID = 'grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4';
 
 const SORT_LABELS = {
   name: 'Name (A to Z)',
@@ -45,14 +46,10 @@ function readFilters(params) {
 
 function GridSkeleton() {
   return (
-    <div
-      className="grid grid-cols-2 gap-4 md:grid-cols-4"
-      role="status"
-      aria-label="Loading fruits"
-    >
+    <div className={GRID} role="status" aria-label="Loading fruits">
       {Array.from({ length: 8 }, (_, i) => (
         <div key={i} className="space-y-2">
-          <Skeleton className="aspect-square w-full" />
+          <Skeleton className="aspect-square w-full rounded-tile" />
           <Skeleton className="h-4 w-3/4" />
           <Skeleton className="h-4 w-1/2" />
         </div>
@@ -107,39 +104,46 @@ export default function Shop() {
   const data = products.data;
 
   return (
-    <div className="space-y-5">
-      <h1 className="font-heading text-3xl font-bold text-ink">Shop</h1>
-
-      {/* Search (F09) */}
-      <form
-        role="search"
-        className="flex gap-2"
-        onSubmit={(e) => {
-          e.preventDefault();
-          update({ q: searchText.trim() });
-        }}
-      >
-        <div className="relative flex-1">
-          <Search
-            className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted"
-            aria-hidden="true"
-          />
-          <label htmlFor="shop-search" className="sr-only">
-            Search fruit
-          </label>
-          <input
-            id="shop-search"
-            type="search"
-            maxLength={100}
-            placeholder="Search fruit, e.g. mango"
-            value={searchText}
-            onChange={(e) => setSearchText(e.target.value)}
-            className="block min-h-11 w-full rounded-input border border-line bg-surface pl-10 pr-3 text-ink
-              placeholder:text-muted/70 focus:outline-none focus:ring-2 focus:ring-brand"
-          />
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-6">
+        <div>
+          <h1 className="font-display text-page text-ink">Shop</h1>
+          <p className="mt-2 text-lg text-muted">Fresh fruit by the kilo, dozen or piece.</p>
         </div>
-        <Button type="submit">Search</Button>
-      </form>
+
+        {/* Search (F09) */}
+        <form
+          role="search"
+          className="flex w-full gap-2 md:w-[440px]"
+          onSubmit={(e) => {
+            e.preventDefault();
+            update({ q: searchText.trim() });
+          }}
+        >
+          <div className="relative flex-1">
+            <Search
+              className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-muted"
+              aria-hidden="true"
+            />
+            <label htmlFor="shop-search" className="sr-only">
+              Search fruit
+            </label>
+            <input
+              id="shop-search"
+              type="search"
+              maxLength={100}
+              placeholder="Search, e.g. mango"
+              value={searchText}
+              onChange={(e) => setSearchText(e.target.value)}
+              className="block min-h-12 w-full rounded-full border border-ink/15 bg-surface pl-11 pr-4 text-ink transition-[border-color,box-shadow]
+              placeholder:text-muted/70 hover:border-ink/30 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30"
+            />
+          </div>
+          <Button type="submit" size="lg">
+            Search
+          </Button>
+        </form>
+      </div>
 
       {/* Categories (F07) */}
       {categories.data && (
@@ -182,7 +186,7 @@ export default function Shop() {
           <select
             value={filters.sort}
             onChange={(e) => update({ sort: e.target.value })}
-            className="min-h-11 rounded-input border border-line bg-surface px-3 text-ink focus:outline-none focus:ring-2 focus:ring-brand"
+            className="min-h-11 rounded-full border border-ink/15 bg-surface px-4 font-semibold text-ink hover:border-ink/30 focus:outline-none focus:ring-2 focus:ring-brand"
           >
             {PRODUCT_SORTS.map((s) => (
               <option key={s} value={s}>
@@ -214,6 +218,7 @@ export default function Shop() {
         </div>
       ) : data.total === 0 ? (
         <EmptyState
+          display
           icon={SearchX}
           title="No fruit found"
           action={
@@ -233,7 +238,7 @@ export default function Shop() {
           <p className="text-sm text-muted" aria-live="polite">
             {data.total} {data.total === 1 ? 'fruit' : 'fruits'}
           </p>
-          <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+          <div className={GRID}>
             {data.data.map((p) => (
               <ProductCard key={p.product_id} product={p} />
             ))}

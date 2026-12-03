@@ -20,27 +20,31 @@ export function QuantityStepper({
   const canLess = !disabled && value - step >= step - 1e-9;
   const canMore = !disabled && !moreDisabled && value + step <= top + 1e-9;
 
-  const button = `flex h-11 w-11 items-center justify-center text-ink hover:bg-brand-soft
-    focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand
-    disabled:cursor-not-allowed disabled:opacity-40`;
+  const button = `flex h-11 w-11 items-center justify-center rounded-full text-ink transition-[background-color,transform]
+    duration-150 ease-out hover:bg-ink/5 active:scale-90 focus-visible:outline-none focus-visible:ring-2
+    focus-visible:ring-brand disabled:cursor-not-allowed disabled:opacity-35 disabled:active:scale-100
+    motion-reduce:active:scale-100`;
 
   return (
-    <div className="inline-flex items-center rounded-card border border-line bg-surface">
+    <div className="inline-flex items-center rounded-full bg-surface p-0.5 ring-1 ring-inset ring-ink/15">
       <button
         type="button"
-        className={`${button} rounded-l-card`}
+        className={button}
         onClick={() => onChange(snap(value - step, step))}
         disabled={!canLess}
         aria-label="Less"
       >
         <Minus className="h-4 w-4" aria-hidden="true" />
       </button>
-      <output className="min-w-24 px-2 text-center font-medium text-ink" aria-live="polite">
+      <output
+        className="min-w-20 px-1 text-center font-semibold tabular-nums text-ink"
+        aria-live="polite"
+      >
         {formatQty(value, unit)}
       </output>
       <button
         type="button"
-        className={`${button} rounded-r-card`}
+        className={button}
         onClick={() => onChange(snap(value + step, step))}
         disabled={!canMore}
         aria-label="More"

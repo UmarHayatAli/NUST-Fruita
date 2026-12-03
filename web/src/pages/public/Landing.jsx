@@ -1,16 +1,20 @@
-// / (F54, spec 13.3): the animated landing page. Six sections; the text, the featured fruits
-// and the number of hostels come from the database. Still and complete without animation.
+// / (F54, spec 13.3): the landing page. Six sections, each about one screen: the hero with the
+// featured fruits, how it works, the featured fruits, delivery numbers, health tips and a
+// last call to shop. The text, the fruits and the number of hostels come from the database.
+// Still and complete without animation.
 import { useQuery } from '@tanstack/react-query';
-import { Banknote, KeyRound, MapPin, ShoppingBasket } from 'lucide-react';
-import { useRef } from 'react';
-import { Link } from 'react-router-dom';
+import { ArrowRight } from 'lucide-react';
+import { useEffect, useRef } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import { getFeatured, getPublicSettings } from '../../api/catalog.js';
 import { getHostels } from '../../api/me.js';
-import { ProductCard } from '../../components/catalog/ProductCard.jsx';
+import { Price } from '../../components/catalog/Price.jsx';
+import { ProductImage } from '../../components/catalog/ProductImage.jsx';
+import { StockBadge } from '../../components/catalog/StockBadge.jsx';
+import { toneFor } from '../../components/catalog/tones.js';
 import { Hero } from '../../components/landing/Hero.jsx';
-import { useCountUp, useRevealChildren } from '../../components/landing/motion.js';
-import { waLink } from '../../components/orders/contact.js';
-import { Card } from '../../components/ui/Card.jsx';
+import { useCountUp } from '../../components/landing/motion.js';
+import { buttonClass } from '../../components/ui/Button.jsx';
 
 // Shown only if the database does not answer.
 const FALLBACK = {
@@ -21,30 +25,33 @@ const FALLBACK = {
 
 const STEPS = [
   {
-    Icon: ShoppingBasket,
     title: 'Choose your fruit',
     text: 'Pick what you like, by the kilo, dozen or piece.',
   },
   {
-    Icon: MapPin,
     title: 'Pick a place and a time',
     text: 'Your hostel or home, and a delivery slot that suits you.',
   },
   {
-    Icon: KeyRound,
     title: 'Tell the rider your code',
-    text: 'Give your 4-digit code and pay cash at your door.',
+    text: 'Give your 4-digit code at the door and pay in cash.',
   },
 ];
+
+const WRAP = 'mx-auto max-w-7xl px-5 md:px-8';
+const SECTION_TITLE = 'font-display text-section text-ink';
 
 export default function Landing() {
   const settings = useQuery({ queryKey: ['catalog', 'settings'], queryFn: getPublicSettings });
   const featured = useQuery({ queryKey: ['catalog', 'featured'], queryFn: getFeatured });
   const hostels = useQuery({ queryKey: ['catalog', 'hostels'], queryFn: getHostels });
-  if (settings.isPending) {
+  const ready = !settings.isPending && !featured.isPending;
+  useScrollToHash(ready);
+
+  if (!ready) {
     return (
       <div
-        className="min-h-[70vh] rounded-hero bg-accent-soft"
+        className="-mt-16 min-h-[100svh] bg-brand-soft md:-mt-[72px]"
         role="status"
         aria-label="Loading"
       />
@@ -55,169 +62,238 @@ export default function Landing() {
   const tips = fruits.filter((p) => p.health_tip);
 
   return (
-    <div className="space-y-16">
-      <Hero title={text.hero_title} subtitle={text.hero_subtitle} banner={text.banner_text} />
+    <>
+      <Hero
+        title={text.hero_title}
+        subtitle={text.hero_subtitle}
+        banner={text.banner_text}
+        fruits={fruits}
+      />
       <HowItWorks />
       {fruits.length > 0 && <Featured fruits={fruits} />}
       <Delivered hostels={hostels.data?.length} />
       {tips.length > 0 && <HealthTips tips={tips} />}
-      <FinalCall whatsapp={text.support_whatsapp} />
-    </div>
+      <FinalCall />
+    </>
   );
 }
 
-const Heading = ({ id, children }) => (
-  <h2 id={id} className="mb-6 text-center font-heading text-3xl font-bold text-ink">
-    {children}
-  </h2>
-);
+// A link to /#how from another page lands here before the sections exist; scroll once they do.
+function useScrollToHash(ready) {
+  const { hash } = useLocation();
+  useEffect(() => {
+    if (ready && hash) document.getElementById(hash.slice(1))?.scrollIntoView();
+  }, [ready, hash]);
+}
 
 function HowItWorks() {
-  const list = useRef(null);
-  useRevealChildren(list);
   return (
-    <section id="how" aria-labelledby="how-title" className="scroll-mt-6">
-      <Heading id="how-title">How it works</Heading>
-      <ol ref={list} className="grid gap-4 md:grid-cols-3">
-        {STEPS.map(({ Icon, title, text }, i) => (
-          <li key={title} className="flex">
-            <Card className="flex-1 space-y-2 text-center">
-              <Icon className="mx-auto h-10 w-10 text-brand" aria-hidden="true" />
-              <h3 className="font-heading text-lg font-semibold text-ink">
-                {i + 1}. {title}
-              </h3>
-              <p className="text-muted">{text}</p>
-            </Card>
-          </li>
-        ))}
-      </ol>
+    <section id="how" aria-labelledby="how-title" className="scroll-mt-16 md:scroll-mt-[72px]">
+      <div className={`${WRAP} grid items-center gap-12 py-24 md:grid-cols-2 md:gap-16 md:py-32`}>
+        <div className="group overflow-hidden rounded-hero">
+          <img
+            src="/photos/orchard.webp"
+            alt="Ripe oranges on the branch"
+            width="960"
+            height="541"
+            loading="lazy"
+            decoding="async"
+            className="aspect-[4/3] w-full object-cover object-[70%_50%] transition-transform duration-700 ease-out group-hover:scale-[1.03] motion-reduce:transition-none md:aspect-[4/5]"
+          />
+        </div>
+        <div>
+          <h2 id="how-title" className={SECTION_TITLE}>
+            How it works
+          </h2>
+          <p className="mt-5 max-w-md text-lg text-muted">
+            Three steps from the shop to your door. No card and no delivery fee.
+          </p>
+          <ol className="mt-10 border-t border-ink/10">
+            {STEPS.map(({ title, text }, i) => (
+              <li key={title} className="flex gap-6 border-b border-ink/10 py-6">
+                <span className="w-8 shrink-0 font-display text-4xl leading-none text-brand">
+                  {i + 1}
+                </span>
+                <div>
+                  <h3 className="text-xl font-semibold text-ink">{title}</h3>
+                  <p className="mt-1 text-muted">{text}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </div>
     </section>
   );
 }
 
-// Horizontal scroll-snap carousel; the cards tilt a little on hover (CSS only).
+// Six large tiles, each on its fruit's own colour. The fruit rises on hover.
 function Featured({ fruits }) {
   return (
-    <section aria-labelledby="featured-title">
-      <Heading id="featured-title">Featured fruits</Heading>
-      <ul
-        tabIndex={0}
-        aria-labelledby="featured-title"
-        className="flex snap-x snap-mandatory gap-4 overflow-x-auto px-2 py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
-      >
-        {fruits.map((p) => (
-          <li
-            key={p.product_id}
-            className="flex w-56 shrink-0 snap-center flex-col gap-2 transition-transform duration-200 motion-safe:hover:-rotate-1 motion-safe:hover:scale-[1.02]"
+    <section aria-labelledby="featured-title" className="bg-surface">
+      <div className={`${WRAP} py-24 md:py-32`}>
+        <div className="flex flex-wrap items-end justify-between gap-6">
+          <h2 id="featured-title" className={SECTION_TITLE}>
+            Featured fruits
+          </h2>
+          <Link
+            to="/shop"
+            className="link-draw inline-flex min-h-11 items-center gap-1.5 font-semibold text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
           >
-            <ProductCard product={p} />
-            {p.health_tip && <p className="px-1 text-sm text-muted">{p.health_tip}</p>}
-          </li>
-        ))}
-      </ul>
+            See all fruit
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
+        </div>
+        <ul
+          aria-labelledby="featured-title"
+          className="mt-10 grid grid-cols-2 gap-3 sm:gap-5 md:mt-12 lg:grid-cols-3"
+        >
+          {fruits.map((p) => (
+            <li key={p.product_id}>
+              <Link
+                to={`/product/${p.product_id}`}
+                className="group flex h-full flex-col rounded-tile p-6 transition-[transform,box-shadow] duration-300 ease-out hover:-translate-y-0.5 hover:shadow-lift
+                  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 motion-reduce:hover:translate-y-0 max-sm:rounded-card max-sm:p-4 md:p-7"
+                style={{ backgroundColor: toneFor(p).field }}
+              >
+                <div className="flex items-start justify-between gap-4">
+                  <h3 className="font-display text-xl leading-tight text-ink sm:text-3xl">
+                    {p.product_name}
+                  </h3>
+                  <span className="mt-1 hidden h-10 w-10 sm:flex shrink-0 items-center justify-center rounded-full bg-white/60 text-ink transition-transform duration-300 ease-out group-hover:translate-x-0.5">
+                    <ArrowRight className="h-5 w-5" aria-hidden="true" />
+                  </span>
+                </div>
+                <Price price={p.price} unit={p.unit} className="mt-1" onColour />
+                <ProductImage
+                  src={p.image_url}
+                  alt=""
+                  className="mx-auto my-4 aspect-square w-4/5 transition-transform duration-500 ease-out group-hover:-translate-y-2 group-hover:scale-[1.03] motion-reduce:transition-none"
+                />
+                <div className="mt-auto">
+                  <StockBadge status={p.stock_status} left={p.stock_left} unit={p.unit} onColour />
+                </div>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </div>
     </section>
   );
 }
 
+// The real numbers, set large on the shop's dark green.
 function Delivered({ hostels }) {
   const number = useRef(null);
   const count = useCountUp(number, hostels);
+  const figures = [
+    {
+      label: 'NUST hostels',
+      value: (
+        <>
+          <span aria-hidden="true">{count ?? '…'}</span>
+          <span className="sr-only">{hostels}</span>
+        </>
+      ),
+      ref: number,
+    },
+    { label: 'Delivery fee', value: 'Rs 0' },
+    { label: 'Paid at your door', value: 'Cash' },
+  ];
   return (
-    <section
-      aria-labelledby="delivered-title"
-      className="rounded-hero bg-brand-soft px-6 py-12 text-center"
-    >
-      <Heading id="delivered-title">Delivered to your hostel</Heading>
-      <div className="grid gap-6 sm:grid-cols-3">
-        <div>
-          <MapPin className="mx-auto mb-2 h-8 w-8 text-brand" aria-hidden="true" />
-          <p ref={number} className="text-4xl font-bold text-brand-dark">
-            <span aria-hidden="true">{count ?? '…'}</span>
-            <span className="sr-only">{hostels}</span>
-          </p>
-          <p className="text-ink">NUST hostels</p>
-        </div>
-        <div>
-          <ShoppingBasket className="mx-auto mb-2 h-8 w-8 text-brand" aria-hidden="true" />
-          <p className="text-4xl font-bold text-brand-dark">Rs 0</p>
-          <p className="text-ink">No delivery fee</p>
-        </div>
-        <div>
-          <Banknote className="mx-auto mb-2 h-8 w-8 text-brand" aria-hidden="true" />
-          <p className="text-4xl font-bold text-brand-dark">Cash</p>
-          <p className="text-ink">Cash on delivery</p>
-        </div>
+    <section aria-labelledby="delivered-title" className="bg-brand-dark text-white">
+      <div className={`${WRAP} py-24 md:py-32`}>
+        <h2 id="delivered-title" className="max-w-3xl font-display text-section">
+          Delivered to your hostel
+        </h2>
+        <p className="mt-5 max-w-lg text-lg text-white/80">
+          A rider brings your order to your hostel or home in the slot you chose. You pay when it
+          arrives.
+        </p>
+        <dl className="mt-16 grid gap-10 border-t border-white/20 pt-10 sm:grid-cols-3">
+          {figures.map(({ label, value, ref }) => (
+            <div key={label} className="flex flex-col-reverse gap-2">
+              <dt className="text-lg text-white/80">{label}</dt>
+              <dd ref={ref} className="font-display text-7xl leading-none tabular-nums md:text-8xl">
+                {value}
+              </dd>
+            </div>
+          ))}
+        </dl>
       </div>
     </section>
   );
 }
 
-// A slow marquee. It stops on hover, on keyboard focus and for reduced motion, where the strip
-// can be scrolled by hand instead.
+// One line per featured fruit: its name set large and what it is good for.
 function HealthTips({ tips }) {
-  const row = (copy) => (
-    <ul
-      key={copy}
-      aria-hidden={copy === 1 || undefined}
-      className={`flex shrink-0 gap-4 pr-4 ${copy === 1 ? 'motion-reduce:hidden' : ''}`}
-    >
-      {tips.map((p) => (
-        <li
-          key={p.product_id}
-          className="whitespace-nowrap rounded-full bg-accent-soft px-4 py-2 text-ink"
-        >
-          <span className="font-semibold">{p.product_name}:</span> {p.health_tip}
-        </li>
-      ))}
-    </ul>
-  );
   return (
     <section aria-labelledby="tips-title">
-      <Heading id="tips-title">Good for you</Heading>
-      <div
-        tabIndex={0}
-        role="group"
-        aria-labelledby="tips-title"
-        className="group overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand motion-reduce:overflow-x-auto"
-      >
-        <div className="flex w-max animate-marquee group-focus-within:[animation-play-state:paused] group-hover:[animation-play-state:paused] group-focus:[animation-play-state:paused] motion-reduce:animate-none">
-          {row(0)}
-          {row(1)}
+      <div className={`${WRAP} grid gap-12 py-24 md:py-32 lg:grid-cols-[1fr_1.7fr] lg:gap-16`}>
+        <div>
+          <h2 id="tips-title" className={SECTION_TITLE}>
+            Good for you
+          </h2>
+          <p className="mt-5 max-w-sm text-lg text-muted">
+            What each featured fruit brings to your day.
+          </p>
         </div>
+        <ul className="border-t border-ink/10">
+          {tips.map((p) => (
+            <li
+              key={p.product_id}
+              className="group grid grid-cols-[56px_1fr] items-center gap-x-5 gap-y-1 border-b border-ink/10 py-5 md:grid-cols-[72px_250px_1fr] md:gap-x-8"
+            >
+              <span
+                className="row-span-2 flex h-14 w-14 items-center justify-center rounded-full md:row-span-1 md:h-[72px] md:w-[72px]"
+                style={{ backgroundColor: toneFor(p).soft }}
+              >
+                <ProductImage
+                  src={p.image_url}
+                  alt=""
+                  className="h-4/5 w-4/5 transition-transform duration-300 ease-out group-hover:-rotate-6 group-hover:scale-110 motion-reduce:transition-none"
+                />
+              </span>
+              <h3 className="font-display text-2xl leading-tight text-ink md:text-[28px]">
+                {p.product_name}
+              </h3>
+              <p className="text-lg text-ink">{p.health_tip}</p>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );
 }
 
-function FinalCall({ whatsapp }) {
+function FinalCall() {
   return (
-    <footer className="space-y-5 border-t border-line py-10 text-center">
-      <p className="font-heading text-2xl font-bold text-ink">Hungry for something fresh?</p>
-      <Link
-        to="/shop"
-        className="inline-flex min-h-11 items-center rounded-card bg-brand px-6 font-medium text-white hover:bg-brand-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
-      >
-        Shop now
-      </Link>
-      <nav aria-label="Footer" className="flex flex-wrap justify-center gap-x-6 text-brand">
-        <Link to="/shop" className="inline-flex min-h-11 items-center hover:underline">
-          All fruit
-        </Link>
-        <a href="#how" className="inline-flex min-h-11 items-center hover:underline">
-          How it works
-        </a>
-        {whatsapp && (
-          <a
-            href={waLink(whatsapp)}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex min-h-11 items-center hover:underline"
-          >
-            WhatsApp us
-          </a>
-        )}
-      </nav>
-      <p className="text-sm text-muted">NUST FRUITA, NUST H-12, Islamabad</p>
-    </footer>
+    <section aria-labelledby="final-title" className="bg-accent">
+      <div className={`${WRAP} grid items-center gap-12 py-20 md:grid-cols-2 md:py-28`}>
+        <div>
+          <h2 id="final-title" className="font-display text-section text-ink">
+            Hungry for something fresh?
+          </h2>
+          <p className="mt-5 max-w-md text-lg text-ink">
+            The whole shop is open: by the kilo, dozen or piece.
+          </p>
+          <Link to="/shop" className={buttonClass('ink', 'lg', 'mt-9')}>
+            Shop now
+            <ArrowRight className="h-5 w-5" aria-hidden="true" />
+          </Link>
+        </div>
+        <div className="group overflow-hidden rounded-hero">
+          <img
+            src="/photos/strawberries.webp"
+            alt="A heap of fresh strawberries"
+            width="1024"
+            height="768"
+            loading="lazy"
+            decoding="async"
+            className="aspect-[4/3] w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03] motion-reduce:transition-none"
+          />
+        </div>
+      </div>
+    </section>
   );
 }

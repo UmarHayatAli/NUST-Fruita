@@ -10,6 +10,7 @@ import { cancelOrder, getOrder } from '../../api/orders.js';
 import { addressLine } from '../../components/address/addressText.js';
 import { formatQty, formatRs } from '../../components/catalog/format.js';
 import { ProductImage } from '../../components/catalog/ProductImage.jsx';
+import { toneFor } from '../../components/catalog/tones.js';
 import { slotLabel } from '../../components/checkout/slotText.js';
 import { DeliveryCodeCard } from '../../components/orders/DeliveryCodeCard.jsx';
 import { ReviewItem } from '../../components/orders/ReviewItem.jsx';
@@ -53,6 +54,7 @@ export default function OrderDetail() {
   if (!validId || order.error?.status === 404) {
     return (
       <EmptyState
+        display
         icon={PackageX}
         title="Order not found"
         action={
@@ -93,7 +95,7 @@ export default function OrderDetail() {
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="font-heading text-3xl font-bold text-ink">Order #{o.order_id}</h1>
+          <h1 className="font-display text-page text-ink">Order #{o.order_id}</h1>
           <p className="text-sm text-muted">Placed {placedDate(o.placed_at)}</p>
         </div>
         <StatusBadge status={o.order_status} className="px-3 py-1 text-sm" />
@@ -110,11 +112,12 @@ export default function OrderDetail() {
             <ul className="divide-y divide-line">
               {o.items.map((i) => (
                 <li key={i.order_item_id} className="flex flex-wrap items-center gap-3 py-3">
-                  <ProductImage
-                    src={i.image_url}
-                    alt=""
-                    className="h-12 w-12 shrink-0 rounded-input border border-line"
-                  />
+                  <span
+                    className="shrink-0 rounded-input"
+                    style={{ backgroundColor: toneFor(i).soft }}
+                  >
+                    <ProductImage src={i.image_url} alt="" className="h-14 w-14 p-1" />
+                  </span>
                   <div className="min-w-0 flex-1">
                     <Link
                       to={`/product/${i.product_id}`}

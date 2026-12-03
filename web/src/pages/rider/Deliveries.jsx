@@ -170,7 +170,7 @@ function ActiveCard({ delivery: d }) {
         <div className="flex flex-wrap gap-2">
           <Link
             to={`/rider/deliveries/${d.delivery_id}/complete`}
-            className="inline-flex min-h-11 flex-1 items-center justify-center rounded-card bg-brand px-4 font-medium text-white hover:bg-brand-dark
+            className="inline-flex min-h-11 flex-1 items-center justify-center rounded-full bg-brand px-4 font-semibold text-white transition-[background-color,transform] duration-150 ease-out hover:bg-brand-dark active:scale-[0.97]
               focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
           >
             Enter code

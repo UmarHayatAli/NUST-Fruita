@@ -1,18 +1,19 @@
-// A product picture from /uploads. If the file is missing or broken, a plain fruit icon is
-// shown instead, so a card never shows a broken-image symbol.
+// A product picture from /uploads. The shop's photos are cut-out fruit on a transparent
+// background, so by default the whole fruit is shown (contain) on the colour of its parent.
+// If the file is missing or broken, a plain fruit icon is shown instead, so a card never
+// shows a broken-image symbol.
 import { Apple } from 'lucide-react';
 import { useState } from 'react';
 
-export function ProductImage({ src, alt, className = '', eager = false }) {
+// Loads first. React 18 passes only the lowercase attribute on to the page.
+export const FIRST = { fetchpriority: 'high' };
+
+export function ProductImage({ src, alt, className = '', eager = false, fit = 'contain' }) {
   const [failed, setFailed] = useState(false);
   if (!src || failed) {
     return (
-      <div
-        className={`flex items-center justify-center bg-brand-soft ${className}`}
-        role="img"
-        aria-label={alt}
-      >
-        <Apple className="h-1/3 w-1/3 text-brand" aria-hidden="true" />
+      <div className={`flex items-center justify-center ${className}`} role="img" aria-label={alt}>
+        <Apple className="h-1/3 w-1/3 text-brand/60" aria-hidden="true" />
       </div>
     );
   }
@@ -21,11 +22,12 @@ export function ProductImage({ src, alt, className = '', eager = false }) {
       src={src}
       alt={alt}
       loading={eager ? 'eager' : 'lazy'}
+      {...(eager ? FIRST : {})}
       decoding="async"
       width="800"
       height="800"
       onError={() => setFailed(true)}
-      className={`object-cover ${className}`}
+      className={`${fit === 'cover' ? 'object-cover' : 'object-contain'} ${className}`}
     />
   );
 }

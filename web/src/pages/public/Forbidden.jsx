@@ -8,12 +8,13 @@ export default function Forbidden() {
   const { user } = useAuth();
   return (
     <EmptyState
+      display
       icon={ShieldAlert}
       title="No access"
       action={
         <Link
           to={homeFor(user)}
-          className="rounded-card bg-brand px-4 py-2 font-medium text-white hover:bg-brand-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
+          className="rounded-full bg-brand px-4 py-2 font-semibold text-white transition-[background-color,transform] duration-150 ease-out hover:bg-brand-dark active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
         >
           Go to my home page
         </Link>

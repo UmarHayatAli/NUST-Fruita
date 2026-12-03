@@ -60,6 +60,7 @@ export default function Checkout() {
   if (cart.data.items.length === 0) {
     return (
       <EmptyState
+        display
         icon={ShoppingBasket}
         title="Your cart is empty"
         action={
@@ -167,7 +168,7 @@ function CheckoutForm({ cart, days, addresses, storeOpen, refetchSlots }) {
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Edit details
         </button>
-        <h1 className="font-heading text-3xl font-bold text-ink">Review your order</h1>
+        <h1 className="font-display text-page text-ink">Review your order</h1>
 
         <Card className="space-y-3">
           <h2 className="font-heading text-lg font-bold text-ink">Items</h2>
@@ -279,7 +280,7 @@ function CheckoutForm({ cart, days, addresses, storeOpen, refetchSlots }) {
       noValidate
       className="mx-auto max-w-3xl space-y-5"
     >
-      <h1 className="font-heading text-3xl font-bold text-ink">Checkout</h1>
+      <h1 className="font-display text-page text-ink">Checkout</h1>
       {!storeOpen && <Alert>Ordering is paused. You can still look around.</Alert>}
       <Alert>{formError}</Alert>
       {submitCount > 0 && Object.keys(errors).length > 0 && (

@@ -1,10 +1,7 @@
-// Card (spec 12.3): white surface, rounded 12 px, light shadow (spec 13.1).
+// Card (spec 12.3): white surface, rounded corners, one soft edge shadow (DESIGN.md).
 export function Card({ className = '', children, ...props }) {
   return (
-    <div
-      className={`rounded-card border border-line bg-surface p-6 shadow-card ${className}`}
-      {...props}
-    >
+    <div className={`rounded-card bg-surface p-6 shadow-card ${className}`} {...props}>
       {children}
     </div>
   );

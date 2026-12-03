@@ -15,6 +15,7 @@ import { formatQty, formatRs, stepFor } from '../../components/catalog/format.js
 import { Price } from '../../components/catalog/Price.jsx';
 import { ProductImage } from '../../components/catalog/ProductImage.jsx';
 import { QuantityStepper } from '../../components/catalog/QuantityStepper.jsx';
+import { toneFor } from '../../components/catalog/tones.js';
 import { Alert } from '../../components/ui/Alert.jsx';
 import { Button } from '../../components/ui/Button.jsx';
 import { Card } from '../../components/ui/Card.jsx';
@@ -59,12 +60,13 @@ export default function Cart() {
   if (items.length === 0) {
     return (
       <EmptyState
+        display
         icon={ShoppingBasket}
         title="Your cart is empty"
         action={
           <Link
             to="/shop"
-            className="inline-flex min-h-11 items-center rounded-card bg-brand px-6 font-medium text-white hover:bg-brand-dark"
+            className="inline-flex min-h-11 items-center rounded-full bg-brand px-6 font-semibold text-white transition-[background-color,transform] duration-150 ease-out hover:bg-brand-dark active:scale-[0.97]"
           >
             Browse fruit
           </Link>
@@ -79,7 +81,7 @@ export default function Cart() {
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-heading text-3xl font-bold text-ink">Your cart</h1>
+        <h1 className="font-display text-page text-ink">Your cart</h1>
         <Button variant="ghost" className="text-danger" onClick={() => setConfirmClear(true)}>
           <Trash2 className="h-4 w-4" aria-hidden="true" /> Empty cart
         </Button>
@@ -120,7 +122,7 @@ export default function Cart() {
           {canCheckout ? (
             <Link
               to="/checkout"
-              className="flex min-h-11 w-full items-center justify-center rounded-card bg-brand px-4 font-medium text-white hover:bg-brand-dark
+              className="flex min-h-11 w-full items-center justify-center rounded-full bg-brand px-4 font-semibold text-white transition-[background-color,transform] duration-150 ease-out hover:bg-brand-dark active:scale-[0.97]
                 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
             >
               Checkout
@@ -172,15 +174,19 @@ function CartLine({ item }) {
 
   return (
     <li
-      className={`flex gap-4 rounded-card border bg-surface p-3 shadow-card ${
-        problem ? 'border-danger/40' : 'border-line'
+      className={`flex gap-4 rounded-card border bg-surface p-3 shadow-card sm:p-4 ${
+        problem ? 'border-danger/40' : 'border-transparent'
       }`}
     >
-      <Link to={`/product/${item.product_id}`} className="shrink-0">
+      <Link
+        to={`/product/${item.product_id}`}
+        className="shrink-0 self-start rounded-input focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+        style={{ backgroundColor: toneFor(item).soft }}
+      >
         <ProductImage
           src={item.image_url}
           alt={item.product_name}
-          className={`h-20 w-20 rounded-input border border-line ${blocked ? 'opacity-50' : ''}`}
+          className={`h-20 w-20 p-1.5 sm:h-24 sm:w-24 ${blocked ? 'opacity-50 grayscale' : ''}`}
         />
       </Link>
       <div className="flex min-w-0 flex-1 flex-col gap-2">
@@ -188,7 +194,7 @@ function CartLine({ item }) {
           <div>
             <Link
               to={`/product/${item.product_id}`}
-              className="font-heading font-semibold text-ink hover:text-brand-dark hover:underline"
+              className="font-display text-xl text-ink hover:text-brand-dark"
             >
               {item.product_name}
             </Link>

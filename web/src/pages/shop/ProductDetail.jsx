@@ -16,6 +16,7 @@ import { ProductImage } from '../../components/catalog/ProductImage.jsx';
 import { QuantityStepper } from '../../components/catalog/QuantityStepper.jsx';
 import { Rating, Stars } from '../../components/catalog/Rating.jsx';
 import { StockBadge } from '../../components/catalog/StockBadge.jsx';
+import { toneFor } from '../../components/catalog/tones.js';
 import { Alert } from '../../components/ui/Alert.jsx';
 import { Button } from '../../components/ui/Button.jsx';
 import { EmptyState } from '../../components/ui/EmptyState.jsx';
@@ -23,7 +24,7 @@ import { Skeleton } from '../../components/ui/Skeleton.jsx';
 
 function DetailSkeleton() {
   return (
-    <div className="grid gap-8 md:grid-cols-2" role="status" aria-label="Loading fruit">
+    <div className="grid gap-8 md:grid-cols-2 md:gap-14" role="status" aria-label="Loading fruit">
       <Skeleton className="aspect-square w-full rounded-hero" />
       <div className="space-y-4">
         <Skeleton className="h-4 w-1/3" />
@@ -39,6 +40,7 @@ function DetailSkeleton() {
 function NotFoundFruit() {
   return (
     <EmptyState
+      display
       icon={PackageX}
       title="Fruit not found"
       action={
@@ -76,35 +78,38 @@ export default function ProductDetail() {
   }
 
   const p = product.data;
+  const tone = toneFor(p);
   return (
-    <div className="space-y-10">
-      <div className="grid gap-8 md:grid-cols-2">
-        <ProductImage
-          src={p.image_url}
-          alt={p.product_name}
-          eager
-          className="aspect-square w-full rounded-hero border border-line"
-        />
+    <div className="space-y-20">
+      <div className="grid gap-8 md:grid-cols-2 md:gap-14 lg:gap-20">
+        <div
+          className="overflow-hidden rounded-hero md:sticky md:top-24 md:self-start"
+          style={{ backgroundColor: tone.soft }}
+        >
+          <ProductImage
+            src={p.image_url}
+            alt={p.product_name}
+            eager
+            className="aspect-square w-full p-[8%] motion-safe:animate-fruit-in"
+          />
+        </div>
 
-        <div className="space-y-4">
+        <div className="space-y-6 md:py-4">
           <nav aria-label="Breadcrumb" className="text-sm text-muted">
-            <Link to="/shop" className="hover:text-brand hover:underline">
+            <Link to="/shop" className="link-draw hover:text-ink">
               Shop
             </Link>
-            {' / '}
-            <Link
-              to={`/shop?category_id=${p.category_id}`}
-              className="hover:text-brand hover:underline"
-            >
+            <span aria-hidden="true"> / </span>
+            <Link to={`/shop?category_id=${p.category_id}`} className="link-draw hover:text-ink">
               {p.category_name}
             </Link>
           </nav>
 
           <div>
-            <h1 className="font-heading text-3xl font-bold text-ink md:text-4xl">
+            <h1 className="font-display text-[clamp(2.75rem,2rem+2.6vw,4.5rem)] leading-none text-ink">
               {p.product_name}
             </h1>
-            <Rating avg={p.avg_rating} count={p.review_count} className="mt-2" />
+            <Rating avg={p.avg_rating} count={p.review_count} className="mt-3" />
           </div>
 
           <Price price={p.price} unit={p.unit} className="text-2xl" />
@@ -118,11 +123,13 @@ export default function ProductDetail() {
             )}
           </div>
 
-          {p.description && <p className="leading-relaxed text-ink">{p.description}</p>}
+          {p.description && (
+            <p className="max-w-prose text-lg leading-relaxed text-ink">{p.description}</p>
+          )}
 
           {p.health_tip && (
-            <aside className="flex gap-3 rounded-card border border-accent/40 bg-accent-soft p-4">
-              <Leaf className="mt-0.5 h-5 w-5 shrink-0 text-warning" aria-hidden="true" />
+            <aside className="flex gap-3 rounded-card p-5" style={{ backgroundColor: tone.soft }}>
+              <Leaf className="mt-0.5 h-5 w-5 shrink-0 text-brand" aria-hidden="true" />
               <div>
                 <p className="text-sm font-semibold text-ink">Health tip</p>
                 <p className="text-sm text-ink">{p.health_tip}</p>
@@ -178,7 +185,7 @@ function BuyBox({ product }) {
   }
 
   return (
-    <div className="space-y-3 border-t border-line pt-4">
+    <div className="space-y-4 border-t border-ink/10 pt-6">
       {out ? (
         <p className="font-medium text-muted">Out of stock for now. Please check back soon.</p>
       ) : user && left < stepFor(product.unit) ? (
@@ -193,7 +200,12 @@ function BuyBox({ product }) {
             unit={product.unit}
             max={user ? left : product.stock_qty}
           />
-          <Button onClick={addClicked} loading={add.isPending} className="flex-1 sm:flex-none">
+          <Button
+            size="lg"
+            onClick={addClicked}
+            loading={add.isPending}
+            className="flex-1 sm:flex-none"
+          >
             <ShoppingBasket className="h-5 w-5" aria-hidden="true" />
             Add to cart
           </Button>
@@ -240,7 +252,7 @@ function Reviews({ productId, count, avg }) {
   return (
     <section aria-labelledby="reviews-title" className="space-y-4">
       <div className="flex flex-wrap items-baseline gap-3">
-        <h2 id="reviews-title" className="font-heading text-2xl font-bold text-ink">
+        <h2 id="reviews-title" className="font-display text-4xl text-ink">
           Reviews
         </h2>
         <Rating avg={avg} count={count} />
@@ -261,7 +273,7 @@ function Reviews({ productId, count, avg }) {
         <>
           <ul className="space-y-3">
             {reviews.data.data.map((r) => (
-              <li key={r.review_id} className="rounded-card border border-line bg-surface p-4">
+              <li key={r.review_id} className="rounded-card bg-surface p-5 shadow-card">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <Stars rating={r.rating} />
                   <span className="text-sm text-muted">

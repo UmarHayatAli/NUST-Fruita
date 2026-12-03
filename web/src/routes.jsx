@@ -1,4 +1,5 @@
-// All 32 routes of spec 12.2, grouped by layout. Each protected group sits behind its guard.
+// All 32 routes of spec 12.2 and /credits (D77), grouped by layout. Each protected group sits
+// behind its guard.
 import { lazy } from 'react';
 import { createBrowserRouter } from 'react-router-dom';
 import { GuestOnly, RequireLogin, RequireRole } from './auth/RequireRole.jsx';
@@ -27,6 +28,7 @@ const Orders = lazy(() => import('./pages/customer/Orders.jsx'));
 const Profile = lazy(() => import('./pages/customer/Profile.jsx'));
 const Wishlist = lazy(() => import('./pages/customer/Wishlist.jsx'));
 const ChangePassword = lazy(() => import('./pages/public/ChangePassword.jsx'));
+const Credits = lazy(() => import('./pages/public/Credits.jsx'));
 const Forbidden = lazy(() => import('./pages/public/Forbidden.jsx'));
 const Login = lazy(() => import('./pages/public/Login.jsx'));
 const NotFound = lazy(() => import('./pages/public/NotFound.jsx'));
@@ -50,6 +52,7 @@ export const router = createBrowserRouter([
       { path: '/', element: <Landing /> },
       { path: '/shop', element: <Shop /> },
       { path: '/product/:id', element: <ProductDetail /> },
+      { path: '/credits', element: <Credits /> },
       {
         path: '/login',
         element: (

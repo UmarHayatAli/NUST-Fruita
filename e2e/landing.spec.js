@@ -1,17 +1,8 @@
-// The landing page (F54, spec 13.3): its six sections, and the still picture instead of the
-// 3D canvas for reduced motion, missing WebGL and low memory.
+// The landing page (F54, spec 13.3, D76): its six sections with data from the database, the
+// hero's fruit photographs and how they are chosen, and reduced motion.
 import { expect, test } from '@playwright/test';
 
 const hero = (page) => page.locator('section').first();
-const still = (page) => hero(page).locator('img[src="/hero.webp"]');
-
-async function expectStill(page) {
-  await page.goto('/');
-  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-  await page.waitForTimeout(4000); // longer than the canvas would wait
-  await expect(still(page)).toBeVisible();
-  await expect(hero(page).locator('canvas')).toHaveCount(0);
-}
 
 test('landing: all six sections, with featured fruits and hostels from the database', async ({
   page,
@@ -23,8 +14,9 @@ test('landing: all six sections, with featured fruits and hostels from the datab
     'Featured fruits',
     'Delivered to your hostel',
     'Good for you',
+    'Hungry for something fresh?',
   ]) {
-    await expect(page.getByRole('heading', { name })).toBeVisible();
+    await expect(page.getByRole('heading', { name, exact: true })).toBeVisible();
   }
   const featured = await (await page.request.get('/api/catalog/featured')).json();
   await expect(page.getByRole('list', { name: 'Featured fruits' }).locator('> li')).toHaveCount(
@@ -32,8 +24,8 @@ test('landing: all six sections, with featured fruits and hostels from the datab
   );
   const hostels = await (await page.request.get('/api/catalog/hostels')).json();
   const number = page
-    .locator('p', { hasText: 'NUST hostels' })
-    .locator('xpath=preceding-sibling::p');
+    .locator('dt', { hasText: 'NUST hostels' })
+    .locator('xpath=following-sibling::dd');
   await number.scrollIntoViewIfNeeded();
   await expect(number.locator('[aria-hidden]')).toHaveText(String(hostels.length));
   await expect(page.getByRole('link', { name: 'WhatsApp us' })).toHaveAttribute(
@@ -42,27 +34,48 @@ test('landing: all six sections, with featured fruits and hostels from the datab
   );
 });
 
-test('landing: reduced motion shows the still picture and stops the health tips', async ({
+test('landing: the hero shows the featured fruits and changes fruit and colour on a click', async ({
+  page,
+}) => {
+  const featured = await (await page.request.get('/api/catalog/featured')).json();
+  await page.goto('/');
+  const choices = page.getByRole('group', { name: 'Choose a fruit' }).getByRole('button');
+  await expect(choices).toHaveCount(featured.length);
+  await expect(hero(page).locator('canvas')).toHaveCount(0); // photographs, no 3D scene
+
+  // One fruit is chosen at the start; choose another one.
+  await expect(choices.and(page.locator('[aria-pressed="true"]'))).toHaveCount(1);
+  const before = await hero(page).evaluate((el) => getComputedStyle(el).backgroundColor);
+  const other = featured.find((p) => !/mango/i.test(p.product_name)) ?? featured[1];
+  await page.getByRole('button', { name: other.product_name, exact: true }).click();
+  await expect(page.getByRole('button', { name: other.product_name, exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'true'
+  );
+  await expect(hero(page).getByRole('img', { name: other.product_name })).toBeVisible();
+  await expect(page.getByRole('link', { name: `View ${other.product_name}` })).toHaveAttribute(
+    'href',
+    `/product/${other.product_id}`
+  );
+  await expect
+    .poll(() => hero(page).evaluate((el) => getComputedStyle(el).backgroundColor))
+    .not.toBe(before);
+});
+
+test('landing: with reduced motion nothing animates and every number is shown', async ({
   browser,
 }) => {
   const page = await (await browser.newContext({ reducedMotion: 'reduce' })).newPage();
-  await expectStill(page);
-  const animation = await page
-    .locator('.animate-marquee')
-    .evaluate((el) => getComputedStyle(el).animationName);
-  expect(animation).toBe('none');
-});
+  await page.goto('/');
+  const title = page.getByRole('heading', { level: 1 });
+  await expect(title).toBeVisible();
+  expect(await title.evaluate((el) => getComputedStyle(el).animationName)).toBe('none');
+  const photo = hero(page).locator('img[aria-hidden]').first();
+  expect(await photo.evaluate((el) => getComputedStyle(el).transitionProperty)).toBe('none');
 
-test('landing: without WebGL the still picture stays', async ({ page }) => {
-  await page.addInitScript(() => {
-    HTMLCanvasElement.prototype.getContext = () => null;
-  });
-  await expectStill(page);
-});
-
-test('landing: on a low-memory device the still picture stays', async ({ page }) => {
-  await page.addInitScript(() => {
-    Object.defineProperty(Navigator.prototype, 'deviceMemory', { get: () => 2 });
-  });
-  await expectStill(page);
+  const hostels = await (await page.request.get('/api/catalog/hostels')).json();
+  const number = page
+    .locator('dt', { hasText: 'NUST hostels' })
+    .locator('xpath=following-sibling::dd');
+  await expect(number.locator('[aria-hidden]')).toHaveText(String(hostels.length));
 });

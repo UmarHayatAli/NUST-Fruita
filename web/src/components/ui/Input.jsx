@@ -3,13 +3,14 @@
 import { forwardRef, useId } from 'react';
 
 const fieldClass = (error) =>
-  `mt-1 block min-h-11 w-full rounded-input border bg-surface px-3 text-ink placeholder:text-muted/70
-   focus:outline-none focus:ring-2 focus:ring-brand ${error ? 'border-danger' : 'border-line'}`;
+  `mt-1.5 block min-h-12 w-full rounded-input border bg-surface px-4 text-base text-ink placeholder:text-muted/70
+   transition-[border-color,box-shadow] duration-150 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30
+   ${error ? 'border-danger' : 'border-ink/15 hover:border-ink/30'}`;
 
 function Field({ id, label, hint, error, children }) {
   return (
     <div>
-      <label htmlFor={id} className="block text-sm font-medium text-ink">
+      <label htmlFor={id} className="block text-sm font-semibold text-ink">
         {label}
       </label>
       {children}

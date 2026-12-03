@@ -7,7 +7,7 @@ import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Price } from '../catalog/Price.jsx';
-import { FIRST } from '../catalog/ProductImage.jsx';
+import { FIRST, photoUrl } from '../catalog/ProductImage.jsx';
 import { brightest, toneFor } from '../catalog/tones.js';
 import { buttonClass } from '../ui/Button.jsx';
 
@@ -106,7 +106,7 @@ function Stage({ fruits, index }) {
         return (
           <img
             key={p.product_id}
-            src={p.image_url}
+            src={photoUrl(p.image_url)}
             alt={place === 0 ? p.product_name : ''}
             aria-hidden={place === 0 ? undefined : true}
             width="800"
@@ -196,7 +196,7 @@ function Picker({ fruits, index, onChoose }) {
                 motion-reduce:transform-none md:h-14 md:w-14"
             >
               <img
-                src={p.image_url}
+                src={photoUrl(p.image_url)}
                 alt=""
                 width="800"
                 height="800"

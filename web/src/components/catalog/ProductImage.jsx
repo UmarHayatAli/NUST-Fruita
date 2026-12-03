@@ -8,6 +8,12 @@ import { useState } from 'react';
 // Loads first. React 18 passes only the lowercase attribute on to the page.
 export const FIRST = { fetchpriority: 'high' };
 
+// The address of a product picture. The real photographs replaced the placeholders under the
+// same file names (D77), and browsers that saw the placeholders kept them for up to a week. A
+// new address (?v=2) makes every browser fetch the photograph again (D80). Uploaded pictures
+// get new names anyway; a preview (blob:) is left as it is.
+export const photoUrl = (src) => (src?.startsWith('/uploads/') ? `${src}?v=2` : src);
+
 export function ProductImage({ src, alt, className = '', eager = false, fit = 'contain' }) {
   const [failed, setFailed] = useState(false);
   if (!src || failed) {
@@ -19,7 +25,7 @@ export function ProductImage({ src, alt, className = '', eager = false, fit = 'c
   }
   return (
     <img
-      src={src}
+      src={photoUrl(src)}
       alt={alt}
       loading={eager ? 'eager' : 'lazy'}
       {...(eager ? FIRST : {})}

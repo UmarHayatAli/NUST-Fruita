@@ -6,7 +6,7 @@ import { ArrowRight } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Price } from '../catalog/Price.jsx';
-import { ProductImage } from '../catalog/ProductImage.jsx';
+import { photoUrl, ProductImage } from '../catalog/ProductImage.jsx';
 import { Rating } from '../catalog/Rating.jsx';
 import { StockBadge } from '../catalog/StockBadge.jsx';
 import { toneFor } from '../catalog/tones.js';
@@ -51,7 +51,7 @@ export function FruitChapters({ fruits, labelledBy }) {
           {fruits.map((p, i) => (
             <img
               key={p.product_id}
-              src={p.image_url}
+              src={photoUrl(p.image_url)}
               alt=""
               width="800"
               height="800"

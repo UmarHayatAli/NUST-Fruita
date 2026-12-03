@@ -53,6 +53,10 @@ export const getUser = (id) => api(`/admin/users/${id}`);
 export const blockUser = (id, reason) => post(`/admin/users/${id}/block`, { reason });
 export const unblockUser = (id) => post(`/admin/users/${id}/unblock`);
 export const resetUserPassword = (id) => post(`/admin/users/${id}/reset-password`, {});
+// Password reset requests from the login page (D81)
+export const getResetRequests = () => api('/admin/reset-requests');
+export const approveResetRequest = (id) => post(`/admin/reset-requests/${id}/approve`);
+export const rejectResetRequest = (id) => post(`/admin/reset-requests/${id}/reject`);
 export const getAdminHostels = () => api('/admin/hostels');
 export const createHostel = (body) => post('/admin/hostels', body);
 export const updateHostel = (id, body) => patch(`/admin/hostels/${id}`, body);

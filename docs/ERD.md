@@ -1,16 +1,17 @@
 # NUST FRUITA: Entity Relationship Diagram
 
-18 entities and 29 relationships, drawn from the final schema in `db/migrations/` (spec section
-19). GitHub draws the diagram below automatically. For the report, paste the Mermaid code into
+19 entities and 31 relationships, drawn from the final schema in `db/migrations/` (spec section
+19, plus `order_slot_changes` from V095 and `password_reset_requests` from V100, D81). GitHub draws the diagram below automatically. For the report, paste the Mermaid code into
 https://mermaid.live and export it as PNG.
 
 Notes:
 
 - `PK` primary key, `FK` foreign key, `UK` unique key.
-- Three columns exist only to support constraints or are derived, and are left out of the
+- Four columns exist only to support constraints or are derived, and are left out of the
   diagram (spec 7.3): `addresses.default_owner` (at most one default address per user, BR8),
-  `deliveries.active_order_id` (at most one non-FAILED delivery per order, BR15) and
-  `order_items.line_total` (a STORED generated column = `quantity × unit_price`).
+  `deliveries.active_order_id` (at most one non-FAILED delivery per order, BR15),
+  `password_reset_requests.open_user_id` (at most one waiting reset request per customer, D81)
+  and `order_items.line_total` (a STORED generated column = `quantity × unit_price`).
 - `orders` – `deliveries` is **1 : 0..N** (change C1): FAILED attempts are kept for rider
   statistics and a new attempt gets a new row. `deliveries.order_id` is a FK, not unique.
 - Identifying relationships: users–riders, users–wishlist_items, products–wishlist_items.
@@ -46,6 +47,8 @@ erDiagram
     DELIVERY_SLOTS ||--o{ ORDER_SLOT_CHANGES : "old slot"
     DELIVERY_SLOTS ||--o{ ORDER_SLOT_CHANGES : "new slot"
     USERS ||--o{ ORDER_SLOT_CHANGES : "changed by"
+    USERS ||--o{ PASSWORD_RESET_REQUESTS : "asks for"
+    USERS |o--o{ PASSWORD_RESET_REQUESTS : "handled by"
 
     USERS {
         int user_id PK
@@ -199,6 +202,18 @@ erDiagram
         int new_slot_id FK
         int changed_by FK
         timestamp changed_at
+    }
+    PASSWORD_RESET_REQUESTS {
+        int request_id PK
+        int user_id FK
+        char token_hash UK "SHA-256 of the browser's token"
+        char request_code "4 characters"
+        enum status "PENDING, APPROVED, REJECTED, CLOSED"
+        varchar temp_password_enc "encrypted, only while APPROVED"
+        timestamp requested_at
+        timestamp expires_at
+        int handled_by FK
+        timestamp handled_at
     }
     REVIEWS {
         int review_id PK

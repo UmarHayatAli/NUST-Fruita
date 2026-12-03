@@ -1,7 +1,7 @@
 // Admin notification panel data (F43, spec 10.9 GET /alerts): low-stock products
 // (v_low_stock), PLACED orders waiting for confirmation, and PACKED orders whose last
-// delivery FAILED (v_failed_needing_action). Phase 5 shows these on the orders page; the
-// dashboard panel and the bell count come in Phase 6.
+// delivery FAILED (v_failed_needing_action), and customers waiting for a password reset (D81).
+// The dashboard lists them; the bell shows the count.
 import { pool } from '../../../db.js';
 
 export async function getAlerts() {
@@ -25,6 +25,12 @@ export async function getAlerts() {
      FROM v_failed_needing_action f JOIN delivery_slots s ON s.slot_id = f.slot_id
      ORDER BY f.order_id`
   );
+  const [resetRequests] = await pool.query(
+    `SELECT r.request_id, r.requested_at, u.full_name
+     FROM password_reset_requests r JOIN users u ON u.user_id = r.user_id
+     WHERE r.status = 'PENDING' AND r.expires_at > NOW()
+     ORDER BY r.requested_at, r.request_id`
+  );
   return {
     low_stock: lowStock,
     new_orders_count: newOrdersCount,
@@ -33,6 +39,7 @@ export async function getAlerts() {
       ...row,
       slot: { date, start_time, end_time },
     })),
-    count: lowStock.length + newOrdersCount + failed.length,
+    reset_requests: resetRequests,
+    count: lowStock.length + newOrdersCount + failed.length + resetRequests.length,
   };
 }

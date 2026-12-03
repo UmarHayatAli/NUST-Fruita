@@ -11,7 +11,7 @@ Database Systems semester project.
 
 ## Current status
 
-_Last updated: 2026-12-03 (landing page redesigned again, admin can delete slots, pictures no longer stuck in the browser cache). This section is updated after every step, so it always shows where
+_Last updated: 2026-12-04 (forgotten passwords: customers ask the shop for a reset from the login page; admin rescue command). This section is updated after every step, so it always shows where
 the project is._
 
 **Now:** Phases 1 to 6 are merged into `main` (pull requests #2 to #4; all tests passed on GitHub).
@@ -25,8 +25,12 @@ buttons, header, phone menu, product cards and login pages, and a **Photo credit
 the same day: a **second, richer landing page** (the fruit's name set very large behind it,
 arrows, featured fruits as scrolling chapters with where each comes from, hostel names, tip
 cards), **Delete** for delivery slots that no order has used, and pictures that refresh instead of
-staying cached for a week. See `DESIGN.md` and decisions D75 to D80. Left in Phase 9: the test on a real phone. Next: Phase 10
-(delivery).
+staying cached for a week. See `DESIGN.md` and decisions D75 to D80. New on 2026-12-04:
+**Forgot password?** A customer asks the shop from the login page, sends the shown code on
+WhatsApp, the admin approves on the new **Password resets** page, and the temporary password
+appears on the customer's own device before login (D81). A forgotten admin password is reset on
+the server with `npm run admin:reset-password`, and admins and riders now have "Change password"
+in their menu (D82). Left in Phase 9: the test on a real phone. Next: Phase 10 (delivery).
 
 | Phase 6 step | What it adds                                                                                                                             | Status  |
 | ------------ | ---------------------------------------------------------------------------------------------------------------------------------------- | ------- |
@@ -69,7 +73,7 @@ npm test
 npm run dev
 ```
 
-`npm test` should end with `Tests 227 passed (227)`. Then open http://localhost:5173 for the landing page (click the small fruit
+`npm test` should end with `Tests 241 passed (241)`. Then open http://localhost:5173 for the landing page (click the small fruit
 buttons or the arrows in the first screen, then scroll through the featured fruits) and http://localhost:5173/shop to browse
 the fruit (search, categories, filters, sorting, product pages). Log in as the admin and open
 **Orders** (confirm, pack, assign riders), **Products** and **Categories** to add, edit, hide and restock fruit and upload pictures. Log in
@@ -77,11 +81,16 @@ as a customer: add fruit to the **Cart** (the header shows the count), press **C
 an order (cash on delivery), follow it in **My orders** (cancel it while it is Placed or
 Confirmed), and open **Profile** to edit your details and saved addresses. Log in
 with the [demo accounts](#demo-accounts): the admin lands on the admin dashboard, riders on
-the rider page, customers on the shop. Riders can claim packed orders, pick them up and enter the customer's code. Every page is built. Press **Ctrl+C** in the terminal to stop.
+the rider page, customers on the shop. Riders can claim packed orders, pick them up and enter the customer's code. Every page is built.
+To try a forgotten password: log out, press **Forgot password?** on the login page, enter a
+customer's email and phone (for example `sara@student.nust.edu.pk`, `03131234567`), then log in as
+the admin in another browser (or a private window) and approve it under **Password resets**. Back
+on the first browser, the bell at the top shows the temporary password. Press **Ctrl+C** in the
+terminal to stop.
 
 **End-to-end tests** (a real browser clicks through the shop; spec 14.3). Once per laptop run
 `npx playwright install chromium`, then `npm run test:e2e` (stop `npm run dev` first or leave it
-running, both work). It rebuilds your demo database first. Good result: `20 passed`.
+running, both work). It rebuilds your demo database first. Good result: `21 passed`.
 
 Phase 1 below is complete.
 
@@ -105,6 +114,9 @@ addresses and cart (`server/src/modules/addresses/`, `server/src/modules/cart/`,
 
 **Recent changes that affect your laptop**
 
+- 2026-12-04 (forgotten passwords, on `UmarHayatAli`): a new database file, `V100` (one new table,
+  `password_reset_requests`). Run `npm run db:migrate` (keeps your data), otherwise logging in
+  fails. Then start `npm run dev` again.
 - 2026-12-03 (later, on `UmarHayatAli`): browsers kept the old round placeholder pictures for up
   to a week. Pictures now load from a new address and the server tells the browser to check them
   every time, so the real photographs appear by themselves (no Ctrl+F5 needed).
@@ -178,7 +190,7 @@ npm run db:reset
 This takes about 10 seconds. Good result, ending with:
 
 ```
-fruita: 11 migration(s) applied
+fruita: 12 migration(s) applied
   loaded S010__settings.sql
   S015 created admin admin@fruita.local
   ...
@@ -194,7 +206,7 @@ upcoming delivery slots and 30 orders in every status. The demo accounts are lis
 
 **C5. Look at it in MySQL Workbench** (optional)
 
-Open your connection, expand the **`fruita`** database, then **Tables**: you should see the 18
+Open your connection, expand the **`fruita`** database, then **Tables**: you should see the 19
 tables plus `schema_migrations`. To count the triggers, stored procedures and views, run these
 in a query tab (they should print `10`, `10` and `8`):
 
@@ -488,7 +500,7 @@ Run:
 npm run db:reset
 ```
 
-This creates all 18 tables, triggers, procedures and views and loads the demo data. Run it again
+This creates all 19 tables, triggers, procedures and views and loads the demo data. Run it again
 whenever a `git pull` brings changes in `db/`.
 
 ## 5. Daily workflow
@@ -584,20 +596,21 @@ checklist passes, CI is green, and `docs/PROGRESS.md` is updated.
 
 Run these from the project folder.
 
-| Script                    | Does                                                                                   |
-| ------------------------- | -------------------------------------------------------------------------------------- |
-| `npm install`             | Installs all packages                                                                  |
-| `npm run dev`             | Starts the API (port 4000) and the web app (port 5173)                                 |
-| `npm test`                | Runs all automated tests                                                               |
-| `npm run test:coverage`   | Runs all tests and checks that 80 % of the API code is covered                         |
-| `npm run test:e2e`        | Runs the end-to-end browser tests (rebuilds the demo database first)                   |
-| `npm run lint`            | Checks code style problems                                                             |
-| `npm run format`          | Auto-formats all files                                                                 |
-| `npm run build`           | Builds the web app into `web/dist`                                                     |
-| `npm run db:create-users` | Creates the `fruita_app` and `fruita_migrator` MySQL accounts                          |
-| `npm run db:migrate`      | Runs only the new database migration files                                             |
-| `npm run db:reset`        | Deletes and rebuilds the database with the demo data (`-- --no-seed` for an empty one) |
-| `npm run db:seed`         | Loads the demo data into an empty database                                             |
+| Script                         | Does                                                                                                                                                |
+| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm install`                  | Installs all packages                                                                                                                               |
+| `npm run dev`                  | Starts the API (port 4000) and the web app (port 5173)                                                                                              |
+| `npm test`                     | Runs all automated tests                                                                                                                            |
+| `npm run test:coverage`        | Runs all tests and checks that 80 % of the API code is covered                                                                                      |
+| `npm run test:e2e`             | Runs the end-to-end browser tests (rebuilds the demo database first)                                                                                |
+| `npm run lint`                 | Checks code style problems                                                                                                                          |
+| `npm run format`               | Auto-formats all files                                                                                                                              |
+| `npm run build`                | Builds the web app into `web/dist`                                                                                                                  |
+| `npm run db:create-users`      | Creates the `fruita_app` and `fruita_migrator` MySQL accounts                                                                                       |
+| `npm run db:migrate`           | Runs only the new database migration files                                                                                                          |
+| `npm run db:reset`             | Deletes and rebuilds the database with the demo data (`-- --no-seed` for an empty one)                                                              |
+| `npm run db:seed`              | Loads the demo data into an empty database                                                                                                          |
+| `npm run admin:reset-password` | Lists the admin emails; with `-- --email <admin email>` gives that admin a temporary password (add `--new-email <email>` to change the login email) |
 
 ## 9. Folder structure
 
@@ -626,3 +639,5 @@ docs/      specification, decisions, progress
 | Where to keep my passwords                                          | In a text file **outside** the `NUST-Fruita` folder (for example one folder up). Git only uploads files inside the project folder                                                                                                                                                                                                   |
 | `You do not have the SUPER privilege and binary logging is enabled` | Run `npm run db:create-users` again (step C3), then `npm run db:reset`                                                                                                                                                                                                                                                              |
 | `... was changed after it was applied`                              | Someone edited an old migration file. Undo your edit with `git checkout -- db/migrations/<file>`; never edit a merged migration, add a new one                                                                                                                                                                                      |
+| A customer or rider forgot their password                           | Customer: **Forgot password?** on the login page, then the admin approves under **Password resets**. Rider: the admin opens **Users**, the rider, **Reset password**                                                                                                                                                                |
+| The admin forgot the password                                       | On the server laptop run `npm run admin:reset-password -- --email admin@fruita.local`, log in with the temporary password it prints and choose a new one                                                                                                                                                                            |

@@ -4,6 +4,7 @@ import { createContext, useContext, useEffect, useMemo } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import * as authApi from '../api/auth.js';
 import { setSessionEndedHandler } from '../api/client.js';
+import { clearResetRequest } from './resetRequest.js';
 
 const ME = ['auth', 'me'];
 const AuthContext = createContext(null);
@@ -48,6 +49,7 @@ export function AuthProvider({ children }) {
       loading: isLoading,
       login: async (credentials) => {
         const loggedIn = await authApi.login(credentials);
+        clearResetRequest(); // logged in: the server has closed any reset request (D81)
         setUser(loggedIn);
         return loggedIn;
       },

@@ -93,7 +93,9 @@ Both fonts are files in `web/public/fonts/` (SIL Open Font Licence), loaded with
 - **Quantity** (`QuantityStepper`): minus, amount, plus in one pill.
 - **Forms**: white fields 48 px high, label always visible, error text under the field.
 - **Header** (shop): logo left, links centre, account right; see-through over the landing hero,
-  `canvas` after scrolling. Phones: logo, cart, menu button; the menu fills the screen.
+  `canvas` after scrolling. Phones: logo, cart, menu button; the menu fills the screen. A bell
+  appears for a visitor only while this browser has a password reset request (D81); it holds
+  only that message, with a `berry` dot when there is news.
 - **Footer** (shop): shop and help links, WhatsApp, photo credits.
 - **Tables and dashboards** (admin, rider) stay compact and quiet.
 

@@ -1,4 +1,4 @@
-// Accessibility with axe on 10 key pages (spec 15, P9): no serious or critical issues.
+// Accessibility with axe on 12 key pages (spec 15, P9): no serious or critical issues.
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
@@ -6,14 +6,14 @@ const PASSWORD = { admin: 'Admin@12345', rider: 'Rider@12345', customer: 'Custom
 const HEADERS = { 'X-Requested-With': 'fruita' };
 
 const GROUPS = [
-  { name: 'guest', pages: ['/', '/shop', '/product/6', '/login'] },
+  { name: 'guest', pages: ['/', '/shop', '/product/6', '/login', '/forgot-password'] },
   {
     name: 'customer',
     email: 'ali@student.nust.edu.pk',
     pages: ['/cart', '/checkout', '/orders', '/profile'],
   },
   { name: 'rider', email: 'rider1@fruita.local', pages: ['/rider/deliveries'] },
-  { name: 'admin', email: 'admin@fruita.local', pages: ['/admin'] },
+  { name: 'admin', email: 'admin@fruita.local', pages: ['/admin', '/admin/reset-requests'] },
 ];
 
 for (const { name, email, pages } of GROUPS) {

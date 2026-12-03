@@ -11,6 +11,7 @@ import { useAuth } from '../auth/AuthProvider.jsx';
 import { Badge, Logo, NavItems } from '../components/NavItems.jsx';
 import { UserMenu } from '../components/UserMenu.jsx';
 import { waLink } from '../components/orders/contact.js';
+import { ResetBell } from '../components/reset/ResetBell.jsx';
 import { FullPageSkeleton } from '../components/ui/Skeleton.jsx';
 
 function useScrolled(offset = 8) {
@@ -72,7 +73,14 @@ export default function ShopLayout() {
             <Logo />
           </div>
           <NavItems items={items} collapse className="ml-auto md:ml-0" />
-          <div className="hidden md:flex md:flex-1 md:justify-end">
+          {/* The bell is only for a visitor with a password reset request (D81). */}
+          {!user && (
+            <div className="empty:hidden md:hidden">
+              <ResetBell />
+            </div>
+          )}
+          <div className="hidden md:flex md:flex-1 md:items-center md:justify-end md:gap-1">
+            {!user && <ResetBell />}
             <UserMenu />
           </div>
           <button

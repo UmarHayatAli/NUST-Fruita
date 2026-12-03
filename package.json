@@ -23,7 +23,8 @@
     "db:create-users": "node db/scripts/create-users.js",
     "db:migrate": "node db/scripts/migrate.js",
     "db:reset": "node db/scripts/reset.js",
-    "db:seed": "node db/scripts/seed.js"
+    "db:seed": "node db/scripts/seed.js",
+    "admin:reset-password": "node db/scripts/admin-reset-password.js"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",

@@ -52,6 +52,7 @@ export const config = {
   rateLimit: {
     loginPer15Min: Number(process.env.RATE_LIMIT_LOGIN || 10),
     registerPerHour: Number(process.env.RATE_LIMIT_REGISTER || 5),
+    resetPerHour: Number(process.env.RATE_LIMIT_RESET || 5),
     actionsPerHour: Number(process.env.RATE_LIMIT_ACTIONS || 30),
   },
   // Product images live here and are served at /uploads (relative paths start at the repo root).

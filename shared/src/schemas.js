@@ -66,6 +66,15 @@ export const changePasswordSchema = z
     message: 'The new password must be different from the current one',
   });
 
+// D81: a customer who forgot the password asks the shop to reset it. The phone number must be
+// the one on the account too.
+export const resetRequestSchema = z.object({ email: emailSchema, phone: phoneSchema });
+
+// The secret the asking browser keeps: 32 random bytes as base64url (43 characters).
+export const resetTokenSchema = z.object({
+  token: z.string().regex(/^[A-Za-z0-9_-]{43}$/, 'This reset request is not valid'),
+});
+
 // ---------------------------------------------------------------------------------------
 // Query strings and URL parameters arrive as text, so numbers are converted ("coerced").
 // ---------------------------------------------------------------------------------------

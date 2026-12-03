@@ -2,6 +2,7 @@
 import bcrypt from 'bcryptjs';
 import { pool } from '../../db.js';
 import { AppError } from '../../utils/appError.js';
+import { closeOpenRequests } from '../passwordResets/service.js';
 
 const BCRYPT_COST = 12; // BR13
 const BAD_CREDENTIALS = 'Email or password is incorrect.';
@@ -47,6 +48,9 @@ export async function login({ email, password }) {
     throw new AppError(403, 'ERR_BLOCKED', 'Your account is blocked. Contact the store.');
   }
   await pool.query('UPDATE users SET last_login_at = NOW() WHERE user_id = ?', [user.user_id]);
+  // They are in, so a reset request (D81) is no longer needed; a temporary password they
+  // logged in with must still be changed (must_change_password).
+  await closeOpenRequests(pool, user.user_id);
   return findPublicUser(user.user_id);
 }
 
@@ -63,6 +67,7 @@ export async function changePassword(userId, { current_password, new_password })
     'UPDATE users SET password_hash = ?, must_change_password = FALSE WHERE user_id = ?',
     [newHash, userId]
   );
+  await closeOpenRequests(pool, userId);
 }
 
 // F03: a user edits their own name and phone. The email cannot change (it is the login).

@@ -1,6 +1,7 @@
 // Rate limits (spec 11): slow down password guessing and spam.
 //   login:    10 attempts per 15 minutes per IP address
 //   register:  5 accounts per hour per IP address
+//   reset:     5 password reset requests per hour per IP address (D81)
 //   actions:  30 orders or reviews per hour per user (used from Phase 4)
 // Over the limit: 429 with a Retry-After header saying how many seconds to wait.
 import rateLimit from 'express-rate-limit';
@@ -30,6 +31,12 @@ export const registerLimiter = limiter({
   windowMinutes: 60,
   limit: config.rateLimit.registerPerHour,
   message: 'Too many accounts created from this network. Please try again later.',
+});
+
+export const resetLimiter = limiter({
+  windowMinutes: 60,
+  limit: config.rateLimit.resetPerHour,
+  message: 'Too many reset requests from this network. Please try again later.',
 });
 
 export const actionLimiter = limiter({

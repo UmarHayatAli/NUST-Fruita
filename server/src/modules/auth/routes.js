@@ -5,6 +5,7 @@ import { requireAuth } from '../../middleware/auth.js';
 import { loginLimiter, registerLimiter } from '../../middleware/rateLimit.js';
 import { validate } from '../../middleware/validate.js';
 import { asyncRoute } from '../../utils/asyncRoute.js';
+import { publicResetRoutes } from '../passwordResets/routes.js';
 import * as controller from './controller.js';
 
 export const authRoutes = Router();
@@ -29,3 +30,5 @@ authRoutes.post(
   validate({ body: changePasswordSchema }),
   asyncRoute(controller.changePassword)
 );
+// Forgotten password: the customer asks the shop for a reset (D81).
+authRoutes.use('/reset-requests', publicResetRoutes);

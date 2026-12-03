@@ -16,3 +16,8 @@ export const register = (body) =>
   api('/auth/register', { method: 'POST', body }).then((r) => r.user);
 export const logout = () => api('/auth/logout', { method: 'POST' });
 export const changePassword = (body) => api('/auth/change-password', { method: 'POST', body });
+
+// Forgotten password (D81): ask the shop, then check the answer with the token.
+export const requestPasswordReset = (body) => api('/auth/reset-requests', { method: 'POST', body });
+export const getResetStatus = (token) =>
+  api('/auth/reset-requests/status', { method: 'POST', body: { token } });

@@ -328,3 +328,35 @@ instead of fruit, no way to delete a slot):
 
 - Three photographs could be better: the grapes have a flat top edge, the guava is spotted, the
   Chaunsa mango has a faint round mark.
+
+## Forgotten passwords (2026-12-04)
+
+The team lead found that a customer who forgot the password had no way back: repeated wrong
+passwords only ended in "wait 15 minutes", the spec has no emails, and a forgotten admin password
+could not be reset by anyone.
+
+**Built**
+
+- "Forgot password?" on the login page, also offered after a wrong password or too many tries.
+  `/forgot-password` asks for the email and the phone number of the account and shows a
+  4-character request code to send to the shop on WhatsApp (D81).
+- New table `password_reset_requests` (V100). The browser keeps a secret token; the table keeps
+  only its hash. The same reply whether or not the details match.
+- Admin: new page **Password resets** (`/admin/reset-requests`) with Approve and Reject; the
+  requests also count in the bell and appear on the dashboard. Approving sets a temporary
+  password made by the server; the admin never sees it.
+- Before login, the customer's own browser shows the answer in a bell in the shop header and on
+  the login page: the temporary password with Copy and Log in. Logging in with it leads to
+  choosing a new password (existing forced change).
+- `npm run admin:reset-password` for a forgotten admin password, and optionally a new admin email
+  (D82). "Change password" in the admin and rider header menus.
+
+**Tested**
+
+- 241 unit and API tests (14 new: matching and non-matching requests, approve, reject, expiry,
+  blocked account, asking again, closing on login and on password change, the 5-per-hour limit,
+  the admin command). Lint and Prettier clean.
+- 21 browser tests: the whole flow (wrong password, request, admin approves, bell, log in, new
+  password). axe finds no serious issue on 12 pages (new: `/forgot-password`,
+  `/admin/reset-requests`).
+- Screenshots at 1280 and 390 px.

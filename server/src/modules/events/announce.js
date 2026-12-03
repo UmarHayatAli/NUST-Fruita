@@ -37,6 +37,8 @@ async function announce(path, userId) {
   } else if (area === 'admin' && part === 'orders') {
     await sendOrders('order', id);
     if (['cancel', 'reschedule'].includes(action)) send('catalog');
+  } else if (area === 'admin' && part === 'reset-requests') {
+    send('orders', admins); // the list and the bell (D81)
   } else if (area === 'admin' && ['riders', 'users'].includes(part)) {
     send('orders', staff);
     if (id) {
@@ -52,6 +54,7 @@ async function announce(path, userId) {
   } else if (area === 'auth') {
     if (part === 'register') send('orders', admins);
     if (part === 'change-password') send('me', user(userId));
+    if (part === 'reset-requests' && id !== 'status') send('orders', admins); // a new one (D81)
   }
 }
 

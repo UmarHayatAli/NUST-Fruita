@@ -1,5 +1,6 @@
 // /admin (F43, spec 12.2): key numbers, the notification panel (new orders, failed deliveries,
-// low stock) with links, and the revenue of the last 30 days. Refreshes every 60 s.
+// low stock, password resets) with links, and the revenue of the last 30 days. Refreshes every
+// 60 s.
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { getAlerts, getDashboard, getStats } from '../../api/admin.js';
@@ -100,6 +101,8 @@ function Panel({ title, count, children, to, linkText }) {
   );
 }
 
+const askedAt = new Intl.DateTimeFormat('en-PK', { dateStyle: 'medium', timeStyle: 'short' });
+
 const orderLink = (id) => (
   <Link to={`/admin/orders/${id}`} className="font-medium text-brand hover:underline">
     Order #{id}
@@ -108,7 +111,7 @@ const orderLink = (id) => (
 
 function Notifications({ alerts }) {
   return (
-    <div className="grid gap-3 lg:grid-cols-3">
+    <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
       <Panel
         title="New orders"
         count={alerts.new_orders_count}
@@ -148,6 +151,18 @@ function Notifications({ alerts }) {
               {p.product_name}
             </Link>{' '}
             {Number(p.stock_qty) <= 0 ? 'out of stock' : `${formatQty(p.stock_qty, p.unit)} left`}
+          </li>
+        ))}
+      </Panel>
+      <Panel
+        title="Password resets"
+        count={alerts.reset_requests.length}
+        to="/admin/reset-requests"
+        linkText="Answer them"
+      >
+        {alerts.reset_requests.map((r) => (
+          <li key={r.request_id}>
+            {r.full_name}, asked {askedAt.format(new Date(r.requested_at))}
           </li>
         ))}
       </Panel>

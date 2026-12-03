@@ -5,6 +5,7 @@ import { generateTempPassword } from '@fruita/shared';
 import { pool } from '../../../db.js';
 import { AppError } from '../../../utils/appError.js';
 import { offsetOf, pageOf } from '../../../utils/pagination.js';
+import { closeOpenRequests } from '../../passwordResets/service.js';
 import { inTransaction, lockUser, setAccountStatus } from '../accountStatus.js';
 
 const BCRYPT_COST = 12; // BR13
@@ -83,6 +84,7 @@ export async function resetPassword(userId, tempPassword = generateTempPassword(
       'UPDATE users SET password_hash = ?, must_change_password = TRUE WHERE user_id = ?',
       [hash, userId]
     );
+    await closeOpenRequests(conn, userId); // a request from the login page is answered too
   });
   return { temp_password: tempPassword };
 }

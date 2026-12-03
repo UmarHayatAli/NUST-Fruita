@@ -1,5 +1,5 @@
-// All 32 routes of spec 12.2 and /credits (D77), grouped by layout. Each protected group sits
-// behind its guard.
+// All 32 routes of spec 12.2, /credits (D77), and /forgot-password and /admin/reset-requests
+// (D81), grouped by layout. Each protected group sits behind its guard.
 import { lazy } from 'react';
 import { createBrowserRouter } from 'react-router-dom';
 import { GuestOnly, RequireLogin, RequireRole } from './auth/RequireRole.jsx';
@@ -20,6 +20,7 @@ const Slots = lazy(() => import('./pages/admin/Slots.jsx'));
 const UserDetail = lazy(() => import('./pages/admin/UserDetail.jsx'));
 const Users = lazy(() => import('./pages/admin/Users.jsx'));
 const ProductForm = lazy(() => import('./pages/admin/ProductForm.jsx'));
+const ResetRequests = lazy(() => import('./pages/admin/ResetRequests.jsx'));
 const Products = lazy(() => import('./pages/admin/Products.jsx'));
 const Cart = lazy(() => import('./pages/customer/Cart.jsx'));
 const Checkout = lazy(() => import('./pages/customer/Checkout.jsx'));
@@ -30,6 +31,7 @@ const Wishlist = lazy(() => import('./pages/customer/Wishlist.jsx'));
 const ChangePassword = lazy(() => import('./pages/public/ChangePassword.jsx'));
 const Credits = lazy(() => import('./pages/public/Credits.jsx'));
 const Forbidden = lazy(() => import('./pages/public/Forbidden.jsx'));
+const ForgotPassword = lazy(() => import('./pages/public/ForgotPassword.jsx'));
 const Login = lazy(() => import('./pages/public/Login.jsx'));
 const NotFound = lazy(() => import('./pages/public/NotFound.jsx'));
 const Register = lazy(() => import('./pages/public/Register.jsx'));
@@ -66,6 +68,14 @@ export const router = createBrowserRouter([
         element: (
           <GuestOnly>
             <Register />
+          </GuestOnly>
+        ),
+      },
+      {
+        path: '/forgot-password',
+        element: (
+          <GuestOnly>
+            <ForgotPassword />
           </GuestOnly>
         ),
       },
@@ -123,6 +133,7 @@ export const router = createBrowserRouter([
       { path: 'riders', element: <Riders /> },
       { path: 'users', element: <Users /> },
       { path: 'users/:id', element: <UserDetail /> },
+      { path: 'reset-requests', element: <ResetRequests /> },
       { path: 'stats', element: <Stats /> },
       { path: 'settings', element: <Settings /> },
       { path: '*', element: <NotFound /> },

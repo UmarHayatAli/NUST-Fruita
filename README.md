@@ -105,10 +105,9 @@ addresses and cart (`server/src/modules/addresses/`, `server/src/modules/cart/`,
 
 **Recent changes that affect your laptop**
 
-- 2026-12-03 (later, on `UmarHayatAli`): if the shop still shows round placeholder shapes instead
-  of fruit photographs, your browser kept the old pictures. Press **Ctrl+F5** once on the shop
-  (or clear cached images). From now on the server tells the browser to check pictures every
-  time, so it cannot happen again.
+- 2026-12-03 (later, on `UmarHayatAli`): browsers kept the old round placeholder pictures for up
+  to a week. Pictures now load from a new address and the server tells the browser to check them
+  every time, so the real photographs appear by themselves (no Ctrl+F5 needed).
 - 2026-12-03 (new look, on `UmarHayatAli`): real fruit photographs in `db/seed/images/`, and three
   packages removed (`three`, `@react-three/fiber`, `gsap`). Run `npm install`, then
   `npm run db:reset` to copy the new photographs into `server/uploads/products/` (or copy the 25

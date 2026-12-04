@@ -26,7 +26,7 @@ export async function getAlerts() {
      ORDER BY f.order_id`
   );
   const [resetRequests] = await pool.query(
-    `SELECT r.request_id, r.requested_at, u.full_name
+    `SELECT r.request_id, r.requested_at, u.full_name, u.role
      FROM password_reset_requests r JOIN users u ON u.user_id = r.user_id
      WHERE r.status = 'PENDING' AND r.expires_at > NOW()
      ORDER BY r.requested_at, r.request_id`

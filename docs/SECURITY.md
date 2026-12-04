@@ -24,9 +24,9 @@ and close when the account is blocked: `events.test.js`.
 
 Forgotten passwords (D81, `passwordResets.test.js`):
 
-- The reply to a reset request is the same whether or not the email and phone match a customer,
+- The reply to a reset request is the same whether or not the email and phone match a customer or rider,
   and an unknown token answers "waiting" like a real one, so nobody can find out which accounts
-  exist. Riders and admins cannot use it.
+  exist. Admin accounts cannot use it.
 - The browser's token is 32 random bytes; the table stores only its SHA-256 hash. The temporary
   password is kept encrypted (AES-256-GCM, key derived from `JWT_SECRET`, bound to the token
   hash) and is given out only for the right token, with `Cache-Control: no-store`, for 24 hours.

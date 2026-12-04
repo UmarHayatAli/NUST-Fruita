@@ -26,9 +26,9 @@ the same day: a **second, richer landing page** (the fruit's name set very large
 arrows, featured fruits as scrolling chapters with where each comes from, hostel names, tip
 cards), **Delete** for delivery slots that no order has used, and pictures that refresh instead of
 staying cached for a week. See `DESIGN.md` and decisions D75 to D80. New on 2026-12-04:
-**Forgot password?** A customer asks the shop from the login page, sends the shown code on
+**Forgot password?** A customer or rider asks the shop from the login page, sends the shown code on
 WhatsApp, the admin approves on the new **Password resets** page, and the temporary password
-appears on the customer's own device before login (D81). A forgotten admin password is reset on
+appears on their own device before login (D81). A forgotten admin password is reset on
 the server with `npm run admin:reset-password`, and admins and riders now have "Change password"
 in their menu (D82). Left in Phase 9: the test on a real phone. Next: Phase 10 (delivery).
 
@@ -73,7 +73,7 @@ npm test
 npm run dev
 ```
 
-`npm test` should end with `Tests 241 passed (241)`. Then open http://localhost:5173 for the landing page (click the small fruit
+`npm test` should end with `Tests 242 passed (242)`. Then open http://localhost:5173 for the landing page (click the small fruit
 buttons or the arrows in the first screen, then scroll through the featured fruits) and http://localhost:5173/shop to browse
 the fruit (search, categories, filters, sorting, product pages). Log in as the admin and open
 **Orders** (confirm, pack, assign riders), **Products** and **Categories** to add, edit, hide and restock fruit and upload pictures. Log in
@@ -639,5 +639,5 @@ docs/      specification, decisions, progress
 | Where to keep my passwords                                          | In a text file **outside** the `NUST-Fruita` folder (for example one folder up). Git only uploads files inside the project folder                                                                                                                                                                                                   |
 | `You do not have the SUPER privilege and binary logging is enabled` | Run `npm run db:create-users` again (step C3), then `npm run db:reset`                                                                                                                                                                                                                                                              |
 | `... was changed after it was applied`                              | Someone edited an old migration file. Undo your edit with `git checkout -- db/migrations/<file>`; never edit a merged migration, add a new one                                                                                                                                                                                      |
-| A customer or rider forgot their password                           | Customer: **Forgot password?** on the login page, then the admin approves under **Password resets**. Rider: the admin opens **Users**, the rider, **Reset password**                                                                                                                                                                |
+| A customer or rider forgot their password                           | **Forgot password?** on the login page, then the admin approves under **Password resets**. The admin can also open **Users**, the person, **Reset password**                                                                                                                                                                        |
 | The admin forgot the password                                       | On the server laptop run `npm run admin:reset-password -- --email admin@fruita.local`, log in with the temporary password it prints and choose a new one                                                                                                                                                                            |

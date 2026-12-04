@@ -1,7 +1,8 @@
-// /admin/reset-requests (D81): customers who forgot their password and asked from the login page.
+// /admin/reset-requests (D81): customers and riders who forgot their password and asked from the
+// login page.
 // The admin checks on WhatsApp that the request code came from the phone number on the account,
 // then approves or rejects. On approval the server makes a temporary password that shows on the
-// customer's device; the admin never sees it (BR13).
+// device that asked; the admin never sees it (BR13).
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { MessageCircle } from 'lucide-react';
 import { useState } from 'react';
@@ -67,8 +68,9 @@ export default function ResetRequests() {
       <div>
         <h1 className="font-heading text-3xl font-bold text-ink">Password resets</h1>
         <p className="mt-1 text-muted">
-          Customers who forgot their password ask here from the login page. Before you approve,
-          check on WhatsApp that the request code came from the phone number on the account.
+          Customers and riders who forgot their password ask here from the login page. Before you
+          approve, check on WhatsApp that the request code came from the phone number on the
+          account.
         </p>
       </div>
       <Alert type="success">{notice}</Alert>
@@ -168,6 +170,11 @@ function WaitingCard({ request, onApprove, onReject }) {
             >
               {request.full_name}
             </Link>
+            {request.role === 'RIDER' && (
+              <span className="rounded-full bg-accent-soft px-2.5 py-0.5 text-xs font-semibold text-ink">
+                Rider
+              </span>
+            )}
             {request.account_status === 'BLOCKED' && <StatusBadge status="BLOCKED" />}
           </div>
           <p className="break-words text-sm text-muted">{request.email}</p>

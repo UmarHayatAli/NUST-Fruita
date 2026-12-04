@@ -59,11 +59,11 @@ describe('password reset requests (D81)', () => {
     expect(await status(first.token)).toEqual({ status: 'PENDING' });
   });
 
-  it('answers a wrong phone, an unknown email and a rider the same way, and stores nothing', async () => {
+  it('answers a wrong phone, an unknown email and an admin the same way, and stores nothing', async () => {
     for (const [email, phone] of [
       ['sara@x.com', '03119999999'],
       ['nobody@x.com', '03001234567'],
-      ['rider@x.com', '03001234567'],
+      ['admin@x.com', '03001234567'], // admins use the rescue command (D82)
     ]) {
       const reply = await ask(email, phone);
       expect(Object.keys(reply).sort()).toEqual(['request_code', 'token', 'wait_days']);
@@ -211,6 +211,24 @@ describe('password reset requests (D81)', () => {
       .send({ current_password: temp, new_password: 'NewPassword1' });
     expect(changed.status).toBe(204);
     expect(await status(reply.token)).toEqual({ status: 'CLOSED' });
+  });
+
+  it("a rider's request reaches the admin too, marked as a rider, and can be approved", async () => {
+    const reply = await ask('rider@x.com');
+    const request = await openFor('rider@x.com');
+    expect(request).toMatchObject({ role: 'RIDER', request_code: reply.request_code });
+    const alerts = (await admin.get('/api/admin/alerts')).body;
+    expect(alerts.reset_requests).toContainEqual(
+      expect.objectContaining({ request_id: request.request_id, role: 'RIDER' })
+    );
+    const approved = await admin.post(`/api/admin/reset-requests/${request.request_id}/approve`);
+    expect(approved.status).toBe(200);
+    const { temp_password: temp } = await status(reply.token);
+    const login = await client()
+      .post('/api/auth/login')
+      .send({ email: 'rider@x.com', password: temp });
+    expect(login.status).toBe(200);
+    expect(login.body.user).toMatchObject({ role: 'RIDER', must_change_password: true });
   });
 });
 

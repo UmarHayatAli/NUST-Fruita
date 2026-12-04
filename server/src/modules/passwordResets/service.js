@@ -1,7 +1,7 @@
-// Password reset requests (D81). A customer who forgot the password asks the shop from the login
-// page; the admin checks on WhatsApp that it really is them (the request code) and approves or
-// rejects. On approval the server sets a temporary password, which then shows on the browser
-// that asked, before login. The admin never sees it (BR13); no email is sent (spec A10).
+// Password reset requests (D81). A customer or rider who forgot the password asks the shop from
+// the login page; the admin checks on WhatsApp that it really is them (the request code) and
+// approves or rejects. On approval the server sets a temporary password, which then shows on the
+// browser that asked, before login. The admin never sees it (BR13); no email is sent (spec A10).
 //
 // The browser keeps a random token; the table stores only its SHA-256 hash. The copy of the
 // temporary password is encrypted with a key derived from the server's secret, so a copy of the
@@ -51,7 +51,7 @@ function unseal(sealed, tokenHash) {
   return Buffer.concat([decipher.update(data.subarray(28)), decipher.final()]).toString('utf8');
 }
 
-// Ends a customer's open requests. Called when they log in, change their password, ask again
+// Ends a user's open requests. Called when they log in, change their password, ask again
 // (statuses = ['PENDING']), or when the admin resets the password from the user's page.
 export async function closeOpenRequests(db, userId, statuses = ['PENDING', 'APPROVED']) {
   await db.query(
@@ -62,12 +62,13 @@ export async function closeOpenRequests(db, userId, statuses = ['PENDING', 'APPR
 }
 
 // POST /api/auth/reset-requests. The reply is the same whether or not the email and phone
-// belong to a customer, so nobody can find out which accounts exist. Only a match is stored.
+// belong to a customer or rider, so nobody can find out which accounts exist. Only a match is
+// stored. Admin accounts are never reset this way (spec 10.9): they use the rescue command (D82).
 export async function requestReset({ email, phone }) {
   const token = randomBytes(32).toString('base64url');
   const code = Array.from({ length: 4 }, () => CODE_CHARS[randomInt(CODE_CHARS.length)]).join('');
   const [[user]] = await pool.query(
-    "SELECT user_id, phone FROM users WHERE email = ? AND role = 'CUSTOMER'",
+    "SELECT user_id, phone FROM users WHERE email = ? AND role IN ('CUSTOMER', 'RIDER')",
     [email]
   );
   if (user && digits(user.phone) === digits(phone)) {
@@ -115,7 +116,7 @@ export async function listRequests() {
   const open = "r.status = 'PENDING' AND r.expires_at > NOW()";
   const [rows] = await pool.query(
     `SELECT r.request_id, r.request_code, r.status, r.requested_at, r.handled_at, r.expires_at,
-            (${open}) AS is_open, u.user_id, u.full_name, u.email, u.phone,
+            (${open}) AS is_open, u.user_id, u.full_name, u.email, u.phone, u.role,
             u.status AS account_status, a.full_name AS handled_by_name
      FROM password_reset_requests r
      JOIN users u ON u.user_id = r.user_id
@@ -161,11 +162,7 @@ export function approveRequest(requestId, adminId) {
   return inTransaction(async (conn) => {
     const request = await lockWaiting(conn, requestId);
     if (request.expired) {
-      throw new AppError(
-        409,
-        'ERR_NOT_OPEN',
-        'This request has expired. The customer can ask again.'
-      );
+      throw new AppError(409, 'ERR_NOT_OPEN', 'This request has expired. They can ask again.');
     }
     if (request.accountStatus === 'BLOCKED') {
       throw new AppError(

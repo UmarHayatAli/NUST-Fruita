@@ -162,7 +162,8 @@ function Notifications({ alerts }) {
       >
         {alerts.reset_requests.map((r) => (
           <li key={r.request_id}>
-            {r.full_name}, asked {askedAt.format(new Date(r.requested_at))}
+            {r.full_name}
+            {r.role === 'RIDER' && ' (rider)'}, asked {askedAt.format(new Date(r.requested_at))}
           </li>
         ))}
       </Panel>

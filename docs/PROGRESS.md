@@ -331,7 +331,7 @@ instead of fruit, no way to delete a slot):
 
 ## Forgotten passwords (2026-12-04)
 
-The team lead found that a customer who forgot the password had no way back: repeated wrong
+The team lead found that a customer or rider who forgot the password had no way back: repeated wrong
 passwords only ended in "wait 15 minutes", the spec has no emails, and a forgotten admin password
 could not be reset by anyone.
 
@@ -345,7 +345,7 @@ could not be reset by anyone.
 - Admin: new page **Password resets** (`/admin/reset-requests`) with Approve and Reject; the
   requests also count in the bell and appear on the dashboard. Approving sets a temporary
   password made by the server; the admin never sees it.
-- Before login, the customer's own browser shows the answer in a bell in the shop header and on
+- Before login, the asking browser shows the answer in a bell in the shop header and on
   the login page: the temporary password with Copy and Log in. Logging in with it leads to
   choosing a new password (existing forced change).
 - `npm run admin:reset-password` for a forgotten admin password, and optionally a new admin email
@@ -353,7 +353,7 @@ could not be reset by anyone.
 
 **Tested**
 
-- 241 unit and API tests (14 new: matching and non-matching requests, approve, reject, expiry,
+- 242 unit and API tests (15 new: matching and non-matching requests, a rider's request, approve, reject, expiry,
   blocked account, asking again, closing on login and on password change, the 5-per-hour limit,
   the admin command). Lint and Prettier clean.
 - 21 browser tests: the whole flow (wrong password, request, admin approves, bell, log in, new

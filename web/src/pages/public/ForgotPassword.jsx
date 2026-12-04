@@ -1,4 +1,4 @@
-// /forgot-password (D81). A customer who forgot the password asks the shop to reset it, with the
+// /forgot-password (D81). A customer or rider who forgot the password asks the shop to reset it, with the
 // email and the phone number of the account. The shop checks on WhatsApp that it is really them
 // (the request code); the temporary password then appears on this device, before login.
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -76,7 +76,6 @@ export default function ForgotPassword() {
           <Button type="submit" loading={isSubmitting} className="w-full">
             Ask for a reset
           </Button>
-          <p className="text-sm text-muted">Riders: ask the shop admin to reset your password.</p>
         </form>
       )}
     </AuthCard>

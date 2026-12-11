@@ -1,9 +1,9 @@
 // /admin/products (F41, spec 12.2): every product, inactive ones too. Table with picture,
-// name, category, price, stock (edit in place), low-stock badge, and Featured / Active
-// switches. Filters live in the URL like the shop's. Products are never deleted; switching
-// Active off hides one from the shop.
+// name, category, price, stock (edit in place), low-stock badge, Featured / Active switches
+// and an Edit button that opens the product form. Filters live in the URL like the shop's.
+// Products are never deleted; switching Active off hides one from the shop.
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { PackageSearch, Plus, Search } from 'lucide-react';
+import { PackageSearch, Pencil, Plus, Search } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
@@ -219,26 +219,28 @@ function ProductRow({ product: p }) {
   return (
     <tr className={p.is_active ? '' : 'bg-canvas'}>
       <td className="px-3 py-2">
-        <Link
-          to={`/admin/products/${p.product_id}`}
-          className="group flex items-center gap-3 rounded-input focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
-        >
+        <div className="flex items-center gap-3">
           <ProductImage
             src={p.image_url}
             alt=""
             className={`h-12 w-12 shrink-0 rounded-input border border-line ${p.is_active ? '' : 'opacity-50'}`}
           />
-          <span>
-            <span className="font-medium text-ink group-hover:text-brand-dark group-hover:underline">
-              {p.product_name}
-            </span>
+          <span className="min-w-0 flex-1">
+            <span className="font-medium text-ink">{p.product_name}</span>
             {!p.is_active && (
               <span className="ml-2 rounded-full bg-line px-2 py-0.5 text-xs text-muted">
                 Inactive
               </span>
             )}
           </span>
-        </Link>
+          <Link
+            to={`/admin/products/${p.product_id}`}
+            aria-label={`Edit ${p.product_name}`}
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium text-brand-dark ring-1 ring-inset ring-line transition-colors hover:bg-brand/10 hover:ring-brand/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+          >
+            <Pencil className="h-3.5 w-3.5" aria-hidden="true" /> Edit
+          </Link>
+        </div>
         {error && (
           <p className="mt-1 text-xs text-danger" role="alert">
             {error}

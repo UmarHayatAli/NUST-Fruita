@@ -5,18 +5,18 @@ admin-defined delivery slots and a rider portal that confirms delivery with a 4-
 Database Systems semester project.
 
 - Full specification: [docs/SPEC.pdf](docs/SPEC.pdf)
-- Database diagram (ERD): [docs/ERD.md](docs/ERD.md) (reaches `main` with the next small pull request)
+- Database diagram (ERD): [docs/ERD.md](docs/ERD.md)
 - Decisions where the spec was unclear: [docs/DECISIONS.md](docs/DECISIONS.md)
 - What has been built so far: [docs/PROGRESS.md](docs/PROGRESS.md)
 
 ## Current status
 
-_Last updated: 2026-12-04 (forgotten passwords: customers ask the shop for a reset from the login page; admin rescue command). This section is updated after every step, so it always shows where
+_Last updated: 2026-12-12 (everything is now on `main`; the landing page shows customer reviews; admin products have an Edit button). This section is updated after every step, so it always shows where
 the project is._
 
-**Now:** Phases 1 to 6 are merged into `main` (pull requests #2 to #4; all tests passed on GitHub).
-**Phases 7 to 9 (reviews and wishlist; animated landing page; hardening)** are built and tested on Umar's branch
-`UmarHayatAli` and reach `main` with the next pull request. Also there: **live updates** (open pages
+**Now:** Phases 1 to 9 are on `main`. Phases 1 to 6 came through pull requests #2 to #4;
+**Phases 7 to 9 (reviews and wishlist; landing page; hardening)** and everything below reached
+`main` on 2026-12-12, so `main` and `UmarHayatAli` are the same. Also on `main`: **live updates** (open pages
 show changes by themselves, no refresh needed) and **safer admin actions** (an order a rider claimed
 cannot be taken away by accident; the slot the customer chose is locked), and the **new look**
 (2026-12-03): real fruit photographs everywhere instead of drawn placeholders, a new landing page
@@ -30,7 +30,10 @@ staying cached for a week. See `DESIGN.md` and decisions D75 to D80. New on 2026
 WhatsApp, the admin approves on the new **Password resets** page, and the temporary password
 appears on their own device before login (D81). A forgotten admin password is reset on
 the server with `npm run admin:reset-password`, and admins and riders now have "Change password"
-in their menu (D82). Left in Phase 9: the test on a real phone. Next: Phase 10 (delivery).
+in their menu (D82). New on 2026-12-12: the landing page shows **What customers say** (the
+newest good reviews and the shop's average rating) instead of the "How it works" and hostel
+sections, and each row on the admin **Products** page has a small **Edit** button (clicking the
+name no longer opens the editor). Left in Phase 9: the test on a real phone. Next: Phase 10 (delivery).
 
 | Phase 6 step | What it adds                                                                                                                             | Status  |
 | ------------ | ---------------------------------------------------------------------------------------------------------------------------------------- | ------- |
@@ -62,10 +65,10 @@ in their menu (D82). Left in Phase 9: the test on a real phone. Next: Phase 10 (
 | 1            | Backend: register, login, logout, me, change password; session cookie, role guards, forced password change, CSRF and rate limits; tests T01–T06 | ✅ Done |
 | 2            | Frontend: login, register and change-password pages; Shop, Rider and Admin layouts with role redirects; 403 and 404 pages                       | ✅ Done |
 
-**Try the newest work before it is merged:**
+**Try the newest work:**
 
 ```powershell
-git checkout UmarHayatAli
+git checkout main
 git pull
 npm install
 npm run db:reset
@@ -74,9 +77,9 @@ npm run dev
 ```
 
 `npm test` should end with `Tests 242 passed (242)`. Then open http://localhost:5173 for the landing page (click the small fruit
-buttons or the arrows in the first screen, then scroll through the featured fruits) and http://localhost:5173/shop to browse
+buttons or the arrows in the first screen, then scroll down to the featured fruits and customer reviews) and http://localhost:5173/shop to browse
 the fruit (search, categories, filters, sorting, product pages). Log in as the admin and open
-**Orders** (confirm, pack, assign riders), **Products** and **Categories** to add, edit, hide and restock fruit and upload pictures. Log in
+**Orders** (confirm, pack, assign riders), **Products** (press **Edit** on a row) and **Categories** to add, edit, hide and restock fruit and upload pictures. Log in
 as a customer: add fruit to the **Cart** (the header shows the count), press **Checkout** to place
 an order (cash on delivery), follow it in **My orders** (cancel it while it is Placed or
 Confirmed), and open **Profile** to edit your details and saved addresses. Log in
@@ -95,25 +98,32 @@ running, both work). It rebuilds your demo database first. Good result: `21 pass
 Phase 1 below is complete.
 
 **Tehreem and Aimen:** please read your own area's files (C6) and ask about anything unclear.
-On the `UmarHayatAli` branch, Tehreem please review Phase 3 (`server/src/modules/catalog/`,
+On `main`, Tehreem please review Phase 3 (`server/src/modules/catalog/`,
 `server/src/modules/admin/`, `web/src/pages/shop/`, `web/src/pages/admin/`) and Aimen Phase 4's
 addresses and cart (`server/src/modules/addresses/`, `server/src/modules/cart/`,
 `web/src/pages/customer/`).
 
 **Phase 1 (complete)**
 
-| Phase 1 step | What it adds                                                                              | Status                          |
-| ------------ | ----------------------------------------------------------------------------------------- | ------------------------------- |
-| 1            | Database builder (`npm run db:migrate`, `npm run db:reset`) and the 17 tables (V010–V070) | ✅ Done                         |
-| 2            | The 10 triggers (V080)                                                                    | ✅ Done                         |
-| 3            | The 10 stored procedures (V085): place order, cancel, claim, pickup, code, fail, …        | ✅ Done                         |
-| 4            | The 8 views (V090) for checkout slots, alerts and statistics                              | ✅ Done                         |
-| 5            | Demo data: 25 fruits, 9 NUST hostels, test accounts, 30 orders                            | ✅ Done                         |
-| 6            | Database tests (spec T07–T38)                                                             | ✅ Done                         |
-| 7            | ERD picture, docs, merge into `main`                                                      | ✅ Merged (ERD in follow-up PR) |
+| Phase 1 step | What it adds                                                                              | Status    |
+| ------------ | ----------------------------------------------------------------------------------------- | --------- |
+| 1            | Database builder (`npm run db:migrate`, `npm run db:reset`) and the 17 tables (V010–V070) | ✅ Done   |
+| 2            | The 10 triggers (V080)                                                                    | ✅ Done   |
+| 3            | The 10 stored procedures (V085): place order, cancel, claim, pickup, code, fail, …        | ✅ Done   |
+| 4            | The 8 views (V090) for checkout slots, alerts and statistics                              | ✅ Done   |
+| 5            | Demo data: 25 fruits, 9 NUST hostels, test accounts, 30 orders                            | ✅ Done   |
+| 6            | Database tests (spec T07–T38)                                                             | ✅ Done   |
+| 7            | ERD picture, docs, merge into `main`                                                      | ✅ Merged |
 
 **Recent changes that affect your laptop**
 
+Everything below marked "on `UmarHayatAli`" is now on `main` too (2026-12-12). If you have not
+pulled for a while, run the [catch-up steps](#catch-up-to-where-umar-is) once: `git pull`,
+`npm install`, `npm run db:reset`.
+
+- 2026-12-12 (on `main`): the landing page shows customer reviews (a new address,
+  `/api/catalog/reviews/latest`), and admin products have an Edit button. Nothing to install and
+  no database change: `git pull`, then start `npm run dev` again.
 - 2026-12-04 (forgotten passwords, on `UmarHayatAli`): a new database file, `V100` (one new table,
   `password_reset_requests`). Run `npm run db:migrate` (keeps your data), otherwise logging in
   fails. Then start `npm run dev` again.
@@ -166,7 +176,7 @@ git checkout main
 git pull
 ```
 
-Phase 1 is on `main`, so this is all you need. (Once you have your own branch, see
+Everything (Phases 1 to 9) is on `main`, so this is all you need. (Once you have your own branch, see
 [Daily workflow](#5-daily-workflow): there you run `git pull origin main` instead.)
 
 **C2. Install any new packages**
@@ -198,7 +208,7 @@ fruita: 12 migration(s) applied
 fruita: demo data loaded. Orders: PLACED 5, CONFIRMED 4, PACKED 4, OUT_FOR_DELIVERY 3, DELIVERED 12, CANCELLED 2
 ```
 
-(On the `UmarHayatAli` branch the last line also ends with `. Product images: 25`.)
+(The last line also ends with `. Product images: 25`.)
 
 You now have the same demo shop as everyone else: 25 fruits, the 9 NUST hostels, 8 categories, 14
 upcoming delivery slots and 30 orders in every status. The demo accounts are listed in
@@ -575,19 +585,19 @@ the others' work, so merges stay small and easy.
 
 ## 7. Build phases and owners
 
-| Phase | Goal                                                                                       | Owner                                                              | Status                                                                            |
-| ----- | ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------ | --------------------------------------------------------------------------------- |
-| P0    | Repository, tooling, MySQL, CI                                                             | Umar                                                               | Done (merged, PR #1)                                                              |
-| P1    | Full database: 17 tables, triggers, procedures, views, seed data, DB tests                 | All three (Umar builds; Tehreem and Aimen review their own tables) | Done (merged, PR #2); ERD and notes in a follow-up PR                             |
-| P2    | Login, register, roles, layouts, forced password change; shared UI components              | Aimen                                                              | Merged (PR #3)                                                                    |
-| P3    | Shop, product page, admin products and categories, image upload                            | Tehreem                                                            | Merged (PR #3)                                                                    |
-| P4    | Addresses and cart (Aimen); checkout, place and cancel order, my orders (Umar)             | Aimen + Umar                                                       | Merged (PR #3)                                                                    |
-| P5    | Admin order handling, rider portal, delivery code, failed delivery                         | Umar                                                               | Merged (PR #3, #4)                                                                |
-| P6    | Admin users, riders, hostels (Aimen); slots, alerts, statistics (Umar); settings (Tehreem) | All three                                                          | Merged (PR #4)                                                                    |
-| P7    | Reviews and ratings (Tehreem); wishlist (Aimen)                                            | Tehreem + Aimen                                                    | Built and tested (branch `UmarHayatAli`), waiting for its PR                      |
-| P8    | Animated landing page (can start from week 4)                                              | Tehreem                                                            | Built and tested (branch `UmarHayatAli`), waiting for its PR                      |
-| P9    | Security checks, full tests, accessibility, performance                                    | All three                                                          | Built and tested, plus live updates (branch `UmarHayatAli`); real phone test open |
-| P10   | README, report, demo rehearsal                                                             | All three                                                          |                                                                                   |
+| Phase | Goal                                                                                       | Owner                                                              | Status                                                         |
+| ----- | ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------ | -------------------------------------------------------------- |
+| P0    | Repository, tooling, MySQL, CI                                                             | Umar                                                               | Done (merged, PR #1)                                           |
+| P1    | Full database: 17 tables, triggers, procedures, views, seed data, DB tests                 | All three (Umar builds; Tehreem and Aimen review their own tables) | Done (merged, PR #2); ERD and notes on `main`                  |
+| P2    | Login, register, roles, layouts, forced password change; shared UI components              | Aimen                                                              | Merged (PR #3)                                                 |
+| P3    | Shop, product page, admin products and categories, image upload                            | Tehreem                                                            | Merged (PR #3)                                                 |
+| P4    | Addresses and cart (Aimen); checkout, place and cancel order, my orders (Umar)             | Aimen + Umar                                                       | Merged (PR #3)                                                 |
+| P5    | Admin order handling, rider portal, delivery code, failed delivery                         | Umar                                                               | Merged (PR #3, #4)                                             |
+| P6    | Admin users, riders, hostels (Aimen); slots, alerts, statistics (Umar); settings (Tehreem) | All three                                                          | Merged (PR #4)                                                 |
+| P7    | Reviews and ratings (Tehreem); wishlist (Aimen)                                            | Tehreem + Aimen                                                    | On `main` (2026-12-12)                                         |
+| P8    | Animated landing page (can start from week 4)                                              | Tehreem                                                            | On `main` (2026-12-12)                                         |
+| P9    | Security checks, full tests, accessibility, performance                                    | All three                                                          | On `main` with live updates (2026-12-12); real phone test open |
+| P10   | README, report, demo rehearsal                                                             | All three                                                          |                                                                |
 
 Every phase ends with a checklist from spec section 15. A phase is finished only when its
 checklist passes, CI is green, and `docs/PROGRESS.md` is updated.

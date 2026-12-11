@@ -1,18 +1,17 @@
-// The landing page (F54, spec 13.3, D76, D78): its six sections with data from the database, the
+// The landing page (F54, spec 13.3, D76, D78): its five sections with data from the database, the
 // hero's fruit photographs and how they are chosen, and reduced motion.
 import { expect, test } from '@playwright/test';
 
 const hero = (page) => page.locator('section').first();
 
-test('landing: all six sections, with featured fruits and hostels from the database', async ({
+test('landing: all five sections, with featured fruits and reviews from the database', async ({
   page,
 }) => {
   await page.goto('/');
-  await expect(page.getByRole('link', { name: 'How delivery works' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Read reviews' })).toBeVisible();
   for (const name of [
-    'How it works',
     'Featured fruits',
-    'Delivered to your hostel',
+    'What customers say',
     'Good for you',
     'Hungry for something fresh?',
   ]) {
@@ -25,15 +24,11 @@ test('landing: all six sections, with featured fruits and hostels from the datab
   await expect(
     page.getByRole('link', { name: `Shop ${featured[0].product_name}`, exact: true })
   ).toHaveAttribute('href', `/product/${featured[0].product_id}`);
-  const hostels = await (await page.request.get('/api/catalog/hostels')).json();
-  await expect(
-    page.getByRole('list', { name: 'Hostels we deliver to' }).getByRole('listitem')
-  ).toHaveCount(hostels.length);
-  const number = page
-    .locator('dt', { hasText: 'NUST hostels' })
-    .locator('xpath=following-sibling::dd');
-  await number.scrollIntoViewIfNeeded();
-  await expect(number.locator('[aria-hidden]')).toHaveText(String(hostels.length));
+  const latest = await (await page.request.get('/api/catalog/reviews/latest')).json();
+  const reviews = page.locator('#reviews');
+  await expect(reviews.locator('blockquote')).toHaveCount(latest.reviews.length);
+  await expect(reviews.getByText(latest.reviews[0].comment)).toBeVisible();
+  await expect(reviews.getByText(`from ${latest.total} reviews`)).toBeVisible();
   await expect(page.getByRole('link', { name: 'WhatsApp us' })).toHaveAttribute(
     'href',
     /^https:\/\/wa\.me\/92\d{10}$/
@@ -82,9 +77,7 @@ test('landing: the hero shows the featured fruits and changes fruit and colour o
   );
 });
 
-test('landing: with reduced motion nothing animates and every number is shown', async ({
-  browser,
-}) => {
+test('landing: with reduced motion nothing animates', async ({ browser }) => {
   const page = await (await browser.newContext({ reducedMotion: 'reduce' })).newPage();
   await page.goto('/');
   const title = page.getByRole('heading', { level: 1 });
@@ -93,9 +86,6 @@ test('landing: with reduced motion nothing animates and every number is shown', 
   const photo = hero(page).locator('img[aria-hidden]').first();
   expect(await photo.evaluate((el) => getComputedStyle(el).transitionProperty)).toBe('none');
 
-  const hostels = await (await page.request.get('/api/catalog/hostels')).json();
-  const number = page
-    .locator('dt', { hasText: 'NUST hostels' })
-    .locator('xpath=following-sibling::dd');
-  await expect(number.locator('[aria-hidden]')).toHaveText(String(hostels.length));
+  const orchard = page.locator('#reviews img').first();
+  expect(await orchard.evaluate((el) => getComputedStyle(el).transitionProperty)).toBe('none');
 });

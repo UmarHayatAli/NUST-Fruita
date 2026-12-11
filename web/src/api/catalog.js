@@ -17,4 +17,5 @@ export const getProduct = (id) => api(`/catalog/products/${id}`);
 export const getReviews = (id, page = 1) =>
   api(`/catalog/products/${id}/reviews${toQuery({ page, page_size: 5 })}`);
 export const getFeatured = () => api('/catalog/featured');
+export const getLatestReviews = () => api('/catalog/reviews/latest');
 export const getPublicSettings = () => api('/catalog/settings/public');

@@ -142,6 +142,27 @@ describe('featured, hostels and public settings', () => {
     });
   });
 
+  it('returns the shop-wide rating and the 4 newest good reviews with a comment (landing page)', async () => {
+    const res = await guest.get('/api/catalog/reviews/latest');
+    expect(res.status).toBe(200);
+    const [[all]] = await pool.query(
+      'SELECT ROUND(AVG(rating), 1) AS average, COUNT(*) AS total FROM reviews'
+    );
+    expect(res.body.total).toBe(Number(all.total));
+    expect(res.body.average).toBe(Number(all.average));
+    expect(res.body.reviews.length).toBeGreaterThan(0);
+    expect(res.body.reviews.length).toBeLessThanOrEqual(4);
+    for (const r of res.body.reviews) {
+      expect(r.rating).toBeGreaterThanOrEqual(4);
+      expect(r.comment.trim()).not.toBe('');
+      expect(r.reviewer_first_name).not.toContain(' '); // first name only
+      expect(r).toHaveProperty('product_name');
+      expect(r).not.toHaveProperty('user_id');
+    }
+    const times = res.body.reviews.map((r) => new Date(r.created_at).getTime());
+    expect(times).toEqual([...times].sort((x, y) => y - x)); // newest first
+  });
+
   it('lists only active hostels (Liaquat is paused)', async () => {
     const res = await guest.get('/api/catalog/hostels');
     expect(res.body).toHaveLength(8);

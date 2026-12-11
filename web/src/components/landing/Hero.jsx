@@ -66,8 +66,8 @@ export function Hero({ title, subtitle, banner, fruits }) {
               Shop now
               <ArrowRight className="h-5 w-5" aria-hidden="true" />
             </Link>
-            <a href="#how" className={buttonClass('outline', 'lg', 'w-full sm:w-auto')}>
-              How delivery works
+            <a href="#reviews" className={buttonClass('outline', 'lg', 'w-full sm:w-auto')}>
+              Read reviews
             </a>
           </div>
         </div>

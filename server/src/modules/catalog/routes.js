@@ -24,5 +24,6 @@ catalogRoutes.get(
   asyncRoute(controller.reviews)
 );
 catalogRoutes.get('/featured', asyncRoute(controller.featured));
+catalogRoutes.get('/reviews/latest', asyncRoute(controller.latestReviews));
 catalogRoutes.get('/hostels', asyncRoute(controller.hostels));
 catalogRoutes.get('/settings/public', asyncRoute(controller.settings));

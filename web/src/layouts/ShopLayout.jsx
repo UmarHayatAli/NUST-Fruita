@@ -185,8 +185,8 @@ function SiteFooter() {
               </Link>
             </li>
             <li>
-              <Link to="/#how" className={link}>
-                How it works
+              <Link to="/#reviews" className={link}>
+                Reviews
               </Link>
             </li>
           </ul>

@@ -157,6 +157,30 @@ export async function productReviews(productId, { page, page_size }) {
   return pageOf(rows, total, { page, page_size });
 }
 
+// Landing page: the shop-wide average over every review, and the newest good reviews that have
+// a comment (4 or 5 stars), each with its fruit. Reviewers are shown by first name only, like F38.
+export async function latestReviews() {
+  const [[summary]] = await pool.query(
+    'SELECT ROUND(AVG(rating), 1) AS average, COUNT(*) AS total FROM reviews'
+  );
+  const [rows] = await pool.query(
+    `SELECT rv.review_id, rv.rating, rv.comment, rv.created_at,
+            SUBSTRING_INDEX(u.full_name, ' ', 1) AS reviewer_first_name,
+            p.product_id, p.product_name, p.image_url
+     FROM reviews rv
+     JOIN users u ON u.user_id = rv.user_id
+     JOIN products p ON p.product_id = rv.product_id
+     WHERE p.is_active = TRUE AND rv.rating >= 4 AND TRIM(COALESCE(rv.comment, '')) <> ''
+     ORDER BY rv.created_at DESC, rv.review_id DESC
+     LIMIT 4`
+  );
+  return {
+    average: summary.average === null ? null : Number(summary.average),
+    total: Number(summary.total),
+    reviews: rows,
+  };
+}
+
 // Checkout and address forms: only hostels that accept deliveries.
 export async function activeHostels() {
   const [rows] = await pool.query(

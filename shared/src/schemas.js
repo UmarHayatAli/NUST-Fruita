@@ -413,6 +413,18 @@ export const assignRiderSchema = z.object({
 // POST /api/admin/orders/:id/reschedule
 export const rescheduleSchema = z.object({
   slot_id: z.coerce.number({ invalid_type_error: 'Choose a slot' }).int().positive('Choose a slot'),
+  // Shown to the customer in the notification (D83; also checked in MySQL).
+  reason: z
+    .string({ required_error: 'Give a reason' })
+    .trim()
+    .min(5, 'Give a reason of at least 5 characters')
+    .max(200, 'At most 200 characters'),
+});
+
+// POST /api/me/notifications/seen: everything up to the newest one the page showed, so one
+// that arrives at the same moment stays new (D83).
+export const notificationsSeenSchema = z.object({
+  up_to: z.number().int().positive(),
 });
 
 // POST /api/admin/orders/:id/complete: BR16, at least 10 characters (also checked in MySQL).

@@ -9,6 +9,7 @@ import { getPublicSettings } from '../api/catalog.js';
 import { useCart } from '../api/cart.js';
 import { useAuth } from '../auth/AuthProvider.jsx';
 import { Badge, Logo, NavItems } from '../components/NavItems.jsx';
+import { CustomerBell } from '../components/CustomerBell.jsx';
 import { UserMenu } from '../components/UserMenu.jsx';
 import { waLink } from '../components/orders/contact.js';
 import { ResetBell } from '../components/reset/ResetBell.jsx';
@@ -79,8 +80,14 @@ export default function ShopLayout() {
               <ResetBell />
             </div>
           )}
+          {user?.role === 'CUSTOMER' && (
+            <div className="md:hidden">
+              <CustomerBell />
+            </div>
+          )}
           <div className="hidden md:flex md:flex-1 md:items-center md:justify-end md:gap-1">
             {!user && <ResetBell />}
+            {user?.role === 'CUSTOMER' && <CustomerBell />}
             <UserMenu />
           </div>
           <button

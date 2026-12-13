@@ -360,3 +360,24 @@ could not be reset by anyone.
   password). axe finds no serious issue on 12 pages (new: `/forgot-password`,
   `/admin/reset-requests`).
 - Screenshots at 1280 and 390 px.
+
+## Slot change notifications (2026-12-13)
+
+**Built**
+
+- The admin must give a reason when moving an order to another slot. The form says the customer
+  sees it (D83).
+- A bell in the shop header for logged-in customers, with the number of new notifications. It
+  shows the order, the new time, the old time and the reason, and opens the order. The badge appears without a
+  reload. The order page shows the reason too.
+- The admin's order page shows the reason and whether the customer has seen it.
+- Database (V110): columns `reason` and `seen_at` and the CHECK `ck_slot_changes_reason` in
+  `order_slot_changes`, the view `v_customer_notifications`, and `admin_reschedule_order` with the
+  new parameter `p_reason`. No new table or trigger.
+
+**Tested**
+
+- 247 unit and API tests (new: missing or short reason, the customer's list, another customer
+  sees and changes nothing, marking as seen). Lint and Prettier clean.
+- 23 browser tests (new, on desktop and phone: failed delivery, the admin moves the order, the
+  customer's badge, reason and link). Screenshots at 1280 and 390 px.

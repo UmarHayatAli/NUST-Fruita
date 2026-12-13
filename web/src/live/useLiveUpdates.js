@@ -8,7 +8,7 @@ import { useEffect } from 'react';
 import { useAuth } from '../auth/AuthProvider.jsx';
 
 const KEYS = {
-  orders: [['orders'], ['admin'], ['rider']],
+  orders: [['orders'], ['me', 'notifications'], ['admin'], ['rider']],
   catalog: [['catalog'], ['cart'], ['orders', 'slots'], ['me', 'wishlist'], ['admin']],
   me: [['cart'], ['me'], ['rider'], ['auth', 'me']],
 };

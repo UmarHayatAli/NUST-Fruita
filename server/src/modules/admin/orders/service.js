@@ -136,7 +136,7 @@ export async function getOrder(orderId) {
 
   // Moves to another slot: from where, to where, who and when (D73).
   const [slotChanges] = await pool.query(
-    `SELECT c.changed_at, u.full_name AS changed_by_name,
+    `SELECT c.changed_at, c.reason, c.seen_at, u.full_name AS changed_by_name,
             DATE_FORMAT(a.slot_date, '%Y-%m-%d') AS from_date,
             TIME_FORMAT(a.start_time, '%H:%i') AS from_start,
             TIME_FORMAT(a.end_time, '%H:%i') AS from_end,
@@ -162,6 +162,8 @@ export async function getOrder(orderId) {
     slot_changes: slotChanges.map((c) => ({
       changed_at: c.changed_at,
       changed_by_name: c.changed_by_name,
+      reason: c.reason,
+      seen_at: c.seen_at,
       from: { date: c.from_date, start_time: c.from_start, end_time: c.from_end },
       to: { date: c.to_date, start_time: c.to_start, end_time: c.to_end },
     })),
@@ -194,10 +196,16 @@ export async function assign(orderId, { rider_id: riderId, current_delivery_id: 
   return getOrder(orderId);
 }
 
-// POST /orders/:id/reschedule {slot_id}: another slot with room (spec 5.5), only after a failed
-// delivery or when the customer's slot can no longer be used (D73).
-export async function reschedule(orderId, slotId, adminId) {
-  await callProcedure('CALL admin_reschedule_order(?, ?, ?)', [orderId, slotId, adminId]);
+// POST /orders/:id/reschedule {slot_id, reason}: another slot with room (spec 5.5), only after a
+// failed delivery or when the customer's slot can no longer be used (D73). The customer gets
+// a notification with the reason (D83).
+export async function reschedule(orderId, { slot_id: slotId, reason }, adminId) {
+  await callProcedure('CALL admin_reschedule_order(?, ?, ?, ?)', [
+    orderId,
+    slotId,
+    reason,
+    adminId,
+  ]);
   return getOrder(orderId);
 }
 

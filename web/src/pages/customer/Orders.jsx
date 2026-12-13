@@ -8,16 +8,12 @@ import { getOrders } from '../../api/orders.js';
 import { formatRs } from '../../components/catalog/format.js';
 import { Pagination } from '../../components/catalog/Pagination.jsx';
 import { slotLabel } from '../../components/checkout/slotText.js';
+import { placedDate } from '../../components/orders/placedDate.js';
 import { Alert } from '../../components/ui/Alert.jsx';
 import { Button } from '../../components/ui/Button.jsx';
 import { EmptyState } from '../../components/ui/EmptyState.jsx';
 import { Skeleton } from '../../components/ui/Skeleton.jsx';
 import { StatusBadge } from '../../components/ui/StatusBadge.jsx';
-
-export const placedDate = (iso) =>
-  new Intl.DateTimeFormat('en-PK', { day: 'numeric', month: 'short', year: 'numeric' }).format(
-    new Date(iso)
-  );
 
 export default function Orders() {
   const [page, setPage] = useState(1);

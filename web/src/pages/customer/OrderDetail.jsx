@@ -22,7 +22,7 @@ import { ConfirmDialog } from '../../components/ui/ConfirmDialog.jsx';
 import { EmptyState } from '../../components/ui/EmptyState.jsx';
 import { Skeleton } from '../../components/ui/Skeleton.jsx';
 import { StatusBadge } from '../../components/ui/StatusBadge.jsx';
-import { placedDate } from './Orders.jsx';
+import { placedDate } from '../../components/orders/placedDate.js';
 
 const POLL_MS = 20_000;
 
@@ -159,6 +159,7 @@ export default function OrderDetail() {
                 {o.slot_changes.map((c) => (
                   <span key={c.changed_at + c.from.date} className="block text-muted">
                     Moved by the store on {placedDate(c.changed_at)} (it was {slotLabel(c.from)})
+                    {c.reason && <span className="block">Reason: {c.reason}</span>}
                   </span>
                 ))}
               </dd>

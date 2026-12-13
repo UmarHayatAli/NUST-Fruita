@@ -135,9 +135,10 @@ export async function getOrder(userId, orderId) {
     [orderId]
   );
 
-  // If the store moved the order to another slot, the customer sees from which one and when.
+  // If the store moved the order to another slot, the customer sees from which one, when
+  // and why (the reason is NULL for moves made before V110).
   const [slotChanges] = await pool.query(
-    `SELECT c.changed_at, DATE_FORMAT(s.slot_date, '%Y-%m-%d') AS date,
+    `SELECT c.changed_at, c.reason, DATE_FORMAT(s.slot_date, '%Y-%m-%d') AS date,
             TIME_FORMAT(s.start_time, '%H:%i') AS start_time,
             TIME_FORMAT(s.end_time, '%H:%i') AS end_time
      FROM order_slot_changes c JOIN delivery_slots s ON s.slot_id = c.old_slot_id
@@ -149,7 +150,11 @@ export async function getOrder(userId, orderId) {
   return {
     ...rest,
     slot: { date, start_time, end_time },
-    slot_changes: slotChanges.map(({ changed_at, ...from }) => ({ changed_at, from })),
+    slot_changes: slotChanges.map(({ changed_at, reason, ...from }) => ({
+      changed_at,
+      reason,
+      from,
+    })),
     items,
     history,
     rider_first_name: delivery?.rider_first_name ?? null,

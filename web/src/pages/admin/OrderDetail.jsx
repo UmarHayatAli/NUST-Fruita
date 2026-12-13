@@ -275,6 +275,11 @@ function OrderView({ order: o }) {
                   <span className="text-muted">
                     from {slotLabel(c.from)} to {slotLabel(c.to)} by {c.changed_by_name} ·{' '}
                     {when(c.changed_at)}
+                    {c.reason && (
+                      <span className="block">
+                        Reason: {c.reason} ({c.seen_at ? 'seen by the customer' : 'not seen yet'})
+                      </span>
+                    )}
                   </span>
                 </li>
               ))}
@@ -296,6 +301,7 @@ function Actions({ order: o }) {
   const [confirmCancel, setConfirmCancel] = useState(false);
   const [completing, setCompleting] = useState(false);
   const [reason, setReason] = useState('');
+  const [moveReason, setMoveReason] = useState('');
   const [slotId, setSlotId] = useState('');
 
   const active = o.deliveries.find((d) => ['ASSIGNED', 'PICKED_UP'].includes(d.delivery_status));
@@ -323,6 +329,7 @@ function Actions({ order: o }) {
       setCompleting(false);
       setReason('');
       setSlotId('');
+      setMoveReason('');
     },
     onError: (err) => {
       setDone(null);
@@ -404,8 +411,15 @@ function Actions({ order: o }) {
           className="space-y-2 border-t border-line pt-4"
           onSubmit={(e) => {
             e.preventDefault();
-            if (slotId)
-              run(() => rescheduleOrder(o.order_id, Number(slotId)), 'Moved to the new slot.');
+            if (!slotId) return;
+            if (moveReason.trim().length < 5) {
+              setError('Give the customer a reason of at least 5 characters.');
+              return;
+            }
+            run(
+              () => rescheduleOrder(o.order_id, Number(slotId), moveReason.trim()),
+              'Moved to the new slot. The customer gets a notification with your reason.'
+            );
           }}
         >
           <Select
@@ -420,11 +434,19 @@ function Actions({ order: o }) {
               </option>
             ))}
           </Select>
+          <Textarea
+            label="Reason (the customer sees this)"
+            rows={2}
+            maxLength={200}
+            value={moveReason}
+            onChange={(e) => setMoveReason(e.target.value)}
+            placeholder="For example: the rider could not reach you in time"
+          />
           <Button
             type="submit"
             variant="secondary"
             className="w-full"
-            disabled={!slotId}
+            disabled={!slotId || !moveReason.trim()}
             loading={busy}
           >
             Reschedule

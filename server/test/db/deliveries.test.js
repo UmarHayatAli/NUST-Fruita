@@ -236,8 +236,8 @@ describe('admin_assign_delivery against claim_order', () => {
 });
 
 describe('admin_reschedule_order (spec 5.5)', () => {
-  const move = (orderId, slotId) =>
-    conn.query('CALL admin_reschedule_order(?, ?, ?)', [orderId, slotId, ids.admin]);
+  const move = (orderId, slotId, reason = 'The rider was ill') =>
+    conn.query('CALL admin_reschedule_order(?, ?, ?, ?)', [orderId, slotId, reason, ids.admin]);
   const changes = async (orderId) =>
     (
       await conn.query(
@@ -274,6 +274,23 @@ describe('admin_reschedule_order (spec 5.5)', () => {
     await conn.query('CALL fail_delivery(?, ?, ?)', [deliveryId, riderId, 'Nobody at home']);
     await move(orderId, ids.slotLater);
     expect(await changes(orderId)).toHaveLength(1);
+  });
+
+  it('needs a reason, saves it and puts it in the customer notifications (D83)', async () => {
+    const orderId = await inSlot(ids.slotOff);
+    for (const reason of [null, '', '  abc   ']) {
+      await expectDbError(move(orderId, ids.slotLater, reason), 'ERR_VALIDATION');
+    }
+    expect(await changes(orderId)).toEqual([]);
+    await move(orderId, ids.slotLater, '  Heavy rain ');
+    expect(
+      await one(conn, 'SELECT reason, seen_at FROM v_customer_notifications WHERE order_id = ?', [
+        orderId,
+      ])
+    ).toEqual({ reason: 'Heavy rain', seen_at: null });
+    await expect(
+      conn.query("UPDATE order_slot_changes SET reason = 'abc' WHERE order_id = ?", [orderId])
+    ).rejects.toThrow('ck_slot_changes_reason');
   });
 
   it('moves an order to a free slot without a history row, and refuses a full slot', async () => {

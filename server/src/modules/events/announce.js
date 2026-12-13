@@ -51,6 +51,7 @@ async function announce(path, userId) {
   } else if (area === 'cart' || area === 'me') {
     send('me', user(userId));
     if (part === 'profile') send('orders', staff); // the name and phone they see
+    if (part === 'notifications') send('orders', admins); // "seen by the customer" (D83)
   } else if (area === 'auth') {
     if (part === 'register') send('orders', admins);
     if (part === 'change-password') send('me', user(userId));

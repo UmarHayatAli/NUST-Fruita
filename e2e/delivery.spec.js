@@ -167,3 +167,60 @@ test('flow 4: a delivery fails, the admin sees the alert and reassigns, another 
   await expect(admin.getByText(/Collected by Rider Two/)).toBeVisible();
   await expect(admin.getByText('Failed: Customer not answering')).toBeVisible(); // kept
 });
+
+test('the admin moves a failed order to another slot; the customer is told the new time and why (D83)', async ({
+  browser,
+}) => {
+  const customer = await loginAs(browser, 'sara@student.nust.edu.pk', 'customer');
+  const admin = await loginAs(browser, 'admin@fruita.local', 'admin');
+  const rider = await loginAs(browser, 'rider1@fruita.local', 'rider');
+  const reason = 'The rider could not find your block';
+
+  const id = await placeOrder(customer);
+  await confirmAndPack(admin, id);
+  await claimAndPickUp(rider, id);
+  await cardOf(rider, id).getByRole('button', { name: 'Mark failed' }).click();
+  const dialog = rider.getByRole('alertdialog');
+  await dialog.getByLabel('Reason').fill('Block not found');
+  await dialog.getByRole('button', { name: 'Mark failed' }).click();
+  await expect(cardOf(rider, id)).toHaveCount(0);
+
+  // The customer is on another page; the bell has nothing new.
+  await customer.goto('/shop');
+  await expect(customer.getByRole('button', { name: 'Notifications', exact: true })).toBeVisible();
+
+  await admin.goto(`/admin/orders/${id}`);
+  const select = admin.getByLabel('Move to another slot');
+  const option = select.locator('option').nth(1);
+  await expect(option).toHaveText(/left/);
+  const newSlot = (await option.innerText()).split(' · ')[0];
+  await select.selectOption(await option.getAttribute('value'));
+  const button = admin.getByRole('button', { name: 'Reschedule' });
+  await expect(button).toBeDisabled(); // no reason yet
+  await admin.getByLabel('Reason (the customer sees this)').fill(reason);
+  if (process.env.SHOTS) await admin.screenshot({ path: `${process.env.SHOTS}/admin.png` });
+  await button.click();
+  await expect(admin.getByText(/Moved to the new slot/)).toBeVisible();
+  await expect(admin.getByText(/not seen yet/)).toBeVisible();
+
+  // The badge appears without a reload.
+  const bell = customer.getByRole('button', { name: 'Notifications: 1 new' });
+  await expect(bell).toBeVisible({ timeout: 8_000 });
+  await bell.click();
+  const notice = customer.getByRole('link', {
+    name: new RegExp(`Order #${id}: new delivery time`),
+  });
+  await expect(notice).toContainText(newSlot);
+  await expect(notice).toContainText(`Reason: ${reason}`);
+  await expect(notice).toContainText('New');
+  await expect(customer.getByRole('button', { name: 'Notifications', exact: true })).toBeVisible();
+  await expect(admin.getByText(/seen by the customer/)).toBeVisible({ timeout: 8_000 });
+  if (process.env.SHOTS)
+    await customer.screenshot({
+      path: `${process.env.SHOTS}/bell-${customer.viewportSize().width}.png`,
+    });
+
+  await notice.click();
+  await expect(customer).toHaveURL(new RegExp(`/orders/${id}$`));
+  await expect(customer.getByText(`Reason: ${reason}`)).toBeVisible();
+});

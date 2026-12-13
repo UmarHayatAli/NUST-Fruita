@@ -10,5 +10,10 @@ export const updateAddress = (id, body) => api(`/me/addresses/${id}`, { method: 
 export const setDefaultAddress = (id) => api(`/me/addresses/${id}/default`, { method: 'POST' });
 export const deleteAddress = (id) => api(`/me/addresses/${id}`, { method: 'DELETE' });
 
+// The bell in the shop header (D83).
+export const getNotifications = () => api('/me/notifications');
+export const markNotificationsSeen = (up_to) =>
+  api('/me/notifications/seen', { method: 'POST', body: { up_to } });
+
 // Active hostels for the address form (public).
 export const getHostels = () => api('/catalog/hostels');

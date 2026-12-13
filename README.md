@@ -11,7 +11,7 @@ Database Systems semester project.
 
 ## Current status
 
-_Last updated: 2026-12-12 (everything is now on `main`; the landing page shows customer reviews; admin products have an Edit button). This section is updated after every step, so it always shows where
+_Last updated: 2026-12-13 (customers get a notification, with the reason, when the admin moves their order to another slot). This section is updated after every step, so it always shows where
 the project is._
 
 **Now:** Phases 1 to 9 are on `main`. Phases 1 to 6 came through pull requests #2 to #4;
@@ -33,7 +33,9 @@ the server with `npm run admin:reset-password`, and admins and riders now have "
 in their menu (D82). New on 2026-12-12: the landing page shows **What customers say** (the
 newest good reviews and the shop's average rating) instead of the "How it works" and hostel
 sections, and each row on the admin **Products** page has a small **Edit** button (clicking the
-name no longer opens the editor). Left in Phase 9: the test on a real phone. Next: Phase 10 (delivery).
+name no longer opens the editor). New on 2026-12-13: **slot change notifications**. When the admin
+moves an order to another slot, a reason is required, and the customer sees the new time, the old
+time and the reason in a **bell** in the shop header and on the order page (D83). Left in Phase 9: the test on a real phone. Next: Phase 10 (delivery).
 
 | Phase 6 step | What it adds                                                                                                                             | Status  |
 | ------------ | ---------------------------------------------------------------------------------------------------------------------------------------- | ------- |
@@ -76,7 +78,7 @@ npm test
 npm run dev
 ```
 
-`npm test` should end with `Tests 242 passed (242)`. Then open http://localhost:5173 for the landing page (click the small fruit
+`npm test` should end with `Tests 247 passed (247)`. Then open http://localhost:5173 for the landing page (click the small fruit
 buttons or the arrows in the first screen, then scroll down to the featured fruits and customer reviews) and http://localhost:5173/shop to browse
 the fruit (search, categories, filters, sorting, product pages). Log in as the admin and open
 **Orders** (confirm, pack, assign riders), **Products** (press **Edit** on a row) and **Categories** to add, edit, hide and restock fruit and upload pictures. Log in
@@ -110,7 +112,7 @@ addresses and cart (`server/src/modules/addresses/`, `server/src/modules/cart/`,
 | 1            | Database builder (`npm run db:migrate`, `npm run db:reset`) and the 17 tables (V010–V070) | ✅ Done   |
 | 2            | The 10 triggers (V080)                                                                    | ✅ Done   |
 | 3            | The 10 stored procedures (V085): place order, cancel, claim, pickup, code, fail, …        | ✅ Done   |
-| 4            | The 8 views (V090) for checkout slots, alerts and statistics                              | ✅ Done   |
+| 4            | The 8 views (V090) for checkout slots, alerts and statistics (a 9th came with V110)       | ✅ Done   |
 | 5            | Demo data: 25 fruits, 9 NUST hostels, test accounts, 30 orders                            | ✅ Done   |
 | 6            | Database tests (spec T07–T38)                                                             | ✅ Done   |
 | 7            | ERD picture, docs, merge into `main`                                                      | ✅ Merged |
@@ -121,6 +123,9 @@ Everything below marked "on `UmarHayatAli`" is now on `main` too (2026-12-12). I
 pulled for a while, run the [catch-up steps](#catch-up-to-where-umar-is) once: `git pull`,
 `npm install`, `npm run db:reset`.
 
+- 2026-12-13 (slot change notifications): a new database file, `V110` (two new columns in
+  `order_slot_changes`, one new view, one changed procedure). Run `npm run db:migrate` (keeps your
+  data), otherwise moving an order to another slot fails. Then start `npm run dev` again.
 - 2026-12-12 (on `main`): the landing page shows customer reviews (a new address,
   `/api/catalog/reviews/latest`), and admin products have an Edit button. Nothing to install and
   no database change: `git pull`, then start `npm run dev` again.
@@ -200,7 +205,7 @@ npm run db:reset
 This takes about 10 seconds. Good result, ending with:
 
 ```
-fruita: 12 migration(s) applied
+fruita: 13 migration(s) applied
   loaded S010__settings.sql
   S015 created admin admin@fruita.local
   ...
@@ -218,7 +223,7 @@ upcoming delivery slots and 30 orders in every status. The demo accounts are lis
 
 Open your connection, expand the **`fruita`** database, then **Tables**: you should see the 19
 tables plus `schema_migrations`. To count the triggers, stored procedures and views, run these
-in a query tab (they should print `10`, `10` and `8`):
+in a query tab (they should print `10`, `10` and `9`):
 
 ```sql
 SELECT COUNT(*) FROM information_schema.triggers WHERE trigger_schema = 'fruita';
@@ -240,11 +245,11 @@ SELECT * FROM v_low_stock;
 
 All files are in `db/`: the `V0xx` files in `db/migrations/`, the `S0xx` files in `db/seed/`, the scripts in `db/scripts/`.
 
-| Member  | Files to read                                                                                                                                                                                                                                                                                                                                                                     |
-| ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Umar    | `V050__slots_orders.sql`, `V060__payments_deliveries.sql`, `order_status_history` in `V070`; triggers `trg_orders_ai/au`, `trg_order_items_bi` in `V080`; all 10 procedures in `V085__procedures.sql`; views `v_available_slots`, `v_order_summary`, `v_delivered_orders`, `v_failed_needing_action`, `v_rider_deliveries` in `V090`; the demo orders in `scripts/seed-orders.js` |
-| Tehreem | `V030__catalog.sql`, `site_settings` in `V040`, `reviews` in `V070`; triggers `trg_products_bi/bu`, `trg_categories_bu`, `trg_reviews_bi` in `V080`; views `v_product_ratings`, `v_low_stock`, `v_product_sales_30d` in `V090__views.sql`; demo settings, categories and products in `seed/S010`, `S030`, `S040`                                                                  |
-| Aimen   | `V010__users_riders_hostels.sql`, `V020__addresses.sql`, `carts`, `cart_items`, `wishlist_items` in `V040`; triggers `trg_riders_bi`, `trg_cart_items_bi/bu` in `V080`; demo hostels in `seed/S020__hostels.sql`, demo accounts and addresses in `scripts/seed.js`                                                                                                                |
+| Member  | Files to read                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Umar    | `V050__slots_orders.sql`, `V060__payments_deliveries.sql`, `order_status_history` in `V070`; triggers `trg_orders_ai/au`, `trg_order_items_bi` in `V080`; all 10 procedures in `V085__procedures.sql`; views `v_available_slots`, `v_order_summary`, `v_delivered_orders`, `v_failed_needing_action`, `v_rider_deliveries` in `V090`; `V110__slot_change_notifications.sql` (view `v_customer_notifications`); the demo orders in `scripts/seed-orders.js` |
+| Tehreem | `V030__catalog.sql`, `site_settings` in `V040`, `reviews` in `V070`; triggers `trg_products_bi/bu`, `trg_categories_bu`, `trg_reviews_bi` in `V080`; views `v_product_ratings`, `v_low_stock`, `v_product_sales_30d` in `V090__views.sql`; demo settings, categories and products in `seed/S010`, `S030`, `S040`                                                                                                                                           |
+| Aimen   | `V010__users_riders_hostels.sql`, `V020__addresses.sql`, `carts`, `cart_items`, `wishlist_items` in `V040`; triggers `trg_riders_bi`, `trg_cart_items_bi/bu` in `V080`; demo hostels in `seed/S020__hostels.sql`, demo accounts and addresses in `scripts/seed.js`                                                                                                                                                                                         |
 
 Every table, trigger, procedure, view and seed file has comments explaining why it exists. Ask Umar about anything unclear.
 
@@ -314,14 +319,14 @@ The work is split by business area (spec section 16). Each person owns their are
 end: the tables, the triggers and procedures, the backend API and the pages. In the viva, each
 person explains their own area line by line.
 
-|                                 | Umar Hayat Ali                                                                                                                                                                          | Tehreem                                                                                                                      | Aimen                                                                              |
-| ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| **Area**                        | Orders and delivery                                                                                                                                                                     | Catalog and inventory                                                                                                        | Users, auth and cart                                                               |
-| **Tables**                      | `delivery_slots`, `orders`, `order_items`, `payments`, `deliveries`, `order_status_history`                                                                                             | `categories`, `products`, `reviews`, `site_settings`                                                                         | `users`, `riders`, `hostels`, `addresses`, `carts`, `cart_items`, `wishlist_items` |
-| **Triggers, procedures, views** | All 10 stored procedures, `trg_orders_ai/au`, `trg_order_items_bi`, views `v_available_slots`, `v_order_summary`, `v_delivered_orders`, `v_failed_needing_action`, `v_rider_deliveries` | `trg_products_bi/bu`, `trg_categories_bu`, `trg_reviews_bi`, views `v_product_ratings`, `v_low_stock`, `v_product_sales_30d` | `trg_riders_bi`, `trg_cart_items_bi/bu`                                            |
-| **Backend modules**             | orders, rider, admin orders/slots/stats/alerts                                                                                                                                          | catalog, admin products/categories/settings, reviews                                                                         | auth, me, addresses, cart, wishlist, admin users/riders/hostels                    |
-| **Pages**                       | checkout, my orders, rider portal, admin orders, slots, dashboard, statistics                                                                                                           | shop, product page, admin products, categories, settings, animated landing page                                              | login, register, profile, cart, wishlist, admin users, riders, hostels             |
-| **Extra role**                  | Team lead: setup, CI, merging                                                                                                                                                           | Landing page (Phase 8)                                                                                                       | Shared UI components (`web/src/components/ui`)                                     |
+|                                 | Umar Hayat Ali                                                                                                                                                                                                      | Tehreem                                                                                                                      | Aimen                                                                              |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| **Area**                        | Orders and delivery                                                                                                                                                                                                 | Catalog and inventory                                                                                                        | Users, auth and cart                                                               |
+| **Tables**                      | `delivery_slots`, `orders`, `order_items`, `payments`, `deliveries`, `order_status_history`                                                                                                                         | `categories`, `products`, `reviews`, `site_settings`                                                                         | `users`, `riders`, `hostels`, `addresses`, `carts`, `cart_items`, `wishlist_items` |
+| **Triggers, procedures, views** | All 10 stored procedures, `trg_orders_ai/au`, `trg_order_items_bi`, views `v_available_slots`, `v_order_summary`, `v_delivered_orders`, `v_failed_needing_action`, `v_rider_deliveries`, `v_customer_notifications` | `trg_products_bi/bu`, `trg_categories_bu`, `trg_reviews_bi`, views `v_product_ratings`, `v_low_stock`, `v_product_sales_30d` | `trg_riders_bi`, `trg_cart_items_bi/bu`                                            |
+| **Backend modules**             | orders, rider, admin orders/slots/stats/alerts                                                                                                                                                                      | catalog, admin products/categories/settings, reviews                                                                         | auth, me, addresses, cart, wishlist, admin users/riders/hostels                    |
+| **Pages**                       | checkout, my orders, rider portal, admin orders, slots, dashboard, statistics                                                                                                                                       | shop, product page, admin products, categories, settings, animated landing page                                              | login, register, profile, cart, wishlist, admin users, riders, hostels             |
+| **Extra role**                  | Team lead: setup, CI, merging                                                                                                                                                                                       | Landing page (Phase 8)                                                                                                       | Shared UI components (`web/src/components/ui`)                                     |
 
 **Shared by everyone:** `shared/` (validation rules and constants), and tests for your own area.
 

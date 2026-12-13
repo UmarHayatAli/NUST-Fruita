@@ -32,8 +32,8 @@ export const setOrderStatus = (id, status) =>
 export const adminCancelOrder = (id) => api(`/admin/orders/${id}/cancel`, { method: 'POST' });
 export const assignRider = (id, rider_id, current_delivery_id) =>
   api(`/admin/orders/${id}/assign`, { method: 'POST', body: { rider_id, current_delivery_id } });
-export const rescheduleOrder = (id, slot_id) =>
-  api(`/admin/orders/${id}/reschedule`, { method: 'POST', body: { slot_id } });
+export const rescheduleOrder = (id, slot_id, reason) =>
+  api(`/admin/orders/${id}/reschedule`, { method: 'POST', body: { slot_id, reason } });
 export const adminCompleteOrder = (id, reason) =>
   api(`/admin/orders/${id}/complete`, { method: 'POST', body: { reason } });
 

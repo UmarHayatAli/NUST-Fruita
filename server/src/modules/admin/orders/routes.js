@@ -50,7 +50,7 @@ adminOrderRoutes.post(
   '/:id/reschedule',
   validate({ ...byId, body: rescheduleSchema }),
   asyncRoute(async (req, res) =>
-    res.json(await service.reschedule(req.params.id, req.body.slot_id, admin(req)))
+    res.json(await service.reschedule(req.params.id, req.body, admin(req)))
   )
 );
 adminOrderRoutes.post(

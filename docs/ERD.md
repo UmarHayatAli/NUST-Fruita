@@ -202,6 +202,8 @@ erDiagram
         int new_slot_id FK
         int changed_by FK
         timestamp changed_at
+        varchar reason "what the customer is told (V110)"
+        timestamp seen_at "NULL = new notification"
     }
     PASSWORD_RESET_REQUESTS {
         int request_id PK

@@ -232,6 +232,7 @@ describe('assign and reassign (spec 5.3)', () => {
 });
 
 describe('reschedule (spec 5.5)', () => {
+  const WHY = 'The rider was ill';
   const freeSlot = async (excludeSlot) => {
     const [[s]] = await pool.query(
       'SELECT slot_id FROM v_available_slots WHERE slot_id <> ? ORDER BY remaining DESC LIMIT 1',
@@ -257,7 +258,7 @@ describe('reschedule (spec 5.5)', () => {
     await pool.query('UPDATE orders SET slot_id = ? WHERE order_id = ?', [slot.insertId, id]);
     expect((await admin.get(url(id))).body.can_reschedule).toBe(false);
     const to = await freeSlot(slot.insertId);
-    const refused = await admin.post(url(id, 'reschedule')).send({ slot_id: to });
+    const refused = await admin.post(url(id, 'reschedule')).send({ slot_id: to, reason: WHY });
     expect(refused.status).toBe(409);
     expect(refused.body.error.code).toBe('ERR_BAD_TRANSITION');
 
@@ -265,9 +266,9 @@ describe('reschedule (spec 5.5)', () => {
       slot.insertId,
     ]);
     expect((await admin.get(url(id))).body.can_reschedule).toBe(true);
-    const moved = await admin.post(url(id, 'reschedule')).send({ slot_id: to });
+    const moved = await admin.post(url(id, 'reschedule')).send({ slot_id: to, reason: WHY });
     expect(moved.body.slot_changes).toMatchObject([
-      { changed_by_name: expect.any(String), from: { start_time: '06:00' } },
+      { changed_by_name: expect.any(String), reason: WHY, from: { start_time: '06:00' } },
     ]);
   });
 
@@ -280,7 +281,7 @@ describe('reschedule (spec 5.5)', () => {
       [id]
     );
     const to = await freeSlot(from);
-    const res = await admin.post(url(id, 'reschedule')).send({ slot_id: to });
+    const res = await admin.post(url(id, 'reschedule')).send({ slot_id: to, reason: WHY });
     expect(res.status).toBe(200);
     expect(res.body.slot_id).toBe(to);
     expect(res.body.history).toHaveLength(rows);
@@ -296,9 +297,12 @@ describe('reschedule (spec 5.5)', () => {
     await missSlot(id);
     await missSlot(other);
     expect(
-      (await admin.post(url(other, 'reschedule')).send({ slot_id: full.insertId })).status
+      (await admin.post(url(other, 'reschedule')).send({ slot_id: full.insertId, reason: WHY }))
+        .status
     ).toBe(200);
-    const toFull = await admin.post(url(id, 'reschedule')).send({ slot_id: full.insertId });
+    const toFull = await admin
+      .post(url(id, 'reschedule'))
+      .send({ slot_id: full.insertId, reason: WHY });
     expect(toFull.body.error.code).toBe('ERR_SLOT_FULL');
     const [[past]] = await pool.query(
       'SELECT MAX(slot_id) AS slot_id FROM delivery_slots WHERE slot_date < CURDATE()'
@@ -309,14 +313,85 @@ describe('reschedule (spec 5.5)', () => {
     );
     expect(past.slot_id).not.toBe(current);
     expect(
-      (await admin.post(url(id, 'reschedule')).send({ slot_id: past.slot_id })).body.error.code
+      (await admin.post(url(id, 'reschedule')).send({ slot_id: past.slot_id, reason: WHY })).body
+        .error.code
     ).toBe('ERR_SLOT_UNAVAILABLE');
     const held = await orderWhere(
       "EXISTS (SELECT 1 FROM deliveries d WHERE d.order_id = o.order_id AND d.delivery_status = 'ASSIGNED')"
     );
     expect(
-      (await admin.post(url(held, 'reschedule')).send({ slot_id: full.insertId })).status
+      (await admin.post(url(held, 'reschedule')).send({ slot_id: full.insertId, reason: WHY }))
+        .status
     ).toBe(409);
+  });
+});
+
+// D83: the customer is told about the new slot and the reason.
+describe('slot change notifications', () => {
+  const REASON = 'Heavy rain, riders could not go out';
+  const bell = async (agent) => (await agent.get('/api/me/notifications')).body;
+  let customer;
+  let orderId;
+  let to;
+
+  beforeAll(async () => {
+    const userId = await insertUser({ email: 'moved@x.com' });
+    await insertUser({ email: 'other@x.com' });
+    customer = await loggedIn('moved@x.com');
+    orderId = await orderWhere("o.order_status = 'CONFIRMED'");
+    await pool.query(
+      `UPDATE orders SET user_id = ?,
+         slot_id = (SELECT MIN(slot_id) FROM delivery_slots WHERE slot_date < CURDATE())
+       WHERE order_id = ?`,
+      [userId, orderId]
+    );
+    await pool.query('DELETE FROM order_slot_changes WHERE order_id = ?', [orderId]);
+    [[{ slot_id: to }]] = await pool.query(
+      'SELECT slot_id FROM v_available_slots ORDER BY remaining DESC LIMIT 1'
+    );
+  });
+
+  it('a move needs a reason of at least 5 characters', async () => {
+    for (const reason of [undefined, '', '    a    ']) {
+      const res = await admin.post(url(orderId, 'reschedule')).send({ slot_id: to, reason });
+      expect(res.status).toBe(422);
+    }
+    expect(await bell(customer)).toEqual({ unseen: 0, data: [] });
+  });
+
+  it('the customer sees the new slot, the old slot and the reason, without the admin name', async () => {
+    const moved = await admin
+      .post(url(orderId, 'reschedule'))
+      .send({ slot_id: to, reason: `  ${REASON} ` });
+    expect(moved.status).toBe(200);
+    expect(moved.body.slot_changes).toMatchObject([{ reason: REASON, seen_at: null }]);
+
+    const { unseen, data } = await bell(customer);
+    expect(unseen).toBe(1);
+    expect(data).toHaveLength(1);
+    expect(data[0]).toMatchObject({ order_id: orderId, reason: REASON, seen: false });
+    expect(data[0].to).toEqual(moved.body.slot);
+    expect(data[0].from).toEqual(moved.body.slot_changes[0].from);
+    expect(JSON.stringify(data)).not.toContain(moved.body.slot_changes[0].changed_by_name);
+    const page = await customer.get(`/api/orders/${orderId}`);
+    expect(page.body.slot_changes).toMatchObject([{ reason: REASON }]);
+  });
+
+  it('only the customer of the order sees it and can mark it as seen', async () => {
+    const other = await loggedIn('other@x.com');
+    const id = (await bell(customer)).data[0].change_id;
+    expect(await bell(other)).toEqual({ unseen: 0, data: [] });
+    expect((await other.post('/api/me/notifications/seen').send({ up_to: id })).status).toBe(204);
+    expect((await bell(customer)).unseen).toBe(1);
+    expect((await client().get('/api/me/notifications')).status).toBe(401);
+
+    // One that the page has not shown yet stays new.
+    if (id > 1) await customer.post('/api/me/notifications/seen').send({ up_to: id - 1 });
+    expect((await bell(customer)).unseen).toBe(1);
+    expect((await customer.post('/api/me/notifications/seen').send({})).status).toBe(422);
+    await customer.post('/api/me/notifications/seen').send({ up_to: id });
+    expect(await bell(customer)).toMatchObject({ unseen: 0, data: [{ seen: true }] });
+    expect((await admin.get(url(orderId))).body.slot_changes[0].seen_at).not.toBeNull();
   });
 });
 

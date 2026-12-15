@@ -146,6 +146,13 @@ export default function ResetRequests() {
       >
         {dialog?.approve ? (
           <>
+            {r && !r.phone_matches && (
+              <>
+                <strong>
+                  The phone they typed ({r.typed_phone}) is not the one on the account.
+                </strong>{' '}
+              </>
+            )}
             Approve only if they sent you the code <strong>{r?.request_code}</strong> from{' '}
             {r?.phone}. Their old password stops working, and a temporary password appears on the
             device that asked.
@@ -176,7 +183,18 @@ function WaitingCard({ request, onApprove, onReject }) {
               </span>
             )}
             {request.account_status === 'BLOCKED' && <StatusBadge status="BLOCKED" />}
+            {!request.phone_matches && (
+              <span className="rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-semibold text-red-800">
+                Phone does not match the account
+              </span>
+            )}
           </div>
+          {!request.phone_matches && (
+            <p className="text-sm text-red-800">
+              They typed {request.typed_phone}. Approve only if the code comes on WhatsApp from the
+              number on the account, below. If nobody writes from it, reject.
+            </p>
+          )}
           <p className="break-words text-sm text-muted">{request.email}</p>
           <a
             href={waLink(request.phone)}

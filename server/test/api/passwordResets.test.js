@@ -59,9 +59,8 @@ describe('password reset requests (D81)', () => {
     expect(await status(first.token)).toEqual({ status: 'PENDING' });
   });
 
-  it('answers a wrong phone, an unknown email and an admin the same way, and stores nothing', async () => {
+  it('answers a wrong phone, an unknown email and an admin the same way; only the wrong phone is stored, marked (D86)', async () => {
     for (const [email, phone] of [
-      ['sara@x.com', '03119999999'],
       ['nobody@x.com', '03001234567'],
       ['admin@x.com', '03001234567'], // admins use the rescue command (D82)
     ]) {
@@ -229,6 +228,24 @@ describe('password reset requests (D81)', () => {
       .send({ email: 'rider@x.com', password: temp });
     expect(login.status).toBe(200);
     expect(login.body.user).toMatchObject({ role: 'RIDER', must_change_password: true });
+  });
+
+  it('a wrong phone still reaches the admin, marked, with the typed number (D86)', async () => {
+    const reply = await ask('other@x.com', '03000000000');
+    const request = await openFor('other@x.com');
+    expect(request).toMatchObject({
+      request_code: reply.request_code,
+      phone_matches: false,
+      typed_phone: '03000000000',
+      phone: '03001234567',
+    });
+    expect(await status(reply.token)).toEqual({ status: 'PENDING' });
+    // The right number, even written another way, matches.
+    const again = await ask('other@x.com', '+923001234567');
+    expect(await openFor('other@x.com')).toMatchObject({
+      request_code: again.request_code,
+      phone_matches: true,
+    });
   });
 });
 

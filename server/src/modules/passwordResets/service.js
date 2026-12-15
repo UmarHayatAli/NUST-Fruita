@@ -62,8 +62,10 @@ export async function closeOpenRequests(db, userId, statuses = ['PENDING', 'APPR
 }
 
 // POST /api/auth/reset-requests. The reply is the same whether or not the email and phone
-// belong to a customer or rider, so nobody can find out which accounts exist. Only a match is
-// stored. Admin accounts are never reset this way (spec 10.9): they use the rescue command (D82).
+// belong to a customer or rider, so nobody can find out which accounts exist. A request for a
+// customer or rider is stored even when the phone is wrong, marked phone_matches = FALSE, so the
+// admin sees it with a warning (D86); an unknown email stores nothing. Admin accounts are never
+// reset this way (spec 10.9): they use the rescue command (D82).
 export async function requestReset({ email, phone }) {
   const token = randomBytes(32).toString('base64url');
   const code = Array.from({ length: 4 }, () => CODE_CHARS[randomInt(CODE_CHARS.length)]).join('');
@@ -71,15 +73,17 @@ export async function requestReset({ email, phone }) {
     "SELECT user_id, phone FROM users WHERE email = ? AND role IN ('CUSTOMER', 'RIDER')",
     [email]
   );
-  if (user && digits(user.phone) === digits(phone)) {
+  if (user) {
+    const matches = digits(user.phone) === digits(phone);
     await inTransaction(async (conn) => {
       // The account is locked first, so two requests at once cannot both stay open.
       await conn.query('SELECT user_id FROM users WHERE user_id = ? FOR UPDATE', [user.user_id]);
       await closeOpenRequests(conn, user.user_id, ['PENDING']); // asking again replaces it
       await conn.query(
-        `INSERT INTO password_reset_requests (user_id, token_hash, request_code, expires_at)
-         VALUES (?, ?, ?, NOW() + INTERVAL ? DAY)`,
-        [user.user_id, hashToken(token), code, WAIT_DAYS]
+        `INSERT INTO password_reset_requests
+           (user_id, token_hash, request_code, expires_at, typed_phone, phone_matches)
+         VALUES (?, ?, ?, NOW() + INTERVAL ? DAY, ?, ?)`,
+        [user.user_id, hashToken(token), code, WAIT_DAYS, phone, matches]
       );
     });
   }
@@ -116,7 +120,7 @@ export async function listRequests() {
   const open = "r.status = 'PENDING' AND r.expires_at > NOW()";
   const [rows] = await pool.query(
     `SELECT r.request_id, r.request_code, r.status, r.requested_at, r.handled_at, r.expires_at,
-            (${open}) AS is_open, u.user_id, u.full_name, u.email, u.phone, u.role,
+            (${open}) AS is_open, r.typed_phone, r.phone_matches, u.user_id, u.full_name, u.email, u.phone, u.role,
             u.status AS account_status, a.full_name AS handled_by_name
      FROM password_reset_requests r
      JOIN users u ON u.user_id = r.user_id
@@ -127,6 +131,7 @@ export async function listRequests() {
   );
   const requests = rows.map(({ is_open: isOpen, ...r }) => ({
     ...r,
+    phone_matches: Boolean(r.phone_matches),
     state: r.status === 'PENDING' ? (isOpen ? 'WAITING' : 'EXPIRED') : r.status,
   }));
   return {

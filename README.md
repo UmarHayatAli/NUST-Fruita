@@ -42,7 +42,8 @@ the admin counts the cash and presses **Received**, which saves the handover wit
 The rider's new **My cash** page shows what they hold, what they handed over today and in total,
 and every handover. The dashboard warns about cash held since an earlier day, and rider statistics
 now count cash on the day it was collected (D84). Also new: a customer whose reset request got
-no answer for a day (for example after a wrong phone number) can **Ask again** (D85). Left in Phase 9: the test on a real phone. Next: Phase 10 (delivery).
+no answer for a day (for example after a wrong phone number) can **Ask again** (D85), and a request with a wrong phone number now reaches the admin, marked in
+red (D86). Left in Phase 9: the test on a real phone. Next: Phase 10 (delivery).
 
 | Phase 6 step | What it adds                                                                                                                             | Status  |
 | ------------ | ---------------------------------------------------------------------------------------------------------------------------------------- | ------- |
@@ -130,6 +131,9 @@ Everything below marked "on `UmarHayatAli`" is now on `main` too (2026-12-12). I
 pulled for a while, run the [catch-up steps](#catch-up-to-where-umar-is) once: `git pull`,
 `npm install`, `npm run db:reset`.
 
+- 2026-12-15 (reset requests with a wrong phone): a new database file, `V130` (two new columns in
+  `password_reset_requests`). Run `npm run db:migrate` (keeps your data), then start `npm run dev`
+  again.
 - 2026-12-15 (cash with riders): a new database file, `V120` (one new table, `cash_handovers`, a
   new column in `payments`, one view, one procedure, one trigger). Run `npm run db:migrate` (keeps
   your data), otherwise the new pages fail. Then start `npm run dev` again.
@@ -215,7 +219,7 @@ npm run db:reset
 This takes about 10 seconds. Good result, ending with:
 
 ```
-fruita: 14 migration(s) applied
+fruita: 15 migration(s) applied
   loaded S010__settings.sql
   S015 created admin admin@fruita.local
   ...

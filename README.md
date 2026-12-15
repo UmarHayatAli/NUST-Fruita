@@ -41,7 +41,8 @@ the shop. The admin's new **Cash with riders** page shows what each rider holds,
 the admin counts the cash and presses **Received**, which saves the handover with the admin's name.
 The rider's new **My cash** page shows what they hold, what they handed over today and in total,
 and every handover. The dashboard warns about cash held since an earlier day, and rider statistics
-now count cash on the day it was collected (D84). Left in Phase 9: the test on a real phone. Next: Phase 10 (delivery).
+now count cash on the day it was collected (D84). Also new: a customer whose reset request got
+no answer for a day (for example after a wrong phone number) can **Ask again** (D85). Left in Phase 9: the test on a real phone. Next: Phase 10 (delivery).
 
 | Phase 6 step | What it adds                                                                                                                             | Status  |
 | ------------ | ---------------------------------------------------------------------------------------------------------------------------------------- | ------- |

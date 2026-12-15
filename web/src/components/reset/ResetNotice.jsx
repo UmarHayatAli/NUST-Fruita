@@ -10,6 +10,10 @@ import { clearResetRequest, useResetRequest } from '../../auth/resetRequest.js';
 import { waLink } from '../orders/contact.js';
 import { Button, buttonClass } from '../ui/Button.jsx';
 
+// A waiting request can be asked again after a day (D85): if nothing came by then, the email or
+// phone number was probably typed wrong. Before that, the shop may simply not have answered yet.
+const ASK_AGAIN_AFTER = 24 * 60 * 60 * 1000;
+
 const when = (iso) =>
   new Intl.DateTimeFormat('en-PK', { weekday: 'short', hour: 'numeric', minute: '2-digit' }).format(
     new Date(iso)
@@ -89,6 +93,13 @@ export function ResetNotice({ onAskAgain, showLogin = true }) {
         <p className="mt-3 text-sm text-muted">
           Your temporary password appears here once the shop resets it. No need to refresh.
         </p>
+        <p className="mt-3 text-sm text-muted">
+          {Date.now() >= request.askedAt + ASK_AGAIN_AFTER
+            ? 'Still nothing after a day? You may have typed a wrong email or phone number. Check them and ask again.'
+            : `Typed a wrong email or phone number? You can ask again from ${when(
+                new Date(request.askedAt + ASK_AGAIN_AFTER).toISOString()
+              )}.`}
+        </p>
       </>
     );
     actions = whatsapp && (
@@ -102,6 +113,14 @@ export function ResetNotice({ onAskAgain, showLogin = true }) {
         WhatsApp the shop
       </a>
     );
+    if (Date.now() >= request.askedAt + ASK_AGAIN_AFTER) {
+      actions = (
+        <>
+          {actions}
+          {again}
+        </>
+      );
+    }
   } else if (status === 'APPROVED') {
     title = 'Your password was reset';
     body = (

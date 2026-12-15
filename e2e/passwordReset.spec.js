@@ -76,3 +76,30 @@ test('the shop resets a forgotten password; it shows on the device that asked (D
   await expect(guest).toHaveURL(/\/shop$/);
   expect(await guest.evaluate(() => localStorage.getItem('fruita.passwordReset'))).toBeNull();
 });
+
+test('a waiting request can be asked again after a day, e.g. after a wrong phone number (D85)', async ({
+  page,
+}) => {
+  // The phone number is wrong, so nothing reaches the shop; the page still says it is waiting.
+  await page.goto('/forgot-password');
+  await page.getByLabel('Email').fill('sara@student.nust.edu.pk');
+  await page.getByLabel('Phone number on your account').fill('03000000000');
+  await page.getByRole('button', { name: 'Ask for a reset' }).click();
+  await expect(page.getByText('Waiting for the shop')).toBeVisible();
+  await expect(page.getByText(/You can ask again from/)).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Ask again' })).toHaveCount(0);
+
+  // A day later (the saved request is moved back 25 hours), Ask again appears.
+  await page.evaluate(() => {
+    const saved = JSON.parse(localStorage.getItem('fruita.passwordReset'));
+    saved.askedAt -= 25 * 60 * 60 * 1000;
+    localStorage.setItem('fruita.passwordReset', JSON.stringify(saved));
+  });
+  await page.reload();
+  await expect(page.getByText(/Still nothing after a day\?/)).toBeVisible();
+  await page.getByRole('button', { name: 'Ask again' }).click();
+
+  // The empty form is back, so the right details can be sent.
+  await expect(page.getByRole('button', { name: 'Ask for a reset' })).toBeVisible();
+  await expect(page.getByLabel('Email')).toHaveValue('');
+});

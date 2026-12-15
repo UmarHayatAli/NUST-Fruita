@@ -10,6 +10,7 @@ import {
 } from '@fruita/shared';
 import { validate } from '../../middleware/validate.js';
 import { asyncRoute } from '../../utils/asyncRoute.js';
+import { riderCash } from '../admin/cash/service.js';
 import * as service from './service.js';
 
 export const riderRoutes = Router();
@@ -67,4 +68,8 @@ riderRoutes.get(
   '/me/stats',
   validate({ query: dateRangeQuerySchema }),
   asyncRoute(async (req, res) => res.json(await service.getStats(me(req), req.query)))
+);
+riderRoutes.get(
+  '/me/cash',
+  asyncRoute(async (req, res) => res.json(await riderCash(me(req))))
 );

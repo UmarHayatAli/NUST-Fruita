@@ -3,6 +3,7 @@
 import { Router } from 'express';
 import { asyncRoute } from '../../utils/asyncRoute.js';
 import { getAlerts } from './alerts/service.js';
+import { adminCashRoutes } from './cash/routes.js';
 import { adminCategoryRoutes } from './categories/routes.js';
 import { getDashboard } from './dashboard/service.js';
 import { adminHostelRoutes } from './hostels/routes.js';
@@ -26,6 +27,7 @@ adminRoutes.use('/reset-requests', adminResetRoutes);
 adminRoutes.use('/hostels', adminHostelRoutes);
 adminRoutes.use('/slots', adminSlotRoutes);
 adminRoutes.use('/stats', adminStatsRoutes);
+adminRoutes.use('/cash', adminCashRoutes);
 adminRoutes.use(adminSettingsRoutes); // /settings and /featured
 adminRoutes.get(
   '/dashboard',

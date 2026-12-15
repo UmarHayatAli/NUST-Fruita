@@ -14,6 +14,7 @@ const ITEMS = [
   { to: '/admin/hostels', label: 'Hostels' },
   { to: '/admin/slots', label: 'Delivery slots' },
   { to: '/admin/riders', label: 'Riders' },
+  { to: '/admin/cash', label: 'Cash with riders' },
   { to: '/admin/users', label: 'Users' },
   { to: '/admin/reset-requests', label: 'Password resets' },
   { to: '/admin/stats', label: 'Statistics' },

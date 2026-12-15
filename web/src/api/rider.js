@@ -14,3 +14,4 @@ export const getRiderMe = () => api('/rider/me');
 export const setAvailability = (is_available) =>
   api('/rider/me', { method: 'PATCH', body: { is_available } });
 export const getRiderStats = (params) => api(`/rider/me/stats${toQuery(params)}`);
+export const getMyCash = () => api('/rider/me/cash');

@@ -57,7 +57,20 @@ export default function Stats() {
         </dl>
       )}
       <p className="text-sm text-muted">
-        {range.from || range.to ? 'For the chosen dates.' : 'Since you started.'}
+        {range.from || range.to ? (
+          <>
+            For the chosen dates.{' '}
+            <button
+              type="button"
+              className="min-h-11 font-medium text-brand hover:underline"
+              onClick={() => setRange({ from: '', to: '' })}
+            >
+              Show my full history
+            </button>
+          </>
+        ) : (
+          'Your full history, since you started. Pick dates to see one day or a week.'
+        )}
       </p>
     </div>
   );

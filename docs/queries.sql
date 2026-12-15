@@ -56,24 +56,30 @@ GROUP BY h.hostel_id, h.hostel_name
 ORDER BY orders_count DESC, h.hostel_name;
 
 -- Q6. Rider statistics: delivered, failed, cash and average minutes from pickup to delivery.
--- LEFT JOIN with the range in ON keeps riders who had no delivery.
+-- Each number counts on its own day (D84): a delivery on its delivery day, a failure on its
+-- pickup day, cash on the day it was collected. Riders with nothing are listed with zeros.
 SELECT u.user_id AS rider_id, u.full_name AS rider_name,
-       COUNT(IF(v.delivery_status = 'DELIVERED', 1, NULL)) AS delivered,
-       COUNT(IF(v.delivery_status = 'FAILED', 1, NULL)) AS failed,
-       COALESCE(SUM(IF(v.delivery_status = 'DELIVERED', v.total_amount, NULL)), 0) AS cash_collected,
-       ROUND(AVG(IF(v.delivery_status = 'DELIVERED', v.minutes_to_deliver, NULL)), 1) AS avg_minutes
+       (SELECT COUNT(*) FROM v_rider_deliveries v WHERE v.rider_id = r.rider_id
+        AND v.delivery_status = 'DELIVERED'
+        AND v.delivered_at >= @from_day AND v.delivered_at < DATE_ADD(@to_day, INTERVAL 1 DAY)) AS delivered,
+       (SELECT COUNT(*) FROM v_rider_deliveries v WHERE v.rider_id = r.rider_id
+        AND v.delivery_status = 'FAILED'
+        AND v.picked_up_at >= @from_day AND v.picked_up_at < DATE_ADD(@to_day, INTERVAL 1 DAY)) AS failed,
+       (SELECT COALESCE(SUM(p.amount), 0) FROM payments p WHERE p.collected_by = r.rider_id
+        AND p.status = 'COLLECTED'
+        AND p.collected_at >= @from_day AND p.collected_at < DATE_ADD(@to_day, INTERVAL 1 DAY)) AS cash_collected,
+       (SELECT ROUND(AVG(v.minutes_to_deliver), 1) FROM v_rider_deliveries v
+        WHERE v.rider_id = r.rider_id AND v.delivery_status = 'DELIVERED'
+        AND v.delivered_at >= @from_day AND v.delivered_at < DATE_ADD(@to_day, INTERVAL 1 DAY)) AS avg_minutes
 FROM riders r
 JOIN users u ON u.user_id = r.rider_id
-LEFT JOIN v_rider_deliveries v ON v.rider_id = r.rider_id
-     AND v.assigned_at >= @from_day AND v.assigned_at < DATE_ADD(@to_day, INTERVAL 1 DAY)
-GROUP BY u.user_id, u.full_name
 ORDER BY delivered DESC, u.full_name;
 
 -- Q7. The delivered orders of one rider (here: the first rider).
 SELECT order_id, delivered_at, total_amount, minutes_to_deliver
 FROM v_rider_deliveries
 WHERE rider_id = (SELECT MIN(rider_id) FROM riders) AND delivery_status = 'DELIVERED'
-  AND assigned_at >= @from_day AND assigned_at < DATE_ADD(@to_day, INTERVAL 1 DAY)
+  AND delivered_at >= @from_day AND delivered_at < DATE_ADD(@to_day, INTERVAL 1 DAY)
 ORDER BY delivered_at DESC;
 
 -- ------------------------------------------------------------------------------------
@@ -159,3 +165,20 @@ JOIN order_items oi ON oi.order_id = o.order_id
 JOIN payments p ON p.order_id = o.order_id
 GROUP BY o.order_id, o.total_amount, p.amount
 HAVING o.total_amount <> lines_total OR o.total_amount <> p.amount;
+
+-- ------------------------------------------------------------------------------------
+-- Cash with riders (D84)
+-- ------------------------------------------------------------------------------------
+
+-- Q19. What each rider collected, handed over and still holds, most held first.
+SELECT rider_name, collected_total, handed_over_total, holding_amount, holding_orders, holding_since
+FROM v_rider_cash
+ORDER BY holding_amount DESC, rider_name;
+
+-- Q20. Handovers of the last 30 days, with the admin who received each one.
+SELECT h.received_at, r.full_name AS rider_name, h.amount, h.orders_count, a.full_name AS received_by
+FROM cash_handovers h
+JOIN users r ON r.user_id = h.rider_id
+JOIN users a ON a.user_id = h.received_by
+WHERE h.received_at >= CURDATE() - INTERVAL 30 DAY
+ORDER BY h.received_at DESC;

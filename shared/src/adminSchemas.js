@@ -125,3 +125,12 @@ export const topProductsQuerySchema = z
     path: ['to'],
     message: '"To" must be on or after "From"',
   });
+
+// POST /api/admin/cash/riders/:id/receive (D84): the amount the admin saw and counted. The
+// database refuses it if the rider's held cash has changed since (ERR_CASH_CHANGED).
+export const cashReceiveSchema = z.object({
+  expected_amount: z.coerce
+    .number({ invalid_type_error: 'Give the amount you counted' })
+    .positive('Give the amount you counted')
+    .max(99999999.99),
+});

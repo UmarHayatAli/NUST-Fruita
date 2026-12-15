@@ -75,3 +75,8 @@ export const getDashboard = () => api('/admin/dashboard');
 export const getSettings = () => api('/admin/settings');
 export const saveSetting = (key, value) => put(`/admin/settings/${key}`, { value });
 export const saveFeatured = (product_ids) => put('/admin/featured', { product_ids });
+// Cash with riders (D84)
+export const getCash = () => api('/admin/cash');
+export const getRiderCash = (id) => api(`/admin/cash/riders/${id}`);
+export const receiveRiderCash = (id, expected_amount) =>
+  post(`/admin/cash/riders/${id}/receive`, { expected_amount });

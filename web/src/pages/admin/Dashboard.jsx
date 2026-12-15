@@ -102,6 +102,7 @@ function Panel({ title, count, children, to, linkText }) {
 }
 
 const askedAt = new Intl.DateTimeFormat('en-PK', { dateStyle: 'medium', timeStyle: 'short' });
+const heldSince = new Intl.DateTimeFormat('en-PK', { dateStyle: 'medium' });
 
 const orderLink = (id) => (
   <Link to={`/admin/orders/${id}`} className="font-medium text-brand hover:underline">
@@ -111,7 +112,7 @@ const orderLink = (id) => (
 
 function Notifications({ alerts }) {
   return (
-    <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+    <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
       <Panel
         title="New orders"
         count={alerts.new_orders_count}
@@ -164,6 +165,19 @@ function Notifications({ alerts }) {
           <li key={r.request_id}>
             {r.full_name}
             {r.role === 'RIDER' && ' (rider)'}, asked {askedAt.format(new Date(r.requested_at))}
+          </li>
+        ))}
+      </Panel>
+      <Panel
+        title="Cash not handed over"
+        count={alerts.cash_held.length}
+        to="/admin/cash"
+        linkText="Cash with riders"
+      >
+        {alerts.cash_held.map((r) => (
+          <li key={r.rider_id}>
+            {r.rider_name} holds {formatRs(r.holding_amount)}, since{' '}
+            {heldSince.format(new Date(r.holding_since))}
           </li>
         ))}
       </Panel>

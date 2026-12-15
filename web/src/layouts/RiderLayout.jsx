@@ -8,6 +8,7 @@ import { FullPageSkeleton } from '../components/ui/Skeleton.jsx';
 const ITEMS = [
   { to: '/rider', label: 'Available', end: true },
   { to: '/rider/deliveries', label: 'My deliveries' },
+  { to: '/rider/cash', label: 'My cash' },
   { to: '/rider/stats', label: 'My stats' },
 ];
 

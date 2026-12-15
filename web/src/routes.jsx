@@ -41,6 +41,8 @@ const Available = lazy(() => import('./pages/rider/Available.jsx'));
 const Deliveries = lazy(() => import('./pages/rider/Deliveries.jsx'));
 const EnterCode = lazy(() => import('./pages/rider/EnterCode.jsx'));
 const RiderStats = lazy(() => import('./pages/rider/Stats.jsx'));
+const RiderCash = lazy(() => import('./pages/rider/Cash.jsx'));
+const Cash = lazy(() => import('./pages/admin/Cash.jsx'));
 const Dashboard = lazy(() => import('./pages/admin/Dashboard.jsx'));
 const Stats = lazy(() => import('./pages/admin/Stats.jsx'));
 
@@ -110,6 +112,7 @@ export const router = createBrowserRouter([
       { path: 'deliveries', element: <Deliveries /> },
       { path: 'deliveries/:id/complete', element: <EnterCode /> },
       { path: 'stats', element: <RiderStats /> },
+      { path: 'cash', element: <RiderCash /> },
     ],
   },
   {
@@ -131,6 +134,7 @@ export const router = createBrowserRouter([
       { path: 'hostels', element: <Hostels /> },
       { path: 'slots', element: <Slots /> },
       { path: 'riders', element: <Riders /> },
+      { path: 'cash', element: <Cash /> },
       { path: 'users', element: <Users /> },
       { path: 'users/:id', element: <UserDetail /> },
       { path: 'reset-requests', element: <ResetRequests /> },

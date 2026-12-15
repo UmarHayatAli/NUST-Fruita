@@ -11,7 +11,7 @@ Database Systems semester project.
 
 ## Current status
 
-_Last updated: 2026-12-13 (customers get a notification, with the reason, when the admin moves their order to another slot). This section is updated after every step, so it always shows where
+_Last updated: 2026-12-15 (riders hand their collected cash over to the admin, and both see what is still held). This section is updated after every step, so it always shows where
 the project is._
 
 **Now:** Phases 1 to 9 are on `main`. Phases 1 to 6 came through pull requests #2 to #4;
@@ -35,7 +35,13 @@ newest good reviews and the shop's average rating) instead of the "How it works"
 sections, and each row on the admin **Products** page has a small **Edit** button (clicking the
 name no longer opens the editor). New on 2026-12-13: **slot change notifications**. When the admin
 moves an order to another slot, a reason is required, and the customer sees the new time, the old
-time and the reason in a **bell** in the shop header and on the order page (D83). Left in Phase 9: the test on a real phone. Next: Phase 10 (delivery).
+time and the reason in a **bell** in the shop header and on the order page (D83). New on 2026-12-15:
+**cash with riders**. A rider holds the cash of every order they delivered until they bring it to
+the shop. The admin's new **Cash with riders** page shows what each rider holds, order by order;
+the admin counts the cash and presses **Received**, which saves the handover with the admin's name.
+The rider's new **My cash** page shows what they hold, what they handed over today and in total,
+and every handover. The dashboard warns about cash held since an earlier day, and rider statistics
+now count cash on the day it was collected (D84). Left in Phase 9: the test on a real phone. Next: Phase 10 (delivery).
 
 | Phase 6 step | What it adds                                                                                                                             | Status  |
 | ------------ | ---------------------------------------------------------------------------------------------------------------------------------------- | ------- |
@@ -123,6 +129,9 @@ Everything below marked "on `UmarHayatAli`" is now on `main` too (2026-12-12). I
 pulled for a while, run the [catch-up steps](#catch-up-to-where-umar-is) once: `git pull`,
 `npm install`, `npm run db:reset`.
 
+- 2026-12-15 (cash with riders): a new database file, `V120` (one new table, `cash_handovers`, a
+  new column in `payments`, one view, one procedure, one trigger). Run `npm run db:migrate` (keeps
+  your data), otherwise the new pages fail. Then start `npm run dev` again.
 - 2026-12-13 (slot change notifications): a new database file, `V110` (two new columns in
   `order_slot_changes`, one new view, one changed procedure). Run `npm run db:migrate` (keeps your
   data), otherwise moving an order to another slot fails. Then start `npm run dev` again.
@@ -205,7 +214,7 @@ npm run db:reset
 This takes about 10 seconds. Good result, ending with:
 
 ```
-fruita: 13 migration(s) applied
+fruita: 14 migration(s) applied
   loaded S010__settings.sql
   S015 created admin admin@fruita.local
   ...
@@ -245,11 +254,11 @@ SELECT * FROM v_low_stock;
 
 All files are in `db/`: the `V0xx` files in `db/migrations/`, the `S0xx` files in `db/seed/`, the scripts in `db/scripts/`.
 
-| Member  | Files to read                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Umar    | `V050__slots_orders.sql`, `V060__payments_deliveries.sql`, `order_status_history` in `V070`; triggers `trg_orders_ai/au`, `trg_order_items_bi` in `V080`; all 10 procedures in `V085__procedures.sql`; views `v_available_slots`, `v_order_summary`, `v_delivered_orders`, `v_failed_needing_action`, `v_rider_deliveries` in `V090`; `V110__slot_change_notifications.sql` (view `v_customer_notifications`); the demo orders in `scripts/seed-orders.js` |
-| Tehreem | `V030__catalog.sql`, `site_settings` in `V040`, `reviews` in `V070`; triggers `trg_products_bi/bu`, `trg_categories_bu`, `trg_reviews_bi` in `V080`; views `v_product_ratings`, `v_low_stock`, `v_product_sales_30d` in `V090__views.sql`; demo settings, categories and products in `seed/S010`, `S030`, `S040`                                                                                                                                           |
-| Aimen   | `V010__users_riders_hostels.sql`, `V020__addresses.sql`, `carts`, `cart_items`, `wishlist_items` in `V040`; triggers `trg_riders_bi`, `trg_cart_items_bi/bu` in `V080`; demo hostels in `seed/S020__hostels.sql`, demo accounts and addresses in `scripts/seed.js`                                                                                                                                                                                         |
+| Member  | Files to read                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Umar    | `V050__slots_orders.sql`, `V060__payments_deliveries.sql`, `order_status_history` in `V070`; triggers `trg_orders_ai/au`, `trg_order_items_bi` in `V080`; all 10 procedures in `V085__procedures.sql`; views `v_available_slots`, `v_order_summary`, `v_delivered_orders`, `v_failed_needing_action`, `v_rider_deliveries` in `V090`; `V110__slot_change_notifications.sql` (view `v_customer_notifications`); `V120__rider_cash_handovers.sql` (table `cash_handovers`, view `v_rider_cash`, procedure `receive_rider_cash`, trigger `trg_payments_bu`); the demo orders in `scripts/seed-orders.js` |
+| Tehreem | `V030__catalog.sql`, `site_settings` in `V040`, `reviews` in `V070`; triggers `trg_products_bi/bu`, `trg_categories_bu`, `trg_reviews_bi` in `V080`; views `v_product_ratings`, `v_low_stock`, `v_product_sales_30d` in `V090__views.sql`; demo settings, categories and products in `seed/S010`, `S030`, `S040`                                                                                                                                                                                                                                                                                      |
+| Aimen   | `V010__users_riders_hostels.sql`, `V020__addresses.sql`, `carts`, `cart_items`, `wishlist_items` in `V040`; triggers `trg_riders_bi`, `trg_cart_items_bi/bu` in `V080`; demo hostels in `seed/S020__hostels.sql`, demo accounts and addresses in `scripts/seed.js`                                                                                                                                                                                                                                                                                                                                    |
 
 Every table, trigger, procedure, view and seed file has comments explaining why it exists. Ask Umar about anything unclear.
 
@@ -515,7 +524,7 @@ Run:
 npm run db:reset
 ```
 
-This creates all 19 tables, triggers, procedures and views and loads the demo data. Run it again
+This creates all 20 tables, triggers, procedures and views and loads the demo data. Run it again
 whenever a `git pull` brings changes in `db/`.
 
 ## 5. Daily workflow

@@ -100,20 +100,26 @@ export async function ordersPerHostel(query) {
   return rows;
 }
 
-// GET /riders: every rider; attempts are counted by the day they were assigned (spec 10.10).
+// GET /riders: every rider. Each number counts on its own day, the same as the rider's own
+// stats (D84): a delivery on the day it was delivered, a failure on its pickup day (a FAILED
+// row has no other time), cash on the day it was collected.
 export async function riderStats(query) {
   const { from, to } = await resolveRange(query);
   const [rows] = await pool.query(
     `SELECT u.user_id AS rider_id, u.full_name AS rider_name,
-            COUNT(IF(v.delivery_status = 'DELIVERED', 1, NULL)) AS delivered,
-            COUNT(IF(v.delivery_status = 'FAILED', 1, NULL)) AS failed,
-            COALESCE(SUM(IF(v.delivery_status = 'DELIVERED', v.total_amount, NULL)), 0) AS cash_collected,
-            ROUND(AVG(IF(v.delivery_status = 'DELIVERED', v.minutes_to_deliver, NULL)), 1) AS avg_minutes
+            (SELECT COUNT(*) FROM v_rider_deliveries v WHERE v.rider_id = r.rider_id
+             AND v.delivery_status = 'DELIVERED' AND ${inRange('v.delivered_at')}) AS delivered,
+            (SELECT COUNT(*) FROM v_rider_deliveries v WHERE v.rider_id = r.rider_id
+             AND v.delivery_status = 'FAILED' AND ${inRange('v.picked_up_at')}) AS failed,
+            (SELECT COALESCE(SUM(p.amount), 0) FROM payments p WHERE p.collected_by = r.rider_id
+             AND p.status = 'COLLECTED' AND ${inRange('p.collected_at')}) AS cash_collected,
+            (SELECT ROUND(AVG(v.minutes_to_deliver), 1) FROM v_rider_deliveries v
+             WHERE v.rider_id = r.rider_id AND v.delivery_status = 'DELIVERED'
+             AND ${inRange('v.delivered_at')}) AS avg_minutes
      FROM riders r
      JOIN users u ON u.user_id = r.rider_id
-     LEFT JOIN v_rider_deliveries v ON v.rider_id = r.rider_id AND ${inRange('v.assigned_at')}
-     GROUP BY u.user_id, u.full_name ORDER BY delivered DESC, u.full_name`,
-    [from, to]
+     ORDER BY delivered DESC, u.full_name`,
+    [from, to, from, to, from, to, from, to]
   );
   return rows;
 }
@@ -126,7 +132,7 @@ export async function riderOrders(riderId, query) {
   const [rows] = await pool.query(
     `SELECT order_id, delivered_at, total_amount, minutes_to_deliver
      FROM v_rider_deliveries
-     WHERE rider_id = ? AND delivery_status = 'DELIVERED' AND ${inRange('assigned_at')}
+     WHERE rider_id = ? AND delivery_status = 'DELIVERED' AND ${inRange('delivered_at')}
      ORDER BY delivered_at DESC`,
     [riderId, from, to]
   );
